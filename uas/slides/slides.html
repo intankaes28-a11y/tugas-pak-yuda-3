@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -164,14 +164,14 @@ td b { color: #0b1f3a; }
         <tr><th>Komponen</th><th>Peran</th></tr>
         <tr><td><b>BlazeFace</b> (CNN deteksi wajah, tfjs Graph Model)</td><td>Jumlah wajah terdeteksi; tanpa wajah &rarr; peringatan, keyakinan makeup &le;0,66</td></tr>
         <tr><td><b>MobileNet v1 &alpha;0,25</b> (CNN 1.000 kelas ImageNet, Layers Model 1,8 MB)</td><td>Top-8 label; 36 kelas pakaian/aksesori dipetakan ke 9 gaya berpakaian (suit&rarr;formal, gown&rarr;elegant/glam, kimono&rarr;bohemian, dst.)</td></tr>
-        <tr><td><b>Computer vision klasik</b></td><td>Kuantisasi warna &rarr; 3&ndash;5 warna dominan + palet; area bibir &amp; mata &rarr; gaya makeup (natural, soft-glam, bold, editorial)</td></tr>
+        <tr><td><b>Computer vision klasik</b></td><td>Kuantisasi warna &rarr; 3&ndash;5 warna dominan + palet; 11 fitur area wajah (bibir, gloss, smoky eye, shimmer, blush, nuansa, alis, kecerahan, kontras) &rarr; <b>17 gaya makeup</b> (Korean, Douyin, Igari, Baddie, dll.) + aturan dominasi bibir</td></tr>
         <tr><td><b>Mesin aturan berskor</b></td><td>Bobot 6 faktor per jenis analisis &rarr; 3 gaya teratas; ambang 60% &rarr; <i>Alternatif Terdekat</i></td></tr>
       </table>
       <div class="box"><b>Privasi:</b> seluruh inferensi berjalan di browser; foto tidak pernah diunggah ke server. Model &amp; library di-host lokal di <code>vendor/</code>; bila gagal dimuat &rarr; fallback heuristik dengan pemberitahuan.</div>
     </div>
     <div style="flex:.95">
       <img class="shot" src="../laporan/img/08-review-ai.png" alt="Review AI" style="max-height:100mm; width:auto; display:block; margin:0 auto">
-      <div class="cap">Contoh output nyata: BlazeFace 1 wajah &middot; MobileNet top-3: wig, hair slide, fur coat &middot; sinyal gaya glam &middot; 1108 ms &middot; makeup Soft Glam &middot; bibir Cokelat &middot; keyakinan 83%.</div>
+      <div class="cap">Contoh output nyata: BlazeFace 1 wajah &middot; MobileNet top-3: wig, hair slide, fur coat &middot; 463 ms &middot; ciri makeup: bibir merah 44%, gloss 32%, smoky eye 0%, blush 11% &middot; kandidat Latte/Vanilla/Natural 81% &middot; gaya terpilih <b>Latte</b> &middot; keyakinan 66%.</div>
     </div>
   </div>
   <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>5 / 12</span></div>
@@ -184,8 +184,8 @@ td b { color: #0b1f3a; }
   <div class="stat">
     <div><span>19/20</span><small>wajah terdeteksi BlazeFace (95%)</small></div>
     <div><span>0</span><small>wajah pada kontrol negatif (gambar tanpa wajah)</small></div>
-    <div><span>504 ms</span><small>rata-rata inferensi/foto (CPU; maks. 712 ms)</small></div>
-    <div><span>20/20</span><small>foto bergaya terdeteksi ber-makeup (18 soft-glam, 1 editorial, 1 bold)</small></div>
+    <div><span>324 ms</span><small>rata-rata inferensi/foto (CPU; maks. 428 ms)</small></div>
+    <div><span>17/17</span><small>profil gaya makeup dikenali benar; 99% pada noise fitur ±0,08</small></div>
   </div>
   <div class="cols">
     <div>
@@ -193,7 +193,7 @@ td b { color: #0b1f3a; }
         <tr><th>Aspek</th><th>Hasil &amp; interpretasi</th></tr>
         <tr><td>Deteksi wajah</td><td>19/20 lulus; 1 foto (<i>space-buns</i>) gagal karena wajah kecil/terbayang &rarr; ditandai sebagai peringatan, pengguna dapat mengunggah ulang atau mengoreksi manual.</td></tr>
         <tr><td>Kontrol negatif</td><td>0 wajah &rarr; model tidak mengarang wajah pada gambar non-wajah.</td></tr>
-        <tr><td>Makeup</td><td>20/20 non-natural, keyakinan rata-rata 0,82 &mdash; konsisten dengan ground truth foto referensi yang seluruhnya ber-makeup.</td></tr>
+        <tr><td>Klasifikasi 17 gaya makeup</td><td>Profil ideal <b>17/17</b> benar; noise fitur ±0,08 &rarr; <b>99%</b> (673/680). 20 foto referensi terklasifikasi ke 10 gaya berbeda (igari 4, latte 4, korean 4, vanilla 2, lainnya 1).</td></tr>
         <tr><td>Sinyal outfit MobileNet</td><td>0/20 dipakai pada foto potret (label dominan <i>wig</i> 13, <i>hair slide</i> 3) &mdash; wajar karena objek dominan rambut, bukan pakaian; sistem otomatis memakai heuristik piksel untuk foto non-outfit.</td></tr>
       </table>
     </div>
@@ -208,12 +208,12 @@ td b { color: #0b1f3a; }
 <!-- 7 PENGUJIAN -->
 <div class="slide">
   <div class="k">6 &middot; Pengujian &amp; Kualitas</div>
-  <h1>201 pemeriksaan otomatis lulus, tanpa error JavaScript</h1>
+  <h1>205 pemeriksaan otomatis lulus, tanpa error JavaScript</h1>
   <div class="cols">
     <div>
       <table>
         <tr><th>Suite</th><th>Fokus</th><th>Jumlah</th><th>Hasil</th></tr>
-        <tr><td>Unit mesin</td><td>Katalog 20 gaya, ilustrasi, warna, analisis, rekomendasi 540 kombinasi, preferensi kosong, integrasi sinyal AI</td><td>92</td><td><b>92 lulus</b></td></tr>
+        <tr><td>Unit mesin</td><td>Katalog 20 gaya, ilustrasi, warna, analisis, 17 gaya makeup, rekomendasi 540 kombinasi, preferensi kosong, sinyal AI</td><td>96</td><td><b>96 lulus</b></td></tr>
         <tr><td>E2E alur web</td><td>Homepage &rarr; katalog &rarr; pilih mode &rarr; upload &rarr; otomatis &rarr; koreksi &rarr; preferensi &rarr; favorit &rarr; tutorial &rarr; finish &rarr; admin &rarr; guard</td><td>73</td><td><b>73 lulus</b></td></tr>
         <tr><td>E2E kamera</td><td>Izin, pratinjau, batal/Esc, jepret, ambil ulang, analisis otomatis (kamera palsu Chrome)</td><td>23</td><td><b>23 lulus</b></td></tr>
         <tr><td>E2E fitur AI</td><td>Model nyata via <code>http://localhost</code>: wajah terdeteksi, metadata model, outfit, hasil</td><td>13</td><td><b>13 lulus</b></td></tr>
@@ -305,9 +305,9 @@ td b { color: #0b1f3a; }
     <div>
       <ul>
         <li><b>Masalah bisnis terjawab:</b> Dyson AI StyleMatch mengubah foto outfit/makeup menjadi 3 rekomendasi gaya rambut beralasan + produk Dyson + tutorial &mdash; menutup celah <i>product discovery</i>.</li>
-        <li><b>Opsi A terpenuhi:</b> fitur AI berjalan nyata (TensorFlow.js MobileNet + BlazeFace + computer vision + mesin aturan), dievaluasi kuantitatif (95% deteksi wajah, 0 deteksi palsu, 504 ms).</li>
+        <li><b>Opsi A terpenuhi:</b> fitur AI berjalan nyata (TensorFlow.js MobileNet + BlazeFace + 17 gaya makeup + mesin aturan), dievaluasi kuantitatif (95% deteksi wajah, 0 deteksi palsu, 17/17 profil makeup, 99% noise ±0,08, 324 ms).</li>
         <li><b>Kelengkapan sistem:</b> 12 fitur, dua role (pengguna &amp; admin), dashboard funnel, favorit, penanganan error, privasi.</li>
-        <li><b>Kualitas:</b> 201 pemeriksaan otomatis lulus (92 unit, 73 e2e, 23 kamera, 13 AI), tanpa error JavaScript.</li>
+        <li><b>Kualitas:</b> 205 pemeriksaan otomatis lulus (96 unit, 73 e2e, 23 kamera, 13 AI), tanpa error JavaScript.</li>
         <li><b>Dampak terukur:</b> target K1 4%&rarr;9&ndash;10%, K2 12&rarr;&le;3 menit, K3 58%&rarr;&le;42%, K4 &ge;20%, K5 &minus;30% tiket CS.</li>
       </ul>
     </div>

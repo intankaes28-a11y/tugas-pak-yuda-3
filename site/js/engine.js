@@ -203,6 +203,7 @@
     return {
       available: true,
       engine: ai.engine, backend: ai.backend || null, faces: ai.faces, labels: ai.labels,
+      faceBox: ai.faceBox || null, landmarks: ai.landmarks || null,
       suggestedStyle: ai.suggestedStyle, suggestedLabel: ai.suggestedLabel || null,
       styleScore: ai.styleScore, styleRank: ai.styleRank || null,
       makeupSignals: ai.makeupSignals, latencyMs: ai.latencyMs
@@ -229,67 +230,195 @@
     return { colors, style, styleConfidence, confidence, styleSource, ai: aiInfo, aiUnavailable: ai && !ai.available ? (ai.error || 'Model AI tidak tersedia') : null };
   }
 
-  /* ================= Analisis Makeup ================= */
-  function regionStats(d, w, h, x0, x1, y0, y1, mode) {
-    const xa = Math.floor(w * x0), xb = Math.ceil(w * x1), ya = Math.floor(h * y0), yb = Math.ceil(h * y1);
-    let count = 0, rSum = 0, gSum = 0, bSum = 0, sSum = 0, lumSum = 0, lumSq = 0, redCount = 0, dramatic = 0, unusual = 0;
-    const reds = [];
+  /* ================= Analisis Makeup (17 gaya) =================
+     Fitur diukur per area wajah (kotak wajah & landmark dari BlazeFace bila tersedia):
+     lipSat/lipLight/lipRed/gloss (bibir), smoke/shimmer (mata), blush (pipi vs dahi),
+     warmth (tonhangat–dingin), brow (kontras alis), brightness & contrast (kulit).
+     Setiap gaya makeup memiliki "profil" nilai target; gaya dengan skor kemiripan
+     tertinggi dipilih, dengan keyakinan berdasarkan selisih skor teratas. */
+
+  const MAKEUP_STYLES = ['natural', 'clean-girl', 'korean', 'douyin', 'igari', 'coquette', 'doll', 'gyaru', 'y2k', 'latte', 'vanilla', 'soft', 'downtown', 'grunge', 'latina', 'baddie', 'dark-feminine'];
+
+  /* Bobot fitur (dibagi bersama semua profil) dan nilai target per gaya makeup. */
+  const MAKEUP_FEATURE_WEIGHTS = {
+    lipSat: 1.3, lipLight: 1.0, lipRed: 1.2, smoke: 1.5, shimmer: 0.9, gloss: 0.9,
+    blush: 1.3, warmth: 0.8, brow: 1.1, brightness: 0.7, contrast: 0.8
+  };
+  const MAKEUP_FEATURE_SIGMA = { lipSat: 0.24, lipLight: 0.22, lipRed: 0.24, smoke: 0.26, shimmer: 0.26, gloss: 0.26, blush: 0.26, warmth: 0.34, brow: 0.28, brightness: 0.24, contrast: 0.24 };
+  const MAKEUP_PROFILES = {
+    'natural':       { lipSat: 0.28, lipLight: 0.62, lipRed: 0.26, smoke: 0.03, shimmer: 0.10, gloss: 0.10, blush: 0.10, warmth: 0.48, brow: 0.28, brightness: 0.62, contrast: 0.22 },
+    'clean-girl':    { lipSat: 0.40, lipLight: 0.70, lipRed: 0.34, smoke: 0.04, shimmer: 0.14, gloss: 0.40, blush: 0.26, warmth: 0.50, brow: 0.40, brightness: 0.72, contrast: 0.24 },
+    'korean':        { lipSat: 0.52, lipLight: 0.68, lipRed: 0.50, smoke: 0.05, shimmer: 0.16, gloss: 0.42, blush: 0.24, warmth: 0.42, brow: 0.28, brightness: 0.72, contrast: 0.24 },
+    'douyin':        { lipSat: 0.58, lipLight: 0.58, lipRed: 0.60, smoke: 0.07, shimmer: 0.36, gloss: 0.46, blush: 0.28, warmth: 0.42, brow: 0.30, brightness: 0.72, contrast: 0.30 },
+    'igari':         { lipSat: 0.46, lipLight: 0.66, lipRed: 0.46, smoke: 0.04, shimmer: 0.12, gloss: 0.32, blush: 0.70, warmth: 0.48, brow: 0.25, brightness: 0.70, contrast: 0.24 },
+    'coquette':      { lipSat: 0.54, lipLight: 0.68, lipRed: 0.52, smoke: 0.06, shimmer: 0.16, gloss: 0.44, blush: 0.56, warmth: 0.44, brow: 0.28, brightness: 0.74, contrast: 0.24 },
+    'doll':          { lipSat: 0.54, lipLight: 0.62, lipRed: 0.50, smoke: 0.42, shimmer: 0.30, gloss: 0.44, blush: 0.34, warmth: 0.42, brow: 0.36, brightness: 0.68, contrast: 0.38 },
+    'gyaru':         { lipSat: 0.48, lipLight: 0.58, lipRed: 0.42, smoke: 0.64, shimmer: 0.34, gloss: 0.30, blush: 0.32, warmth: 0.62, brow: 0.50, brightness: 0.52, contrast: 0.46 },
+    'y2k':           { lipSat: 0.56, lipLight: 0.62, lipRed: 0.50, smoke: 0.34, shimmer: 0.60, gloss: 0.64, blush: 0.24, warmth: 0.46, brow: 0.26, brightness: 0.62, contrast: 0.36 },
+    'latte':         { lipSat: 0.36, lipLight: 0.52, lipRed: 0.36, smoke: 0.16, shimmer: 0.10, gloss: 0.14, blush: 0.22, warmth: 0.72, brow: 0.46, brightness: 0.56, contrast: 0.30 },
+    'vanilla':       { lipSat: 0.30, lipLight: 0.66, lipRed: 0.34, smoke: 0.08, shimmer: 0.14, gloss: 0.30, blush: 0.28, warmth: 0.62, brow: 0.36, brightness: 0.70, contrast: 0.24 },
+    'soft':          { lipSat: 0.46, lipLight: 0.60, lipRed: 0.46, smoke: 0.18, shimmer: 0.16, gloss: 0.20, blush: 0.32, warmth: 0.52, brow: 0.40, brightness: 0.62, contrast: 0.30 },
+    'downtown':      { lipSat: 0.36, lipLight: 0.50, lipRed: 0.32, smoke: 0.46, shimmer: 0.14, gloss: 0.12, blush: 0.18, warmth: 0.32, brow: 0.50, brightness: 0.50, contrast: 0.38 },
+    'grunge':        { lipSat: 0.30, lipLight: 0.42, lipRed: 0.30, smoke: 0.80, shimmer: 0.10, gloss: 0.06, blush: 0.10, warmth: 0.36, brow: 0.56, brightness: 0.40, contrast: 0.52 },
+    'latina':        { lipSat: 0.56, lipLight: 0.50, lipRed: 0.54, smoke: 0.36, shimmer: 0.14, gloss: 0.12, blush: 0.38, warmth: 0.70, brow: 0.74, brightness: 0.56, contrast: 0.42 },
+    'baddie':        { lipSat: 0.64, lipLight: 0.48, lipRed: 0.60, smoke: 0.46, shimmer: 0.18, gloss: 0.10, blush: 0.38, warmth: 0.60, brow: 0.72, brightness: 0.58, contrast: 0.46 },
+    'dark-feminine': { lipSat: 0.58, lipLight: 0.34, lipRed: 0.52, smoke: 0.68, shimmer: 0.12, gloss: 0.10, blush: 0.20, warmth: 0.42, brow: 0.62, brightness: 0.44, contrast: 0.50 }
+  };
+
+  /* Klasifikasi gaya makeup dari vektor fitur (0..1) → { style, confidence, candidates[] }. */
+  function classifyMakeupStyle(features) {
+    const f = features || {};
+    const keys = Object.keys(MAKEUP_FEATURE_WEIGHTS);
+    const scored = MAKEUP_STYLES.map((style) => {
+      const prof = MAKEUP_PROFILES[style];
+      let num = 0, den = 0;
+      keys.forEach((k) => {
+        const w = MAKEUP_FEATURE_WEIGHTS[k], sg = MAKEUP_FEATURE_SIGMA[k] || 0.24;
+        const v = clamp(Number(f[k]) || 0, 0, 1);
+        num += w * Math.exp(-((v - prof[k]) * (v - prof[k])) / (2 * sg * sg));
+        den += w;
+      });
+      return { style, score: +(num / den).toFixed(4) };
+    }).sort((a, b) => b.score - a.score);
+    // Aturan dominasi bibir: bibir merah pekat (lipRed >= 0,85 & saturasi >= 0,62) harus menghasilkan
+    // gaya yang memang mengutamakan bibir tegas — gaya "natural/bersih" tidak boleh menang hanya
+    // karena area mata/alis tidak terlihat jelas pada foto.
+    let ranked = scored;
+    if (clamp(Number(f.lipRed) || 0, 0, 1) >= 0.85 && clamp(Number(f.lipSat) || 0, 0, 1) >= 0.62) {
+      const boldLip = scored.filter((x) => MAKEUP_PROFILES[x.style].lipRed >= 0.5);
+      if (boldLip.length >= 3) ranked = boldLip.concat(scored.filter((x) => boldLip.indexOf(x) === -1));
+    }
+    const top = ranked[0], second = ranked[1] || { score: 0 };
+    const margin = top.score - second.score;
+    const confidence = +clamp(0.55 + margin * 3.2 + top.score * 0.12, 0.55, 0.93).toFixed(2);
+    return { style: top.style, confidence, candidates: scored.slice(0, 3) };
+  }
+
+  /* Akumulasi statistik piksel pada area (koordinat relatif 0..1 terhadap gambar). */
+  function regionAcc(d, w, h, x0, x1, y0, y1) {
+    const xa = Math.max(0, Math.floor(w * x0)), xb = Math.min(w, Math.ceil(w * x1));
+    const ya = Math.max(0, Math.floor(h * y0)), yb = Math.min(h, Math.ceil(h * y1));
+    let n = 0, rS = 0, gS = 0, bS = 0, lumS = 0, lumSq = 0, satS = 0, redS = 0, dark = 0, bright = 0, warm = 0, cool = 0;
     for (let y = ya; y < yb; y++) {
       for (let x = xa; x < xb; x++) {
-        const i = (y * w + x) * 4;
-        const r = d[i], g = d[i + 1], b = d[i + 2];
-        const [hh, s, l] = rgbToHsl(r, g, b);
+        const i = (y * w + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+        const hsl = rgbToHsl(r, g, b), hh = hsl[0], s = hsl[1];
         const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        count++; rSum += r; gSum += g; bSum += b; sSum += s; lumSum += lum; lumSq += lum * lum;
-        const redness = r - (g + b) / 2;
-        if (redness > 26) { redCount++; if (mode === 'lip') reds.push({ r, g, b, redness }); }
-        // "Dramatis" = gelap (smokey eye) atau warna vivid yang bukan warna kulit/redness alami
-        if (l < 0.28 || (s > 0.5 && (redness < 12 || hh < 12 || hh > 335))) dramatic++;
-        if (s > 0.3 && ((hh >= 250 && hh <= 330) || (hh >= 70 && hh <= 160))) unusual++;
+        n++; rS += r; gS += g; bS += b; lumS += lum; lumSq += lum * lum; satS += s; redS += r - (g + b) / 2;
+        if (lum < 78) dark++;
+        if (lum > 212) bright++;
+        if (s > 0.16 && hh >= 8 && hh <= 58) warm++;
+        if (s > 0.14 && hh >= 175 && hh <= 310) cool++;
       }
     }
-    count = count || 1;
-    const avgLum = lumSum / count;
+    n = n || 1;
+    const avgLum = lumS / n;
     return {
-      count, avgR: rSum / count, avgG: gSum / count, avgB: bSum / count,
-      avgSat: sSum / count, avgLum: avgLum / 255,
-      lumStd: Math.sqrt(Math.max(0, lumSq / count - avgLum * avgLum)) / 255,
-      redRatio: redCount / count, lipRedness: redCount / count,
-      dramaticRatio: dramatic / count, unusualRatio: unusual / count, reds
+      n, lum: avgLum / 255, std: Math.sqrt(Math.max(0, lumSq / n - avgLum * avgLum)) / 255,
+      sat: satS / n, redness: redS / n, darkFrac: dark / n, brightFrac: bright / n, warmFrac: warm / n, coolFrac: cool / n
+    };
+  }
+
+  /* Ambil warna bibir dari piksel paling "merah" pada area mulut. */
+  function lipFromRegion(d, w, h, x0, x1, y0, y1) {
+    const xa = Math.max(0, Math.floor(w * x0)), xb = Math.min(w, Math.ceil(w * x1));
+    const ya = Math.max(0, Math.floor(h * y0)), yb = Math.min(h, Math.ceil(h * y1));
+    let n = 0, glossy = 0; const reds = [];
+    for (let y = ya; y < yb; y++) {
+      for (let x = xa; x < xb; x++) {
+        const i = (y * w + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        const redness = r - (g + b) / 2;
+        n++;
+        if (lum > 218) glossy++;
+        if (redness > 22) reds.push({ r, g, b, redness, lum });
+      }
+    }
+    n = n || 1;
+    if (reds.length < Math.max(2, n * 0.015)) return { hex: null, sat: 0, light: 0.62, red: 0, gloss: clamp(glossy / n * 1.6, 0, 1), present: false };
+    reds.sort((a, b) => b.redness - a.redness);
+    const top = reds.slice(0, Math.max(1, Math.floor(reds.length * 0.30)));
+    const ar = top.reduce((a, p) => a + p.r, 0) / top.length;
+    const ag = top.reduce((a, p) => a + p.g, 0) / top.length;
+    const ab = top.reduce((a, p) => a + p.b, 0) / top.length;
+    const hsl = rgbToHsl(ar, ag, ab);
+    const redStrength = (ar - (ag + ab) / 2);
+    return {
+      hex: rgbToHex(ar, ag, ab), sat: hsl[1], light: hsl[2],
+      red: clamp((redStrength - 14) / 118, 0, 1),
+      gloss: clamp(glossy / n * 1.6, 0, 1), present: true
+    };
+  }
+
+  /* Hitung vektor fitur makeup dari gambar + kotak wajah/landmark (BlazeFace). */
+  function extractMakeupFeatures(img, ai) {
+    const d = img.data, w = img.width, h = img.height;
+    const box = ai && ai.available && ai.faceBox ? ai.faceBox : null;
+    const lm = ai && ai.available && ai.landmarks ? ai.landmarks : null;
+    let R;
+    if (box) {
+      const fw = box.x1 - box.x0, fh = box.y1 - box.y0;
+      const B = (ax, bx, ay, by) => [box.x0 + ax * fw, box.x0 + bx * fw, box.y0 + ay * fh, box.y0 + by * fh];
+      R = {
+        face: B(0.08, 0.92, 0.06, 0.96), forehead: B(0.30, 0.70, 0.08, 0.24), brows: B(0.14, 0.86, 0.26, 0.38),
+        eyes: B(0.08, 0.92, 0.36, 0.50)
+      };
+      R.lips = lm && lm[3] ? [lm[3].x - 0.17 * fw, lm[3].x + 0.17 * fw, lm[3].y - 0.065 * fh, lm[3].y + 0.07 * fh] : B(0.30, 0.70, 0.66, 0.84);
+      R.cheekL = B(0.10, 0.34, 0.52, 0.68); R.cheekR = B(0.66, 0.90, 0.52, 0.68);
+    } else {
+      R = {
+        face: [0.20, 0.80, 0.08, 0.92], forehead: [0.34, 0.66, 0.10, 0.24], brows: [0.24, 0.76, 0.26, 0.36],
+        eyes: [0.22, 0.78, 0.34, 0.48], lips: [0.34, 0.66, 0.62, 0.84], cheekL: [0.14, 0.32, 0.52, 0.68], cheekR: [0.68, 0.86, 0.52, 0.68]
+      };
+    }
+    const face = regionAcc(d, w, h, R.face[0], R.face[1], R.face[2], R.face[3]);
+    const fore = regionAcc(d, w, h, R.forehead[0], R.forehead[1], R.forehead[2], R.forehead[3]);
+    const brows = regionAcc(d, w, h, R.brows[0], R.brows[1], R.brows[2], R.brows[3]);
+    const eyes = regionAcc(d, w, h, R.eyes[0], R.eyes[1], R.eyes[2], R.eyes[3]);
+    const cheekL = regionAcc(d, w, h, R.cheekL[0], R.cheekL[1], R.cheekL[2], R.cheekL[3]);
+    const cheekR = regionAcc(d, w, h, R.cheekR[0], R.cheekR[1], R.cheekR[2], R.cheekR[3]);
+    const lip = lipFromRegion(d, w, h, R.lips[0], R.lips[1], R.lips[2], R.lips[3]);
+
+    const cheekRed = (cheekL.redness + cheekR.redness) / 2;
+    const cheekBright = (cheekL.brightFrac + cheekR.brightFrac) / 2;
+    const eyeDarkExcess = clamp((eyes.darkFrac - fore.darkFrac) / 0.34, 0, 1);
+    const eyeLumDrop = clamp(((fore.lum - eyes.lum) / Math.max(0.15, fore.lum)) * 2.1, 0, 1);
+    const smoke = clamp(0.5 * eyeDarkExcess + 0.5 * eyeLumDrop, 0, 1);
+    const eyeVariation = clamp(((eyes.std - fore.std) - 0.03) / 0.16, 0, 1);
+    const eyeHighlight = clamp(((eyes.brightFrac + cheekBright * 0.3) - fore.brightFrac * 0.8) * 2.6, 0, 1);
+    const shimmer = clamp(0.6 * eyeVariation + 0.4 * eyeHighlight, 0, 1);
+    const blush = clamp(((cheekRed - fore.redness) - 1.5) / 26, 0, 1);
+    const warmth = clamp(0.5 + (face.warmFrac - face.coolFrac) * 1.15, 0, 1);
+    const brow = clamp(((fore.lum - brows.lum) / Math.max(0.12, fore.lum)) * 1.35, 0, 1);
+    const brightness = clamp(face.lum, 0, 1);
+    const contrast = clamp(face.std / 0.3, 0, 1);
+
+    return {
+      lipSat: +clamp(lip.present ? lip.sat : 0.22, 0, 1).toFixed(3),
+      lipLight: +clamp(lip.present ? lip.light : 0.62, 0, 1).toFixed(3),
+      lipRed: +clamp(lip.present ? lip.red : 0.18, 0, 1).toFixed(3),
+      gloss: +lip.gloss.toFixed(3),
+      smoke: +smoke.toFixed(3),
+      shimmer: +shimmer.toFixed(3),
+      blush: +blush.toFixed(3),
+      warmth: +warmth.toFixed(3),
+      brow: +brow.toFixed(3),
+      brightness: +brightness.toFixed(3),
+      contrast: +contrast.toFixed(3),
+      lipHex: lip.hex
     };
   }
 
   function analyzeMakeup(img, ai) {
-    const d = img.data, w = img.width, h = img.height;
-    const lip = regionStats(d, w, h, 0.34, 0.66, 0.60, 0.84, 'lip');
-    const eye = regionStats(d, w, h, 0.26, 0.74, 0.24, 0.48, 'eye');
-
-    // Warna lipstik: rata-rata piksel paling "merah" di area mulut
-    let lipHex = null, lipSat = 0, lipRed = 0;
-    if (lip.reds.length > lip.count * 0.012) {
-      lip.reds.sort((a, b) => b.redness - a.redness);
-      const top = lip.reds.slice(0, Math.max(1, Math.floor(lip.reds.length * 0.25)));
-      const ar = top.reduce((a, p) => a + p.r, 0) / top.length;
-      const ag = top.reduce((a, p) => a + p.g, 0) / top.length;
-      const ab = top.reduce((a, p) => a + p.b, 0) / top.length;
-      lipHex = rgbToHex(ar, ag, ab);
-      const hsl = rgbToHsl(ar, ag, ab);
-      lipSat = hsl[1]; lipRed = (ar - (ag + ab) / 2) / 255;
-    }
-
-    let style = 'natural', styleConfidence = 0.72;
-    if (lipHex && lipSat >= 0.52 && lipRed >= 0.26) { style = 'bold'; styleConfidence = 0.84; }
-    else if (eye.dramaticRatio > 0.42 && (eye.avgSat > 0.4 || eye.unusualRatio > 0.28)) { style = 'editorial'; styleConfidence = 0.72; }
-    else if ((lipHex && lipSat >= 0.3) || eye.dramaticRatio > 0.2) { style = 'soft-glam'; styleConfidence = 0.78; }
-    else { style = 'natural'; styleConfidence = 0.76; }
+    const f = extractMakeupFeatures(img, ai);
+    const cls = classifyMakeupStyle(f);
 
     // Warna dominan makeup = lipstik + warna dominan foto
     const colors = [];
-    if (lipHex) {
-      const meta = hexMeta(lipHex);
+    if (f.lipHex) {
+      const meta = hexMeta(f.lipHex);
       colors.push({ hex: meta.hex, name: meta.name, palette: meta.palette, role: 'lip', share: 1 });
     } else {
-      // fallback: warna bibir natural
       colors.push({ hex: '#cf8f83', name: 'Nude rosy', palette: 'warm', role: 'lip', share: 1 });
     }
     const general = extractColors(img, 4);
@@ -299,13 +428,19 @@
       colors.push({ hex: c.hex, name: c.name, palette: c.palette, role: 'umum', share: c.share });
     }
     const faceDetected = ai && ai.available ? ai.faces > 0 : null;
-    let confidence = +clamp(0.66 + (lipHex ? 0.12 : 0) + (eye.lumStd > 0.12 ? 0.05 : 0), 0.6, 0.92).toFixed(2);
-    if (faceDetected === false) confidence = Math.min(confidence, 0.66); // tanpa wajah terdeteksi, keyakinan diturunkan
+    let confidence = cls.confidence;
+    if (faceDetected === false) confidence = Math.min(confidence, 0.62); // tanpa wajah terdeteksi, keyakinan diturunkan
+    if (!f.lipHex) confidence = Math.min(confidence, 0.72);
     const lipMeta = colors[0];
     const aiInfo = ai && ai.available ? aiSnapshot(ai) : null;
+    const features = {
+      lipSat: f.lipSat, lipLight: f.lipLight, lipRed: f.lipRed, gloss: f.gloss, smoke: f.smoke, shimmer: f.shimmer,
+      blush: f.blush, warmth: f.warmth, brow: f.brow, brightness: f.brightness, contrast: f.contrast, lipHex: f.lipHex
+    };
     return {
-      colors, style, styleConfidence, confidence,
+      colors, style: cls.style, styleConfidence: cls.confidence, confidence,
       lipColor: { hex: lipMeta.hex, name: lipMeta.name, palette: lipMeta.palette },
+      features, styleCandidates: cls.candidates,
       faceDetected, ai: aiInfo, aiUnavailable: ai && !ai.available ? (ai.error || 'Model AI tidak tersedia') : null
     };
   }
@@ -374,9 +509,22 @@
     },
     makeup: {
       natural: 'Makeup natural Anda cocok dengan {name} yang tidak berlebihan.',
-      'soft-glam': 'Sentuhan soft glam pada makeup Anda terangkat oleh {name}.',
-      bold: 'Makeup bold Anda seimbang dengan karakter {name} yang tegas.',
-      editorial: 'Makeup editorial Anda mendapatkan bingkai yang tepat dari {name}.'
+      'clean-girl': 'Makeup clean girl yang segar dan dewy Anda melengkapi kesan bersih dari {name}.',
+      korean: 'Makeup Korean-style Anda yang lembut dengan bibir gradasi cocok dengan {name} yang manis dan rapi.',
+      douyin: 'Makeup Douyin Anda yang memikat dengan aegyo-sal dan bibir merona terangkat oleh {name}.',
+      igari: 'Blush igari yang khas di pipi Anda berpadu manis dengan {name}.',
+      coquette: 'Makeup coquette yang lembut dan rosy Anda semakin manis dengan {name}.',
+      doll: 'Makeup doll dengan mata besar dan bulu mata lentik Anda cocok dengan {name} yang playful.',
+      gyaru: 'Makeup gyaru yang berani dengan mata dramatis Anda seimbang dengan {name} yang stylish.',
+      y2k: 'Makeup Y2K yang glossy dan berkilau Anda bersinar bersama {name} yang trendy.',
+      latte: 'Makeup latte bernuansa cokelat hangat Anda selaras dengan {name} yang lembut.',
+      vanilla: 'Makeup vanilla yang bersih dan bernuansa nude lembut Anda cocok dengan {name}.',
+      soft: 'Makeup soft Anda yang hangat dan natural terangkat oleh {name}.',
+      downtown: 'Makeup downtown yang cool-toned dan effortless Anda memberi karakter pada {name}.',
+      grunge: 'Makeup grunge yang edgy dengan smoky eye Anda cocok dengan {name} yang berkarakter.',
+      latina: 'Makeup latina dengan alis tegas dan lipstik penuh Anda seimbang dengan {name}.',
+      baddie: 'Makeup baddie yang glamor dan tegas Anda semakin kuat dengan {name}.',
+      'dark-feminine': 'Makeup dark feminine yang sultry dan misterius Anda berpadu sempurna dengan {name}.'
     },
     hairType: {
       straight: 'Rambut lurus Anda mudah dibentuk mengikuti pola {name}.',
@@ -516,6 +664,7 @@
   const Engine = {
     parseHex, rgbToHex, rgbToHsl, colorName, classifyPalette, hexMeta,
     imageFeatures, extractColors, analyzeOutfit, analyzeMakeup, classifyOutfitStyle,
+    extractMakeupFeatures, classifyMakeupStyle, MAKEUP_STYLES, MAKEUP_PROFILES, MAKEUP_FEATURE_WEIGHTS,
     recommend, cloneConfig, HOOKS, ADJ_TYPE, ADJ_LEN
   };
 

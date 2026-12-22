@@ -288,8 +288,8 @@
     const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
     const dataUrl = cv.toDataURL('image/jpeg', 0.85);
 
-    // Data piksel untuk analisis (maks. 96 px)
-    const s = Math.min(1, 96 / Math.max(img.naturalWidth, img.naturalHeight));
+    // Data piksel untuk analisis (maks. 160 px; area wajah untuk ciri makeup)
+    const s = Math.min(1, 160 / Math.max(img.naturalWidth, img.naturalHeight));
     const aw = Math.max(8, Math.round(img.naturalWidth * s)), ah = Math.max(8, Math.round(img.naturalHeight * s));
     const ac = document.createElement('canvas'); ac.width = aw; ac.height = ah;
     const actx = ac.getContext('2d'); actx.fillStyle = '#ffffff'; actx.fillRect(0, 0, aw, ah); actx.drawImage(img, 0, 0, aw, ah);
@@ -690,7 +690,7 @@
     const example = [
       { id: 'wavy-hair', score: 94, reason: 'Warna hangat pada outfit Anda selaras dengan kesan lembut dari Wavy Hair.' },
       { id: 'straight-hair', score: 91, reason: 'Gaya berpakaian formal Anda selaras dengan siluet Straight Hair yang rapi.' },
-      { id: 'layered-hair', score: 88, reason: 'Sentuhan soft glam pada makeup Anda terangkat oleh Layered Hair.' }
+      { id: 'layered-hair', score: 88, reason: 'Makeup bergaya soft yang hangat terangkat oleh Layered Hair.' }
     ];
     const how = [
       { n: 1, t: 'Pilih & unggah foto', d: 'Pilih jenis analisis—outfit, makeup, atau complete look—lalu unggah foto atau ambil langsung dengan kamera.' },
@@ -1012,6 +1012,32 @@
     </span>`;
   }
 
+  /* Chip ciri makeup yang terukur (transparansi analisis). */
+  function makeupFeatureChips(m) {
+    const f = m && m.features;
+    if (!f) return '';
+    const pct = (v) => Math.round((Number(v) || 0) * 100) + '%';
+    const lvl = (v, lo, mid) => (v >= mid ? 'tinggi' : (v >= lo ? 'sedang' : 'rendah'));
+    const chips = [
+      `<span class="tag tag-makeup">Bibir: merah ${pct(f.lipRed)} · saturasi ${pct(f.lipSat)} · terang ${pct(f.lipLight)}</span>`,
+      `<span class="tag tag-makeup">Gloss bibir: ${lvl(f.gloss, 0.2, 0.45)} (${pct(f.gloss)})</span>`,
+      `<span class="tag tag-makeup">Smoky eye: ${lvl(f.smoke, 0.2, 0.45)} (${pct(f.smoke)})</span>`,
+      `<span class="tag tag-makeup">Shimmer mata: ${lvl(f.shimmer, 0.2, 0.45)} (${pct(f.shimmer)})</span>`,
+      `<span class="tag tag-makeup">Blush: ${lvl(f.blush, 0.2, 0.45)} (${pct(f.blush)})</span>`,
+      `<span class="tag tag-makeup">Nuansa: ${f.warmth >= 0.55 ? 'hangat' : (f.warmth <= 0.45 ? 'dingin' : 'netral')} (${pct(f.warmth)})</span>`,
+      `<span class="tag tag-makeup">Alis: ${lvl(f.brow, 0.25, 0.5)} (${pct(f.brow)})</span>`,
+      `<span class="tag tag-makeup">Wajah: terang ${pct(f.brightness)} · kontras ${pct(f.contrast)}</span>`
+    ];
+    const cands = (m.styleCandidates && m.styleCandidates.length)
+      ? `<div class="attr-sub" style="margin:8px 0 0">Tiga kandidat gaya teratas: ${m.styleCandidates.map((c) => esc(L.makeupStyle[c.style] || c.style) + ' (' + Math.round(c.score * 100) + '%)').join(' · ')}</div>`
+      : '';
+    return `<div class="attr-block">
+      <div class="attr-label">Ciri makeup terdeteksi (17 gaya makeup didukung)</div>
+      <div class="suit-tags">${chips.join('')}</div>
+      ${cands}
+    </div>`;
+  }
+
   function viewReview() {
     const a = state.analysis;
     const conf = (v) => badge(`Keyakinan AI ${Math.round(v * 100)}%`, v >= 0.75 ? 'badge-green' : 'badge-amber', I.spark);
@@ -1047,6 +1073,7 @@
         ${m.ai
           ? `<p class="attr-ai">${I.spark}<span><strong>Model AI:</strong> ${esc(aiDescription(m.ai))}. ${m.ai.faces > 0 ? 'Wajah terdeteksi BlazeFace sehingga analisis makeup dijalankan pada area wajah.' : 'BlazeFace tidak mendeteksi wajah — keyakinan analisis diturunkan.'}</span></p>`
           : (m.aiUnavailable ? `<p class="attr-ai attr-ai-warn">${I.warn}<span><strong>Model AI tidak aktif:</strong> ${esc(m.aiUnavailable)}. Analisis memakai heuristik piksel cadangan.</span></p>` : '')}
+        ${makeupFeatureChips(m)}
         <div class="attr-block">
           <div class="attr-label">Gaya makeup</div>
           <select class="select" data-change="makeup-style" aria-label="Gaya makeup">
@@ -1800,7 +1827,7 @@
     };
     const makeupA = {
       colors: [Object.assign(Engine.hexMeta('#a61e3f'), { role: 'lip', share: 1 }), Object.assign(Engine.hexMeta('#d9a08a'), { role: 'umum', share: 0.45 }), Object.assign(Engine.hexMeta('#b98a6e'), { role: 'umum', share: 0.3 })],
-      style: 'soft-glam', lipColor: Engine.hexMeta('#a61e3f'), confidence: 0.82
+      style: 'soft', lipColor: Engine.hexMeta('#a61e3f'), confidence: 0.82
     };
     const basePrefs = { hairType: 'wavy', hairLength: 'long', occasion: 'wedding', stylePreference: 'elegant' };
     state = freshState();

@@ -1,4 +1,4 @@
-﻿# Dyson AI StyleMatch — Website
+# Dyson AI StyleMatch — Website
 
 Implementasi website dari PRD `PRD_Dyson_AI_StyleMatch.md` (versi 2.0). Aplikasi web statis **tanpa build step dan tanpa dependensi eksternal** — cukup buka `index.html` di browser.
 
@@ -105,7 +105,7 @@ site/
 │  ├─ ai.js              Model AI: TensorFlow.js MobileNet (gaya pakaian) + BlazeFace (deteksi wajah)
 │  └─ app.js             Router hash, state, view, kamera, favorit, admin, analytics
 └─ tests/
-   ├─ engine.test.html   92 pemeriksaan unit (katalog, ilustrasi, warna, analisis, rekomendasi, preferensi kosong, sinyal AI)
+   ├─ engine.test.html   96 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, rekomendasi, preferensi kosong, sinyal AI)
    ├─ run-tests.ps1      Jalankan tes mesin di Chrome headless
    ├─ e2e.js             73 pemeriksaan alur end-to-end (klik nyata di DOM, katalog, analisis otomatis, hero)
    ├─ e2e-camera.js      23 pemeriksaan alur kamera (dengan kamera palsu Chrome)
@@ -124,14 +124,15 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 |---|---|---|
 | **BlazeFace** | CNN detektor wajah (TensorFlow.js Graph Model, 128×128) | Menghitung wajah pada foto; untuk mode Makeup/Complete Look, 0 wajah → peringatan kualitas + keyakinan makeup diturunkan (≤ 0,66). Juga dipakai sebagai kontrol negatif pada evaluasi. |
 | **MobileNet v1 α0,25** | CNN klasifikasi 1.000 kelas ImageNet (Layers Model, input 224×224) | Menghasilkan Top-8 label per foto; **36 kelas pakaian/aksesori** dipetakan ke 9 gaya berpakaian katalog (mis. `suit`→formal, `jersey`→casual/sporty, `gown`→elegant/glam, `kimono`→bohemian, `trench coat`→formal/elegant). Bila label pakaian muncul di **3 peringkat teratas**, gaya outfit diambil dari prediksi model; jika tidak, sistem memakai heuristik piksel dan menuliskannya di UI. |
-| **Computer vision klasik (canvas)** | Kuantisasi warna & analisis area | 3–5 warna dominan + palet (netral, hangat, dingin, bold, earthy); warna bibir & area mata → gaya makeup (natural, soft-glam, bold, editorial). |
+| **Analisis makeup 17 gaya** | Ekstraksi 11 fitur per area wajah (kotak wajah & landmark dari BlazeFace) + pencocokan profil | Fitur: `lipRed`, `lipSat`, `lipLight`, `gloss`, `smoke` (smoky eye), `shimmer`, `blush`, `warmth`, `brow`, `brightness`, `contrast`. Dicocokkan ke **17 gaya**: Natural, Clean Girl, Korean, Douyin, Igari, Coquette, Doll, Gyaru, Y2K, Latte, Vanilla, Soft, Downtown, Grunge, Latina, Baddie, Dark Feminine → gaya terpilih + 3 kandidat + keyakinan; aturan dominasi bibir (bibir merah pekat tidak akan disebut “natural”). Setiap gaya dipetakan ke hairstyle yang cocok di katalog. |
+| **Computer vision klasik (canvas)** | Kuantisasi warna | 3–5 warna dominan + palet (netral, hangat, dingin, bold, earthy). |
 | **Mesin aturan berskor** | Rule-based scoring | Bobot 6 faktor per jenis analisis → 3 gaya teratas; ambang 60% → *Alternatif Terdekat*. |
 
-- **Transparansi**: halaman *Perbaiki hasil analisis AI* menampilkan baris **Model AI** berisi jumlah wajah (BlazeFace), Top-3 label (MobileNet), sinyal gaya pakaian, dan waktu inferensi.
+- **Transparansi**: halaman *Perbaiki hasil analisis AI* menampilkan baris **Model AI** (jumlah wajah BlazeFace, Top-3 label MobileNet, sinyal gaya, waktu inferensi), **ciri makeup terdeteksi** (8 chip: bibir, gloss, smoky eye, shimmer, blush, nuansa, alis, kecerahan/kontras), 3 kandidat gaya makeup, dan dropdown **17 gaya makeup** yang dapat dikoreksi manual.
 - **Backend otomatis**: browser pengguna memakai WebGL; Chrome headless / renderer software (SwiftShader) terdeteksi dan otomatis memakai backend CPU agar stabil.
 - **Fallback**: bila model gagal dimuat (mis. situs dibuka lewat `file://` karena `fetch` lokal dibatasi browser), aplikasi memakai heuristik piksel cadangan dan menampilkan pemberitahuan — alur tetap berjalan.
 - **Menjalankan dengan AI penuh**: jalankan `serve.ps1` lalu buka `http://localhost:8080` (lihat bagian Cara Menjalankan).
-- **Evaluasi model** (`tests/ai-eval.html`, 20 foto referensi + kontrol negatif): wajah terdeteksi **19/20 (95%)**, kontrol negatif **0 wajah**, rata-rata inferensi **504 ms** (maks. 712 ms, CPU), makeup non-natural **20/20**, sinyal gaya outfit MobileNet dipakai **0/20** pada foto potret (label dominan `wig` 13, `hair slide` 3 — wajar karena objek dominan rambut); hasil lengkap: `uas/lampiran/Hasil_Evaluasi_AI.md`.
+- **Evaluasi model** (`tests/ai-eval.html`, 20 foto referensi + kontrol negatif): wajah terdeteksi **19/20 (95%)**, kontrol negatif **0 wajah**, rata-rata inferensi **324 ms** (maks. 428 ms, CPU); klasifikasi 17 gaya makeup: profil ideal **17/17** benar dan noise fitur ±0,08 → **99%** (673/680); 20 foto referensi terklasifikasi ke 10 gaya berbeda (igari 4, latte 4, korean 4, vanilla 2, …); sinyal gaya outfit MobileNet dipakai **0/20** pada foto potret (label dominan `wig` 13, `hair slide` 3 — wajar karena objek dominan rambut); hasil lengkap: `uas/lampiran/Hasil_Evaluasi_AI.md`.
 - **Keterbatasan**: MobileNet α0,25 adalah model umum ImageNet dengan probabilitas tersebar (Top-1 < 1%); untuk akurasi gaya outfit yang lebih tinggi diperlukan *fine-tuning* model khusus pakaian. Kontrak produksi: ganti `Engine.analyzeOutfit`/`Engine.analyzeMakeup` atau `AI.analyze` dengan API computer-vision backend.
 
 **Rekomendasi** (`Engine.recommend`) mengikuti PRD Bab 8: bobot per jenis analisis (Outfit 40% outfit; Makeup 40% makeup; Complete 25% + 25%; hair type, hair length, occasion, style preference), filter kelayakan hair type/length, skor 0–100, ambang batas 60% (dapat diubah), tiga teratas, dan mode **Alternatif Terdekat** ketika kandidat layak < 3 atau skor tertinggi < ambang batas. Karena preferensi bersifat opsional, faktor yang tidak diisi (mis. occasion belum dipilih) diberi **skor netral 0,6**—tidak mengeliminasi gaya dan tidak mengarang alasan yang tidak sesuai.
@@ -147,7 +148,7 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 92 tes mesin  -> "HASIL: 92 lulus, 0 gagal"
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 96 tes mesin  -> "HASIL: 96 lulus, 0 gagal"
 powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 73 tes alur   -> "failed": 0
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> "failed": 0
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1   (server di http://localhost:8080)

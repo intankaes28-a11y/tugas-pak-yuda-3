@@ -96,20 +96,51 @@
         return skin;
       });
       const boldRes = E.analyzeMakeup(boldMakeupImg);
-      ok('makeup bold: gaya = bold', boldRes.style === 'bold', boldRes);
-      ok('makeup bold: lipstik terdeteksi kemerahan', boldRes.lipColor.palette === 'bold' || boldRes.lipColor.palette === 'warm', boldRes.lipColor);
+      ok('makeup bibir merah: fitur lipstik terukur (merah tinggi, saturasi tinggi, warna palet bold)',
+        boldRes.features.lipRed >= 0.9 && boldRes.features.lipSat >= 0.65 && (boldRes.lipColor.palette === 'bold' || boldRes.lipColor.palette === 'warm') && boldRes.features.lipHex,
+        { f: boldRes.features, lip: boldRes.lipColor });
+      ok('makeup bibir merah: gaya terpilih termasuk gaya yang mengutamakan bibir tegas',
+        ['baddie', 'latina', 'dark-feminine', 'douyin', 'korean', 'coquette', 'y2k', 'soft', 'doll', 'gyaru'].includes(boldRes.style) && E.MAKEUP_STYLES.includes(boldRes.style),
+        { style: boldRes.style, cand: boldRes.styleCandidates });
 
       const naturalMakeupImg = makeImg(96, 96, (x, y) => {
         if (y > 0.62 && y < 0.76 && x > 0.40 && x < 0.60) return [206, 140, 132];
         return skin;
       });
       const natRes = E.analyzeMakeup(naturalMakeupImg);
-      ok('makeup natural: gaya = natural atau soft-glam', ['natural', 'soft-glam'].includes(natRes.style), natRes.style);
+      ok('makeup natural: gaya = natural / clean-girl / vanilla / soft', ['natural', 'clean-girl', 'vanilla', 'soft'].includes(natRes.style), { style: natRes.style, cand: natRes.styleCandidates, f: natRes.features });
+
+      /* ---------- 5b. Klasifikasi 17 gaya makeup: profil ideal & ketahanan noise ---------- */
+      ok('makeup: 17 gaya makeup terdaftar di label & profil', E.MAKEUP_STYLES.length === 17 && E.MAKEUP_STYLES.every((s) => labels.makeupStyle[s] && E.MAKEUP_PROFILES[s] && E.HOOKS.makeup[s]), E.MAKEUP_STYLES.length);
+      ok('makeup: setiap gaya makeup punya minimal 4 hairstyle yang cocok', E.MAKEUP_STYLES.every((s) => C.hairstyles.filter((h) => h.makeupStyles.includes(s)).length >= 4),
+        E.MAKEUP_STYLES.map((s) => s + ':' + C.hairstyles.filter((h) => h.makeupStyles.includes(s)).length));
+      let idealOk = 0;
+      const idealBad = [];
+      E.MAKEUP_STYLES.forEach((s) => {
+        const res = E.classifyMakeupStyle(E.MAKEUP_PROFILES[s]);
+        if (res.style === s) idealOk++; else idealBad.push({ s, got: res.style, cand: res.candidates });
+      });
+      ok('makeup: profil ideal setiap gaya dikenali benar (17/17)', idealOk === 17, idealBad);
+
+      // Uji ketahanan: geser tiap fitur acak ±0.08 (seeded LCG agar deterministik), 40 kali per gaya
+      let seed = 20261222;
+      const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      let noiseTotal = 0, noiseOk = 0; const noiseMiss = {};
+      E.MAKEUP_STYLES.forEach((s) => {
+        for (let t = 0; t < 40; t++) {
+          const f = {};
+          Object.keys(E.MAKEUP_PROFILES[s]).forEach((k) => { f[k] = Math.max(0, Math.min(1, E.MAKEUP_PROFILES[s][k] + (rnd() * 2 - 1) * 0.08)); });
+          noiseTotal++;
+          const got = E.classifyMakeupStyle(f).style;
+          if (got === s) noiseOk++; else noiseMiss[s] = (noiseMiss[s] || 0) + 1;
+        }
+      });
+      ok('makeup: akurasi klasifikasi dengan noise fitur ±0,08 minimal 80% (680 uji)', noiseOk / noiseTotal >= 0.8, { akurasi: +(noiseOk / noiseTotal).toFixed(3), lulus: noiseOk, total: noiseTotal, meleset: noiseMiss });
 
       /* ---------- 6. Rekomendasi untuk seluruh kombinasi ---------- */
       const analysis = {
         outfit: { colors: [Object.assign(E.hexMeta('#c0392b'), { share: 0.5 }), Object.assign(E.hexMeta('#f5f0e6'), { share: 0.5 })], style: 'elegant', confidence: 0.85 },
-        makeup: { colors: [Object.assign(E.hexMeta('#b3243b'), { role: 'lip', share: 1 }), Object.assign(E.hexMeta('#d9a08a'), { role: 'umum', share: 0.4 })], style: 'soft-glam', lipColor: E.hexMeta('#b3243b'), confidence: 0.82 }
+        makeup: { colors: [Object.assign(E.hexMeta('#b3243b'), { role: 'lip', share: 1 }), Object.assign(E.hexMeta('#d9a08a'), { role: 'umum', share: 0.4 })], style: 'soft', lipColor: E.hexMeta('#b3243b'), confidence: 0.82 }
       };
       let combos = 0, bad = [];
       ['outfit', 'makeup', 'complete'].forEach((type) => {
@@ -205,7 +236,7 @@
       const mNoFace = E.analyzeMakeup(boldMakeupImg, { available: true, engine: 'test', faces: 0, labels: [], styleScore: 0 });
       ok('AI: tanpa wajah terdeteksi (BlazeFace) keyakinan makeup diturunkan <= 0.66', mNoFace.faceDetected === false && mNoFace.confidence <= 0.66, mNoFace.confidence);
       const mFace = E.analyzeMakeup(boldMakeupImg, aiHint);
-      ok('AI: dengan wajah terdeteksi, analisis makeup berjalan normal', mFace.faceDetected === true && mFace.style === 'bold' && !!mFace.ai);
+      ok('AI: dengan wajah terdeteksi, analisis makeup berjalan normal (gaya valid + fitur terukur)', mFace.faceDetected === true && E.MAKEUP_STYLES.includes(mFace.style) && !!mFace.features && !!mFace.ai);
       const OUTFIT_STYLE_KEYS = Object.keys(labels.outfitStyle);
       ok('MobileNet: 36 kelas pakaian/aksesori ImageNet terpetakan ke gaya katalog yang valid',
         Object.keys(AI.CLASS_TO_OUTFIT_STYLES).length >= 35 && Object.keys(AI.CLASS_TO_OUTFIT_STYLES).every((k) => AI.CLASS_TO_OUTFIT_STYLES[k].every((st) => OUTFIT_STYLE_KEYS.indexOf(st) !== -1)),

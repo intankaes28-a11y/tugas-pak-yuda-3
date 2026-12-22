@@ -1,4 +1,4 @@
-(async () => {
+﻿(async () => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const results = [];
   const check = (name, cond, extra) => { results.push((cond ? 'PASS ' : 'FAIL ') + name + (cond ? '' : (extra !== undefined ? ' -> ' + JSON.stringify(extra).slice(0, 300) : ''))); };
@@ -128,9 +128,9 @@
     await click('.attr-card [data-action="remove-color"]');
     check('22 review: hapus warna mengurangi chip', $$('.attr-card')[0].querySelectorAll('.color-chip').length === chipsBefore);
     const sel = $('select[data-change="makeup-style"]');
-    sel.value = 'bold'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    sel.value = 'baddie'; sel.dispatchEvent(new Event('change', { bubbles: true }));
     await sleep(120);
-    check('23 review: ubah gaya makeup tersimpan', $('select[data-change="makeup-style"]').value === 'bold');
+    check('23 review: ubah gaya makeup tersimpan', $('select[data-change="makeup-style"]').value === 'baddie');
     await click('[data-action="apply-review"]');
     await sleep(200);
     check('24 Apply Changes -> #/results dengan 3 kartu', resultsReady(3), { hash: hash(), cards: $$('.rec-card').length });

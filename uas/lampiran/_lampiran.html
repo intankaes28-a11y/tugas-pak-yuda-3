@@ -38,9 +38,9 @@ Penggunaan Coding Agent</a></li>
 <li><a href="#lampiran-b-tabel-pengujian-fungsional-black-box"
 id="toc-lampiran-b-tabel-pengujian-fungsional-black-box">Lampiran B —
 Tabel Pengujian Fungsional (Black-Box)</a></li>
-<li><a href="#lampiran-c-â-hasil-evaluasi-fitur-ai"
-id="toc-lampiran-c-â-hasil-evaluasi-fitur-ai">Lampiran C â€” Hasil
-Evaluasi Fitur AI</a></li>
+<li><a href="#lampiran-c-hasil-evaluasi-fitur-ai"
+id="toc-lampiran-c-hasil-evaluasi-fitur-ai">Lampiran C — Hasil Evaluasi
+Fitur AI</a></li>
 <li><a href="#daftar-pustaka" id="toc-daftar-pustaka">Daftar
 Pustaka</a></li>
 </ul>
@@ -239,6 +239,25 @@ repositori git</td>
 <td>Lihat bagian A.4 untuk kendala teknis yang ditemukan dan
 solusinya</td>
 </tr>
+<tr>
+<td>12</td>
+<td>Gambar 17+ gaya makeup (Korean, Clean Girl, Latina, Igari, Y2K,
+Grunge, Doll, Vanilla, Douyin, Soft, Downtown, Latte, Coquette, Natural,
+Gyaru, Baddie, Dark Feminine) + “analisis rekomendasi hairstyle
+berdasarkan makeup dan buat akurat”</td>
+<td>Taksonomi makeup diperluas dari 4 → <strong>17 gaya</strong>;
+analyzer makeup ditulis ulang: 11 fitur per area wajah (lipRed, lipSat,
+lipLight, gloss, smoke, shimmer, blush, warmth, brow, brightness,
+contrast) memakai kotak wajah &amp; landmark BlazeFace; 17 profil gaya +
+aturan dominasi bibir; setiap gaya dipetakan ke hairstyle yang cocok; UI
+menampilkan chip ciri + 3 kandidat; 4 tes baru (profil ideal 17/17,
+noise ±0,08 = 99%, cakupan ≥ 4 hairstyle/gaya)</td>
+<td>Kanvas analisis dinaikkan 96 → 160 px; aturan dominasi bibir
+ditambahkan setelah uji sintetis menunjukkan bibir merah pekat sempat
+terbaca “natural”; hairstyle gyaru/downtown/latina ditambah agar tiap
+gaya punya ≥ 4 rekomendasi; e2e disesuaikan (pilih “baddie”); 96 unit ·
+73 e2e · 23 kamera · 13 AI lulus</td>
+</tr>
 </tbody>
 </table>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
@@ -422,11 +441,11 @@ DevTools Protocol. Ringkasan suite:</p>
 </thead>
 <tbody>
 <tr>
-<td>Tes unit mesin (katalog, warna, analisis piksel, rekomendasi,
-integrasi sinyal AI)</td>
+<td>Tes unit mesin (katalog, warna, analisis piksel, 17 gaya makeup,
+rekomendasi, integrasi sinyal AI)</td>
 <td><code>site/tests/engine.test.html</code></td>
-<td>92</td>
-<td>92 lulus</td>
+<td>96</td>
+<td>96 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
@@ -754,6 +773,25 @@ gaya nonaktif)</td>
 <td>0 error di semua suite</td>
 <td>Lulus</td>
 </tr>
+<tr>
+<td>TC-31</td>
+<td>Klasifikasi 17 gaya makeup</td>
+<td>Uji profil ideal tiap gaya + 40 variasi noise ±0,08 per gaya (680
+uji)</td>
+<td>Semua gaya dikenali; akurasi noise tinggi</td>
+<td>Profil ideal 17/17; noise ±0,08 = 673/680 (99%); setiap gaya punya ≥
+4 hairstyle</td>
+<td>Lulus (unit: 4 tes makeup)</td>
+</tr>
+<tr>
+<td>TC-32</td>
+<td>Dominasi bibir</td>
+<td>Foto sintetis bibir merah pekat tanpa riasan mata</td>
+<td>Tidak boleh disebut “natural”; dipilih gaya yang mengutamakan bibir
+tegas</td>
+<td>Terpilih Douyin (kandidat: Douyin, Coquette, Y2K, …)</td>
+<td>Lulus (unit)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="b.2-catatan-pengujian">B.2 Catatan Pengujian</h2>
@@ -771,8 +809,8 @@ sehingga model TensorFlow.js dimuat dari folder
 (Chrome headless tanpa GPU). Pada browser pengguna dengan WebGL,
 inferensi berjalan lebih cepat.</li>
 </ul>
-<h1 id="lampiran-c-â-hasil-evaluasi-fitur-ai">Lampiran C â€” Hasil
-Evaluasi Fitur AI</h1>
+<h1 id="lampiran-c-hasil-evaluasi-fitur-ai">Lampiran C — Hasil Evaluasi
+Fitur AI</h1>
 <p>Evaluasi dijalankan otomatis melalui
 <code>site/tests/ai-eval.html</code> di Chrome headless (backend CPU)
 terhadap <strong>20 foto referensi hairstyle</strong>
@@ -810,15 +848,15 @@ negatif</strong> (gambar sintetis tanpa wajah). Data mentah:
 </tr>
 <tr>
 <td>Rata-rata waktu inferensi per foto (BlazeFace + MobileNet, CPU)</td>
-<td><strong>504 ms</strong> (maks. 712 ms)</td>
+<td><strong>324 ms</strong> (maks. 428 ms)</td>
 </tr>
 <tr>
 <td>Foto yang dinyatakan ber-makeup (bukan natural)</td>
-<td>20/20</td>
+<td>19/20</td>
 </tr>
 <tr>
 <td>Rata-rata keyakinan analisis makeup</td>
-<td>0.82</td>
+<td>0.7</td>
 </tr>
 <tr>
 <td>Gaya outfit diambil dari label MobileNet (vs heuristik piksel)</td>
@@ -828,21 +866,25 @@ negatif</strong> (gambar sintetis tanpa wajah). Data mentah:
 </table>
 <p><strong>Interpretasi.</strong> (1) BlazeFace mendeteksi wajah pada 19
 dari 20 foto referensi (95%); satu foto (<code>space-buns</code>) gagal
-karena wajah kecil dan tertutup bayangan rambut â€” sistem menandainya
+karena wajah kecil dan tertutup bayangan rambut — sistem menandainya
 sebagai peringatan sehingga pengguna dapat mengunggah foto lain atau
 mengoreksi manual. Kontrol negatif tidak menghasilkan deteksi wajah (0),
 menunjukkan model tidak mengarang wajah pada gambar non-wajah. (2)
-Analisis makeup berbasis piksel (warna bibir &amp; area mata) memberi
-gaya non-natural pada 20/20 foto; ini konsisten dengan ground truth
-bahwa seluruh foto referensi adalah potret bergaya dengan makeup. (3)
-MobileNet v1 Î±0.25 yang bersifat general-purpose (ImageNet) paling
-sering mengenali potret rambut sebagai <code>wig</code> (13) dan
-<code>hair slide</code> (3) â€” wajar karena objek dominan adalah
-rambut; karena itu sinyal gaya pakaian dari model dipakai <strong>hanya
-jika label pakaian/aksesori muncul di 3 peringkat teratas</strong>, dan
-untuk foto potret (bukan foto outfit) sistem memakai heuristik piksel.
-Keterbatasan ini dicatat sebagai saran pengembangan (fine-tuning model
-khusus pakaian).</p>
+Analisis makeup berbasis 11 fitur per area wajah (warna bibir, gloss,
+smoky eye, shimmer, blush, nuansa, alis, kecerahan, kontras)
+mengklasifikasikan ke-20 foto referensi ke 10 gaya makeup berbeda (igari
+4, latte 4, korean 4, vanilla 2, downtown 1, gyaru 1, clean-girl 1, soft
+1, grunge 1, natural 1) — semuanya potret bergaya, sehingga sebaran ini
+menunjukkan diskriminasi antar-gaya; klasifikasi 17 gaya juga diuji
+dengan profil ideal (17/17 benar) dan noise fitur ±0,08 (99% benar,
+673/680). (3) MobileNet v1 α0.25 yang bersifat general-purpose
+(ImageNet) paling sering mengenali potret rambut sebagai
+<code>wig</code> (13) dan <code>hair slide</code> (3) — wajar karena
+objek dominan adalah rambut; karena itu sinyal gaya pakaian dari model
+dipakai <strong>hanya jika label pakaian/aksesori muncul di 3 peringkat
+teratas</strong>, dan untuk foto potret (bukan foto outfit) sistem
+memakai heuristik piksel. Keterbatasan ini dicatat sebagai saran
+pengembangan (fine-tuning model khusus pakaian).</p>
 <h2 id="c.2-hasil-per-foto">C.2 Hasil per Foto</h2>
 <table>
 <colgroup>
@@ -873,200 +915,200 @@ khusus pakaian).</p>
 <td>Bob Cut</td>
 <td>1</td>
 <td>wig 0% / hair slide 0% / face powder 0%</td>
-<td>soft-glam</td>
-<td>Terakota</td>
+<td>downtown</td>
+<td>Merah bata</td>
 <td>bohemian (heuristic)</td>
-<td>600 ms</td>
+<td>428 ms</td>
 </tr>
 <tr>
 <td>2</td>
 <td>Pixie Cut</td>
 <td>1</td>
 <td>wig 0% / shower cap 0% / hand blower 0%</td>
-<td>soft-glam</td>
-<td>Kuning muda</td>
+<td>igari</td>
+<td>Merah bata</td>
 <td>minimalist (heuristic)</td>
-<td>423 ms</td>
+<td>299 ms</td>
 </tr>
 <tr>
 <td>3</td>
 <td>Lob</td>
 <td>1</td>
 <td>wig 0% / hair slide 0% / neck brace 0%</td>
-<td>soft-glam</td>
-<td>Cokelat</td>
+<td>latte</td>
+<td>Merah bata</td>
 <td>minimalist (heuristic)</td>
-<td>448 ms</td>
+<td>310 ms</td>
 </tr>
 <tr>
 <td>4</td>
 <td>Layered Hair</td>
 <td>1</td>
 <td>wig 0% / hair slide 0% / neck brace 0%</td>
-<td>editorial</td>
-<td>Cokelat</td>
+<td>igari</td>
+<td>Merah bata</td>
 <td>bohemian (heuristic)</td>
-<td>391 ms</td>
+<td>284 ms</td>
 </tr>
 <tr>
 <td>5</td>
 <td>Straight Hair</td>
 <td>1</td>
 <td>wig 0% / cloak 0% / fur coat 0%</td>
-<td>soft-glam</td>
-<td>Cokelat</td>
+<td>gyaru</td>
+<td>Merah bata</td>
 <td>minimalist (heuristic)</td>
-<td>317 ms</td>
+<td>269 ms</td>
 </tr>
 <tr>
 <td>6</td>
 <td>Wavy Hair</td>
 <td>1</td>
 <td>wig 0% / knot 0% / Blenheim spaniel 0%</td>
-<td>soft-glam</td>
-<td>Cokelat</td>
+<td>latte</td>
+<td>Merah bata</td>
 <td>bohemian (heuristic)</td>
-<td>301 ms</td>
+<td>270 ms</td>
 </tr>
 <tr>
 <td>7</td>
 <td>Curly Hair</td>
 <td>1</td>
 <td>wig 0% / feather boa 0% / chain mail 0%</td>
-<td>soft-glam</td>
+<td>igari</td>
 <td>Cokelat</td>
 <td>formal (heuristic)</td>
-<td>270 ms</td>
+<td>262 ms</td>
 </tr>
 <tr>
 <td>8</td>
 <td>Afro</td>
 <td>1</td>
 <td>wig 0% / fur coat 0% / bearskin 0%</td>
-<td>soft-glam</td>
+<td>latte</td>
 <td>Cokelat</td>
 <td>formal (heuristic)</td>
-<td>359 ms</td>
+<td>254 ms</td>
 </tr>
 <tr>
 <td>9</td>
 <td>Ponytail</td>
 <td>1</td>
 <td>lab coat 0% / wig 0% / brassiere 0%</td>
-<td>soft-glam</td>
-<td>Kuning muda</td>
+<td>korean</td>
+<td>Merah bata</td>
 <td>bohemian (heuristic)</td>
-<td>712 ms</td>
+<td>379 ms</td>
 </tr>
 <tr>
 <td>10</td>
 <td>High Ponytail</td>
 <td>1</td>
 <td>hand blower 0% / wig 0% / lipstick 0%</td>
-<td>bold</td>
-<td>Kuning muda</td>
+<td>korean</td>
+<td>Merah bata</td>
 <td>bohemian (heuristic)</td>
-<td>595 ms</td>
+<td>347 ms</td>
 </tr>
 <tr>
 <td>11</td>
 <td>Low Ponytail</td>
 <td>1</td>
 <td>wig 0% / hair slide 0% / chambered nautilus 0%</td>
-<td>soft-glam</td>
+<td>latte</td>
 <td>Kuning muda</td>
 <td>minimalist (heuristic)</td>
-<td>598 ms</td>
+<td>339 ms</td>
 </tr>
 <tr>
 <td>12</td>
 <td>Bun</td>
 <td>1</td>
 <td>suit 0% / bow tie 0% / sunglass 0%</td>
-<td>soft-glam</td>
-<td>Kuning muda</td>
+<td>korean</td>
+<td>Merah bata</td>
 <td>minimalist (heuristic)</td>
-<td>538 ms</td>
+<td>341 ms</td>
 </tr>
 <tr>
 <td>13</td>
 <td>Messy Bun</td>
 <td>1</td>
 <td>hair slide 0% / wig 0% / silky terrier 0%</td>
-<td>soft-glam</td>
-<td>Cokelat</td>
+<td>igari</td>
+<td>Kuning muda</td>
 <td>formal (heuristic)</td>
-<td>561 ms</td>
+<td>336 ms</td>
 </tr>
 <tr>
 <td>14</td>
 <td>Top Knot</td>
 <td>1</td>
 <td>hair slide 0% / Band Aid 0% / wig 0%</td>
-<td>soft-glam</td>
-<td>Kuning muda</td>
+<td>clean-girl</td>
+<td>Terakota</td>
 <td>minimalist (heuristic)</td>
-<td>595 ms</td>
+<td>332 ms</td>
 </tr>
 <tr>
 <td>15</td>
 <td>French Braid</td>
 <td>1</td>
 <td>wig 0% / bonnet 0% / shower cap 0%</td>
-<td>soft-glam</td>
+<td>vanilla</td>
 <td>Cokelat</td>
 <td>minimalist (heuristic)</td>
-<td>668 ms</td>
+<td>344 ms</td>
 </tr>
 <tr>
 <td>16</td>
 <td>Fishtail Braid</td>
 <td>1</td>
 <td>wig 0% / brassiere 0% / shower cap 0%</td>
-<td>soft-glam</td>
-<td>Cokelat</td>
+<td>korean</td>
+<td>Merah bata</td>
 <td>elegant (heuristic)</td>
-<td>620 ms</td>
+<td>336 ms</td>
 </tr>
 <tr>
 <td>17</td>
 <td>Braided Pigtails</td>
 <td>1</td>
 <td>hair slide 0% / necklace 0% / bonnet 0%</td>
-<td>soft-glam</td>
-<td>Cokelat</td>
+<td>soft</td>
+<td>Merah bata</td>
 <td>casual (heuristic)</td>
-<td>553 ms</td>
+<td>343 ms</td>
 </tr>
 <tr>
 <td>18</td>
 <td>Half-Up Half-Down</td>
 <td>1</td>
 <td>wig 0% / hair slide 0% / fur coat 0%</td>
-<td>soft-glam</td>
-<td>Cokelat</td>
+<td>vanilla</td>
+<td>Merah bata</td>
 <td>minimalist (heuristic)</td>
-<td>527 ms</td>
+<td>340 ms</td>
 </tr>
 <tr>
 <td>19</td>
 <td>Space Buns</td>
 <td>0</td>
 <td>trilobite 0% / hair slide 0% / shopping basket 0%</td>
-<td>soft-glam</td>
+<td>grunge</td>
 <td>Cokelat</td>
 <td>minimalist (heuristic)</td>
-<td>414 ms</td>
+<td>342 ms</td>
 </tr>
 <tr>
 <td>20</td>
 <td>Bangs</td>
 <td>1</td>
 <td>wig 0% / hair slide 0% / Blenheim spaniel 0%</td>
-<td>soft-glam</td>
+<td>natural</td>
 <td>Cokelat</td>
 <td>minimalist (heuristic)</td>
-<td>581 ms</td>
+<td>327 ms</td>
 </tr>
 </tbody>
 </table>
@@ -1090,7 +1132,8 @@ trilobite: 1</td>
 </tr>
 <tr>
 <td>Gaya makeup (heuristik + deteksi wajah)</td>
-<td>soft-glam: 18, editorial: 1, bold: 1</td>
+<td>downtown: 1, igari: 4, latte: 4, gyaru: 1, korean: 4, clean-girl: 1,
+vanilla: 2, soft: 1, grunge: 1, natural: 1</td>
 </tr>
 <tr>
 <td>Gaya outfit (heuristik piksel karena tidak ada label pakaian di

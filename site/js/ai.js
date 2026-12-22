@@ -173,6 +173,28 @@
       try { preds = await this._classify(source, 8); } catch (e) { preds = []; }
       const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
+      // Kotak wajah & landmark (dinormalisasi 0..1 terhadap gambar) untuk analisis makeup berbasis area wajah
+      const clampN = (v) => Math.max(0, Math.min(1, v));
+      let faceBox = null, landmarks = null;
+      if (faces && faces.length) {
+        const sw = source.videoWidth || source.naturalWidth || source.width || 1;
+        const sh = source.videoHeight || source.naturalHeight || source.height || 1;
+        let best = faces[0], bestArea = -1;
+        faces.forEach((f) => {
+          const a = Math.abs((f.bottomRight[0] - f.topLeft[0]) * (f.bottomRight[1] - f.topLeft[1]));
+          if (a > bestArea) { bestArea = a; best = f; }
+        });
+        const x0 = clampN(Math.min(best.topLeft[0], best.bottomRight[0]) / sw);
+        const y0 = clampN(Math.min(best.topLeft[1], best.bottomRight[1]) / sh);
+        const x1 = clampN(Math.max(best.topLeft[0], best.bottomRight[0]) / sw);
+        const y1 = clampN(Math.max(best.topLeft[1], best.bottomRight[1]) / sh);
+        if (x1 - x0 > 0.05 && y1 - y0 > 0.05) faceBox = { x0, y0, x1, y1 };
+        if (best.landmarks && best.landmarks.length >= 4) {
+          // urutan BlazeFace: [mata kanan, mata kiri, hidung, mulut, telinga kanan, telinga kiri]
+          landmarks = best.landmarks.map((p) => ({ x: clampN(p[0] / sw), y: clampN(p[1] / sh) }));
+        }
+      }
+
       const labels = preds.map((p) => ({ className: p.className, probability: +Number(p.probability).toFixed(4) }));
       const styleVotes = {};
       const makeupSignals = [];
@@ -197,6 +219,8 @@
         backend: this.backend || null,
         faces: faces.length,
         faceProbability: faces.length && faces[0].probability ? +Number(faces[0].probability[0]).toFixed(3) : null,
+        faceBox,
+        landmarks,
         labels,
         makeupSignals,
         styleVotes,

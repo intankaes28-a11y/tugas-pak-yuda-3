@@ -4,7 +4,7 @@ Pengujian dijalankan otomatis di Chrome 124+ headless melalui Chrome DevTools Pr
 
 | Suite | Berkas | Jumlah | Hasil |
 |---|---|---|---|
-| Tes unit mesin (katalog, warna, analisis piksel, rekomendasi, integrasi sinyal AI) | `site/tests/engine.test.html` | 92 | 92 lulus |
+| Tes unit mesin (katalog, warna, analisis piksel, 17 gaya makeup, rekomendasi, integrasi sinyal AI) | `site/tests/engine.test.html` | 96 | 96 lulus |
 | Tes end-to-end alur web (klik nyata di DOM, `file://`, model AI fallback) | `site/tests/e2e.js` | 73 | 73 lulus |
 | Tes end-to-end kamera (kamera palsu Chrome) | `site/tests/e2e-camera.js` | 23 | 23 lulus |
 | Tes end-to-end fitur AI dengan model TensorFlow.js nyata (`http://localhost`) | `site/tests/e2e-ai.js` | 13 | 13 lulus |
@@ -44,6 +44,8 @@ Pengujian dijalankan otomatis di Chrome 124+ headless melalui Chrome DevTools Pr
 | TC-28 | Panel Admin | Login salah, login `admin123`, ubah bobot menjadi total 105%, simpan, reset, nonaktifkan gaya | Tolak sandi salah; tombol simpan nonaktif bila total ≠ 100%; simpan & reset ke `localStorage` | Sesuai harapan; konfigurasi tersimpan (threshold 61 → reset 60; 1 gaya nonaktif) | Lulus (e2e #53–60) |
 | TC-29 | Privasi & guard | Buka Kebijakan Privasi; akses `#/results` tanpa hasil; `#/personalize` tanpa analisis | Halaman privasi tampil; rute tanpa state dialihkan ke `#/style` | Halaman tampil; pengalihan benar | Lulus (e2e #61–63) |
 | TC-30 | Regresi & error | Seluruh suite dijalankan ulang | Tidak ada error JavaScript | 0 error di semua suite | Lulus |
+| TC-31 | Klasifikasi 17 gaya makeup | Uji profil ideal tiap gaya + 40 variasi noise ±0,08 per gaya (680 uji) | Semua gaya dikenali; akurasi noise tinggi | Profil ideal 17/17; noise ±0,08 = 673/680 (99%); setiap gaya punya ≥ 4 hairstyle | Lulus (unit: 4 tes makeup) |
+| TC-32 | Dominasi bibir | Foto sintetis bibir merah pekat tanpa riasan mata | Tidak boleh disebut "natural"; dipilih gaya yang mengutamakan bibir tegas | Terpilih Douyin (kandidat: Douyin, Coquette, Y2K, …) | Lulus (unit) |
 
 ## B.2 Catatan Pengujian
 
