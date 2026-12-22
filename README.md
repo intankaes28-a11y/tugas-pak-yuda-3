@@ -36,6 +36,7 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 | Deteksi wajah | **BlazeFace** (TensorFlow.js Graph Model) | jumlah wajah; 0 wajah → peringatan + keyakinan makeup ≤ 0,66 |
 | Klasifikasi pakaian/adegan | **MobileNet v1 α0,25** (Layers Model, 1.000 kelas ImageNet) | Top-8 label → 38 kelas pakaian/aksesori menjadi suara untuk 21 gaya outfit (bobot 35% digabung dengan profil warna 65%) |
 | Analisis outfit 21 gaya + 21 potongan | 13 fitur warna outfit (kecerahan, saturasi, kontras, keragaman, netral, gelap, terang, hangat, dingin, earthy, pastel, pink, denim) + suara label pakaian MobileNet (35%) | Gaya outfit dari 21 gaya (Clean Girl, Old Money, Stockholm, City Girl, Soft Casual, Rich Girl, Preppy, Romantic Minimal, Coquette, Cottage Girl, Dreamy Dress, Vintage, Y2K, Streetwear, Urban Edge, Sporty Luxe, Baggy, Casual Cool, Gothic, Baddie, Cowgirl) + 21 jenis potongan outfit (bonus +8 poin) + 3 kandidat + keyakinan; dapat dikoreksi manual |
+| **Analisis outfit pria 8 gaya** (khusus gender Pria) | 13 fitur warna yang sama + label pakaian pria MobileNet (suit, trench coat, jean, sweatshirt, jersey, running shoe, dll.) | Taksonomi terpisah dari 21 gaya wanita: **Streetwear Pria, Smart Casual, Formal / Old Money, Casual Minimal, Sporty / Active, Urban / Edgy, Baggy / Relaxed, Vintage / Retro**; 30 hairstyle pria hanya memakai tag outfit pria (`m-*`) sehingga pencocokan outfit pria lebih sensitif dan tidak pernah memakai gaya/teks outfit wanita. |
 | Analisis makeup 17 gaya | 11 fitur area wajah (kotak wajah & landmark BlazeFace): lipSat, lipLight, lipRed, gloss, smoke, shimmer, blush, warmth, brow, brightness, contrast | Gaya makeup dari 17 gaya (Korean, Clean Girl, Latina, Igari, Y2K, Grunge, Doll, Vanilla, Douyin, Soft, Downtown, Latte, Coquette, Natural, Gyaru, Baddie, Dark Feminine) + 3 kandidat teratas + keyakinan; dapat dikoreksi manual |
 | Computer vision klasik | kanvas: kuantisasi warna | 3–5 warna dominan + palet |
 | Mesin rekomendasi | aturan berskor berbobot | 3 gaya teratas (0–100), alasan personal, *Alternatif Terdekat* bila syarat tidak terpenuhi |
@@ -60,15 +61,15 @@ powershell -ExecutionPolicy Bypass -File serve.ps1      # -> http://localhost:80
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 219 tes unit  -> 219 lulus
-powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 74 tes e2e    -> 0 gagal
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 228 tes unit  -> 228 lulus
+powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 75 tes e2e    -> 0 gagal
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> 0 gagal
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 13 tes AI     -> 0 gagal
 # evaluasi model: buka http://localhost:8080/tests/ai-eval.html
 ```
 
-Total **329 pemeriksaan otomatis lulus** (219 unit, 74 e2e, 23 kamera, 13 AI). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
+Total **339 pemeriksaan otomatis lulus** (228 unit, 75 e2e, 23 kamera, 13 AI). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
 
 ## 4. Struktur Folder
 

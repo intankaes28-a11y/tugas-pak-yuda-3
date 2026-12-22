@@ -1,4 +1,4 @@
-﻿(async () => {
+(async () => {
   /* Tes end-to-end fitur AI dengan model TensorFlow.js sungguhan.
      Harus dijalankan lewat http://localhost:8080 (bukan file://) agar model dapat dimuat. */
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -13,6 +13,7 @@
 
   try {
     location.hash = '#/style'; await sleep(500);
+    await click('[data-action="pick-gender"][data-value="female"]'); await sleep(200);
     check('AI01 modul AI tersedia di halaman', typeof window.AI === 'object' && !!window.AI.ensure);
 
     /* ===== A. Match My Makeup dengan foto wajah asli (bob-cut.jpg) ===== */

@@ -78,7 +78,9 @@
     check('03 Get Started -> #/style', hash() === '#/style', hash());
 
     /* ===== 2. Choose Your Style ===== */
-    check('04 style: 3 pilihan analisis + pemilih gender Wanita/Pria (default Wanita)', $$('.choice-card').length === 3 && $$('[data-action="pick-gender"]').length === 2 && /Wanita/.test((($('[data-action="pick-gender"].selected') || {}).textContent) || ''));
+    check('04 style: gender wajib dipilih eksplisit - belum ada yang terpilih & 3 kartu mode nonaktif', $$('.choice-card').length === 3 && $$('[data-action="pick-gender"]').length === 2 && $$('.opt.selected').length === 0 && $$('[data-action="choose-mode"]').length === 0);
+    await click('[data-action="pick-gender"][data-value="female"]'); await sleep(200);
+    check('04b style: pilih Wanita -> Wanita tersorot & 3 mode analisis aktif', $$('.opt-group[data-group="gender"] .opt.selected').length === 1 && /Wanita/.test($('.opt-group[data-group="gender"] .opt.selected').textContent) && $$('[data-action="choose-mode"]').length === 3);
     await click('[data-action="choose-mode"][data-mode="complete"]');
     await sleep(150);
     check('05 pilih Complete Look -> #/upload', hash() === '#/upload', hash());

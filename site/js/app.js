@@ -131,7 +131,7 @@
   const freshState = () => ({
     analysisType: null,
     completeMode: 'single',
-    prefs: { gender: 'female', hairType: '', hairLength: '', occasion: '', stylePreference: '' },
+    prefs: { gender: '', hairType: '', hairLength: '', occasion: '', stylePreference: '' },
     analysis: null, rawAnalysis: null, recommendations: null,
     currentHairstyle: null, feedback: {}, edited: false, analyzingError: null, catalogFilter: '', catalogGender: ''
   });
@@ -139,8 +139,8 @@
   (function restoreSession() {
     const s = readSession(KEYS.sess, null);
     if (s && typeof s === 'object') state = Object.assign(freshState(), s);
-    state.prefs = Object.assign({ gender: 'female', hairType: '', hairLength: '', occasion: '', stylePreference: '' }, state.prefs || {});
-    if (state.prefs.gender !== 'male') state.prefs.gender = 'female';
+    state.prefs = Object.assign({ gender: '', hairType: '', hairLength: '', occasion: '', stylePreference: '' }, state.prefs || {});
+    if (state.prefs.gender !== 'male' && state.prefs.gender !== 'female') state.prefs.gender = ''; // gender wajib dipilih eksplisit di UI (mesin tetap default wanita bila kosong)
   })();
   function persist() { writeSession(KEYS.sess, state); }
 
@@ -205,9 +205,9 @@
     const map = {
       outfit: { title: 'Foto Outfit', desc: 'Unggah foto pakaian atau foto diri yang memperlihatkan outfit Anda.', hint: 'Contoh: flat lay pakaian, foto di manekin, atau OOTD.' },
       makeup: { title: 'Foto Makeup', desc: 'Unggah foto wajah dengan makeup atau foto referensi makeup.', hint: 'Pastikan wajah terlihat jelas dan pencahayaan cukup.' },
-      combined: { title: 'Foto Complete Look', desc: 'Unggah satu foto yang memperlihatkan outfit dan makeup sekaligus.', hint: 'Contoh: foto OOTD setengah badan atau seluruh badan.' }
+      combined: { title: 'Foto Complete Look', desc: state.prefs.gender === 'male' ? 'Unggah satu foto yang memperlihatkan outfit dan penampilan Anda (tanpa analisis makeup).' : 'Unggah satu foto yang memperlihatkan outfit dan makeup sekaligus.', hint: 'Contoh: foto OOTD setengah badan atau seluruh badan.' }
     };
-    if (t === 'complete' && state.completeMode === 'separate') return ['outfit', 'makeup'].map((k) => ({ key: k, ...map[k] }));
+    if (t === 'complete' && state.completeMode === 'separate' && state.prefs.gender !== 'male') return ['outfit', 'makeup'].map((k) => ({ key: k, ...map[k] }));
     return [{ key: t === 'complete' ? 'combined' : t, ...map[t === 'complete' ? 'combined' : t] }];
   }
   function slotKeys() { return slotMeta().map((s) => s.key); }
@@ -519,17 +519,18 @@
     const t = state.analysisType;
     const a = { outfit: null, makeup: null };
     const aiOf = (key) => (uploads[key] && uploads[key].ai) ? uploads[key].ai : null;
-    if (t === 'outfit') { a.outfit = Engine.analyzeOutfit(imgOf('outfit'), aiOf('outfit')); }
+    const g = state.prefs.gender === 'male' ? 'male' : 'female';
+    if (t === 'outfit') { a.outfit = Engine.analyzeOutfit(imgOf('outfit'), aiOf('outfit'), g); }
     else if (t === 'makeup') { a.makeup = Engine.analyzeMakeup(imgOf('makeup'), aiOf('makeup')); }
     else if (t === 'complete') {
-      if (state.completeMode === 'separate') {
-        a.outfit = Engine.analyzeOutfit(imgOf('outfit'), aiOf('outfit'));
-        a.makeup = Engine.analyzeMakeup(imgOf('makeup'), aiOf('makeup'));
+      if (state.completeMode === 'separate' && g !== 'male') {
+        a.outfit = Engine.analyzeOutfit(imgOf('outfit'), aiOf('outfit'), g);
+        a.makeup = g === 'male' ? null : Engine.analyzeMakeup(imgOf('makeup'), aiOf('makeup'));
       } else {
         const img = imgOf('combined');
         const ai = aiOf('combined');
-        a.outfit = Engine.analyzeOutfit(img, ai);
-        a.makeup = Engine.analyzeMakeup(img, ai);
+        a.outfit = Engine.analyzeOutfit(img, ai, g);
+        a.makeup = g === 'male' ? null : Engine.analyzeMakeup(img, ai);
       }
     }
     if (!a.outfit && !a.makeup) throw new Error('Tidak ada foto yang dapat dianalisis.');
@@ -675,6 +676,8 @@
     }).join('') + '</ol>';
   }
 
+  function outfitLabel(k) { return (L.outfitStyle && L.outfitStyle[k]) || (L.outfitStyleMale && L.outfitStyleMale[k]) || k; }
+
   function optsFor(key) {
     const emoji = {
       female: '👩', male: '👨',
@@ -817,18 +820,20 @@
       { key: 'makeup', ico: 'ico-makeup', icon: I.brush, need: ['1 foto wajah bermakeup atau referensi makeup', 'Cocok jika Anda ingin menonjolkan makeup'] },
       { key: 'complete', ico: 'ico-complete', icon: I.spark, need: ['1 foto lengkap atau 2 foto terpisah', 'Rekomendasi paling menyeluruh'] }
     ];
+    const genderChosen = state.prefs.gender === 'female' || state.prefs.gender === 'male';
+    const male = state.prefs.gender === 'male';
     return `<div class="container view">
       <div class="flow-head">
         <div>
           <span class="kicker">Langkah 2 · Choose Your Style</span>
-          <h1>Pilih jenis analisis</h1>
-          <p>Tentukan apa yang ingin Anda cocokkan. Setelah foto diunggah atau diambil dengan kamera, rekomendasi gaya rambut langsung muncul.</p>
+          <h1>Pilih gender &amp; jenis analisis</h1>
+          <p>Pilih <b>Wanita</b> atau <b>Pria</b> terlebih dahulu—mesin memakai taksonomi outfit dan hairstyle yang berbeda untuk keduanya sehingga hasil lebih akurat dan tidak tercampur. Setelah foto diunggah atau diambil dengan kamera, rekomendasi gaya rambut langsung muncul.</p>
         </div>
       </div>
       ${stepsBar(0)}
       <div class="panel card" style="margin-bottom:18px">
         <div class="field-group opt-group" data-group="gender" style="margin:0">
-          <div class="field-label"><span class="num">${state.prefs.gender === 'male' ? '1' : '2'}</span>Anda<small>rekomendasi hanya untuk gender yang dipilih — pria &amp; wanita tidak dicampur · bisa diubah kapan saja</small></div>
+          <div class="field-label"><span class="num">1</span>Anda<small>Wajib dipilih — rekomendasi pria &amp; wanita tidak dicampur${genderChosen ? ' · bisa diubah kapan saja' : ' · pilih salah satu untuk melanjutkan'}</small></div>
           <div class="opt-grid">
             ${optsFor('gender').map((o) => `<button type="button" class="opt ${state.prefs.gender === o.value ? 'selected' : ''}" data-action="pick-gender" data-value="${o.value}" aria-pressed="${state.prefs.gender === o.value}">
               <span class="opt-emoji" aria-hidden="true">${o.emoji}</span><span>${esc(o.label)}</span><span class="tick">${I.check}</span>
@@ -838,13 +843,15 @@
       </div>
       <div class="choice-grid">
         ${modes.map((m) => {
-          const disabled = m.key === 'makeup' && state.prefs.gender === 'male';
+          const disabled = !genderChosen || (m.key === 'makeup' && male);
+          const need = m.key === 'complete' && male ? ['1 foto outfit atau foto diri', 'Fokus pada outfit — tanpa makeup'] : m.need;
+          const reason = !genderChosen ? 'Pilih Wanita atau Pria terlebih dahulu' : (m.key === 'makeup' && male ? 'Tidak tersedia untuk gaya pria — hairstyle pria tidak dicocokkan dengan makeup' : `Pilih &amp; unggah foto ${I.arrowRight}`);
           return `<button class="choice-card" ${disabled ? 'disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"' : `data-action="choose-mode" data-mode="${m.key}"`}>
           <span class="mode-ico ${m.ico}">${m.icon}</span>
           <h3>${L.analysis[m.key].title}</h3>
           <p>${L.analysis[m.key].desc}</p>
-          <span class="need">${m.need.map((n) => `<span>${I.check} ${n}</span>`).join('')}</span>
-          <span class="go">${disabled ? 'Tidak tersedia untuk gaya pria — hairstyle pria tidak dicocokkan dengan makeup' : `Pilih &amp; unggah foto ${I.arrowRight}`}</span>
+          <span class="need">${need.map((n) => `<span>${I.check} ${n}</span>`).join('')}</span>
+          <span class="go">${reason}</span>
         </button>`;
         }).join('')}
       </div>
@@ -894,21 +901,24 @@
       </div>`;
     };
 
+    const isMale = state.prefs.gender === 'male';
     return `<div class="container view">
       <div class="flow-head">
         <div>
           <span class="kicker">Langkah 2 · Upload Your Photo</span>
           <h1>Unggah atau ambil foto Anda</h1>
-          <p>${esc(L.analysis[type].title)} — ${type === 'outfit' ? 'gunakan foto outfit yang jelas.' : type === 'makeup' ? 'gunakan foto wajah bermakeup atau referensi makeup yang jelas.' : 'Anda dapat mengunggah satu foto lengkap atau dua foto terpisah.'} Begitu foto siap, rekomendasi gaya rambut langsung muncul.</p>
+          <p>${esc(L.analysis[type].title)} — ${type === 'outfit' ? 'gunakan foto outfit yang jelas.' : type === 'makeup' ? 'gunakan foto wajah bermakeup atau referensi makeup yang jelas.' : (isMale ? 'gunakan satu foto outfit yang jelas — untuk pria, analisis fokus pada outfit tanpa makeup.' : 'Anda dapat mengunggah satu foto lengkap atau dua foto terpisah.')} Begitu foto siap, rekomendasi gaya rambut langsung muncul.</p>
         </div>
-        <div>${badge(L.analysis[type].title, 'badge-blue', I.spark)}</div>
+        <div>${badge(L.analysis[type].title + (isMale ? ' · Pria' : (state.prefs.gender === 'female' ? ' · Wanita' : '')), 'badge-blue', I.spark)}</div>
       </div>
       ${stepsBar(1)}
       <div class="panel card">
-        ${type === 'complete' ? `<div class="seg" role="tablist" aria-label="Mode unggah Complete Look">
+        ${type === 'complete' ? (isMale
+          ? `<div class="seg" role="tablist" aria-label="Mode unggah Complete Look"><button class="active" type="button" role="tab" aria-selected="true">Satu foto outfit (tanpa makeup)</button></div>`
+          : `<div class="seg" role="tablist" aria-label="Mode unggah Complete Look">
           <button class="${state.completeMode !== 'separate' ? 'active' : ''}" data-action="set-complete-mode" data-mode="single" role="tab" aria-selected="${state.completeMode !== 'separate'}">Satu foto (outfit + makeup)</button>
           <button class="${state.completeMode === 'separate' ? 'active' : ''}" data-action="set-complete-mode" data-mode="separate" role="tab" aria-selected="${state.completeMode === 'separate'}">Dua foto terpisah</button>
-        </div>` : ''}
+        </div>`) : ''}
         <div class="upload-grid ${single ? 'single' : ''}">
           ${slots.map(renderSlot).join('')}
         </div>
@@ -1042,7 +1052,7 @@
       `<span class="tag tag-outfit">Denim ${pct(f.denim)} · keragaman warna ${pct(f.variety)}</span>`
     ];
     const cands = (o.styleCandidates && o.styleCandidates.length)
-      ? `<div class="attr-sub" style="margin:8px 0 0">Tiga kandidat gaya outfit teratas: ${o.styleCandidates.map((c) => esc(L.outfitStyle[c.style] || c.style) + ' (' + Math.round(c.score * 100) + '%)').join(' · ')}</div>`
+      ? `<div class="attr-sub" style="margin:8px 0 0">Tiga kandidat gaya outfit teratas: ${o.styleCandidates.map((c) => esc(outfitLabel(c.style)) + ' (' + Math.round(c.score * 100) + '%)').join(' · ')}</div>`
       : '';
     return `<div class="attr-block">
       <div class="attr-label">Ciri outfit terdeteksi (21 gaya outfit didukung)</div>
@@ -1083,9 +1093,12 @@
     let cards = '';
     if (a.outfit) {
       const o = a.outfit;
+      const maleOutfit = o.gender === 'male' || (state.prefs.gender === 'male' && o.gender !== 'female');
+      const styleMap = maleOutfit ? (L.outfitStyleMale || {}) : L.outfitStyle;
+      const styleCount = Object.keys(styleMap).length;
       cards += `<div class="card attr-card">
         <div class="attr-head"><h3>${I.shirt} Analisis Outfit</h3>${conf(o.confidence)}</div>
-        <p class="attr-sub">Warna dominan dan gaya berpakaian yang terbaca dari foto. Klik warna untuk mengubahnya.</p>
+        <p class="attr-sub">Warna dominan dan gaya berpakaian yang terbaca dari foto. Klik warna untuk mengubahnya.${maleOutfit ? ' <b>Taksonomi outfit pria (8 gaya)</b> dipakai—terpisah dari 21 gaya outfit wanita.' : ''}</p>
         ${o.ai
           ? `<p class="attr-ai">${I.spark}<span><strong>Model AI:</strong> ${esc(aiDescription(o.ai))}. Gaya outfit ${o.styleSource === 'profile+mobilenet' ? 'digabung dari profil warna outfit (65%) + label pakaian MobileNet (35%)' : 'ditentukan dari profil warna outfit (tidak ada label pakaian MobileNet yang kuat)'}.</span></p>`
           : (o.aiUnavailable ? `<p class="attr-ai attr-ai-warn">${I.warn}<span><strong>Model AI tidak aktif:</strong> ${esc(o.aiUnavailable)}. Analisis memakai profil warna outfit cadangan — jalankan lewat <code>http://localhost</code> agar model TensorFlow.js (MobileNet &amp; BlazeFace) aktif.</span></p>` : '')}
@@ -1098,9 +1111,9 @@
           </div>
         </div>
         <div class="attr-block">
-          <div class="attr-label">Gaya outfit / aesthetic (21 gaya)</div>
+          <div class="attr-label">Gaya outfit / aesthetic (${styleCount} gaya ${maleOutfit ? 'pria' : 'wanita'})</div>
           <select class="select" data-change="outfit-style" aria-label="Gaya outfit">
-            ${Object.keys(L.outfitStyle).map((k) => `<option value="${k}" ${o.style === k ? 'selected' : ''}>${esc(L.outfitStyle[k])}</option>`).join('')}
+            ${Object.keys(styleMap).map((k) => `<option value="${k}" ${o.style === k ? 'selected' : ''}>${esc(styleMap[k])}</option>`).join('')}
           </select>
         </div>
         <div class="attr-block">
@@ -1245,7 +1258,7 @@
   function suitTags(h) {
     return `<div class="suit-grid">
       <div><span class="suit-label">Untuk</span><div class="suit-tags"><span class="tag tag-gender">${esc((L.gender && L.gender[h.gender]) || 'Wanita')}</span></div></div>
-      <div><span class="suit-label">Cocok dengan outfit</span><div class="suit-tags">${h.outfitStyles.map((k) => `<span class="tag tag-outfit">${esc(L.outfitStyle[k])}</span>`).join('')}</div></div>
+      <div><span class="suit-label">Cocok dengan outfit${h.gender === 'male' ? ' pria' : ''}</span><div class="suit-tags">${h.outfitStyles.map((k) => `<span class="tag tag-outfit">${esc(outfitLabel(k))}</span>`).join('')}</div></div>
       ${(h.makeupStyles && h.makeupStyles.length) ? `<div><span class="suit-label">Cocok dengan makeup</span><div class="suit-tags">${h.makeupStyles.map((k) => `<span class="tag tag-makeup">${esc(L.makeupStyle[k])}</span>`).join('')}</div></div>` : ''}
       <div><span class="suit-label">Acara</span><div class="suit-tags">${h.occasions.map((k) => `<span class="tag tag-occ">${esc(L.occasion[k])}</span>`).join('')}</div></div>
       <div><span class="suit-label">Jenis &amp; panjang rambut</span><div class="suit-tags">${h.hairTypes.map((k) => `<span class="tag">${esc(L.hairType[k])}</span>`).join('')}${h.hairLengths.map((k) => `<span class="tag">${esc(L.hairLength[k])}</span>`).join('')}</div></div>
@@ -1685,12 +1698,13 @@
     'choose-mode': (el) => {
       const mode = el.dataset.mode;
       if (!L.analysis[mode]) return;
+      if (state.prefs.gender !== 'female' && state.prefs.gender !== 'male') { toast('Pilih Wanita atau Pria terlebih dahulu agar rekomendasi lebih akurat.', 'warn'); return; }
       if (mode === 'makeup' && state.prefs.gender === 'male') { toast('Match My Makeup tidak tersedia untuk gaya pria — hairstyle pria tidak dicocokkan dengan makeup. Pilih Match My Outfit atau Match My Complete Look.', 'warn'); return; }
       cancelAutoAnalysis();
       if (state.analysisType !== mode) { uploads = {}; lastErrors = {}; }
       state.analysisType = mode;
       state.analysis = null; state.rawAnalysis = null; state.recommendations = null; state.analyzingError = null; state.edited = false;
-      if (mode === 'complete' && state.completeMode !== 'separate') state.completeMode = 'single';
+      if (mode === 'complete' && (state.completeMode !== 'separate' || state.prefs.gender === 'male')) state.completeMode = 'single';
       persist(); track('choose_style', { mode });
       navigate('upload');
     },
@@ -1706,7 +1720,7 @@
     'camera-capture': () => { if (cam) { track('camera_capture', { slot: cam.slot }); captureFromCamera(); } },
     'camera-switch': () => { switchCamera(); },
     'remove-photo': (el) => { cancelAutoAnalysis(); const slot = el.dataset.slot; delete uploads[slot]; delete lastErrors[slot]; render({ scroll: false }); },
-    'set-complete-mode': (el) => { cancelAutoAnalysis(); state.completeMode = el.dataset.mode === 'separate' ? 'separate' : 'single'; lastErrors = {}; persist(); render({ scroll: false }); },
+    'set-complete-mode': (el) => { cancelAutoAnalysis(); state.completeMode = (el.dataset.mode === 'separate' && state.prefs.gender !== 'male') ? 'separate' : 'single'; lastErrors = {}; persist(); render({ scroll: false }); },
     'upload-continue': () => {
       if (!hasRequiredPhotos()) { toast('Unggah foto yang dibutuhkan terlebih dahulu.', 'warn'); return; }
       cancelAutoAnalysis(); state.analyzingError = null; busyAnalyzing = false; navigate('analyzing');

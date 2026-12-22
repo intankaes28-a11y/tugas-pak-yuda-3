@@ -439,6 +439,61 @@ lampiran (TC-40…42), README diperbarui</td>
 <td>70 hairstyle (40 wanita + 30 pria), 70 foto, 13 aksesori, 324
 pemeriksaan lulus</td>
 </tr>
+<tr>
+<td>21</td>
+<td>“hilangkan kecocokan makeup pada hairstyle pria”</td>
+<td>Tag <code>makeupStyles</code> untuk 30 hairstyle pria dikosongkan
+(wanita tetap 40 gaya dengan tag makeup). <code>engine.js</code>: faktor
+makeup tidak dihitung untuk hairstyle tanpa tag makeup
+(<code>out.makeup = null</code>), sehingga mode Makeup/Complete Look
+pengguna pria tidak memakai makeup sama sekali dan skor identik apa pun
+gaya makeup—tidak ada alasan makeup. UI: blok “Cocok dengan makeup”
+tidak ditampilkan di kartu/detail hairstyle pria; kartu mode
+<strong>Match My Makeup</strong> dinonaktifkan saat gender Pria (dengan
+keterangan), handler <code>choose-mode</code> menolak mode makeup untuk
+pria, dan kartu analisis makeup di halaman review disembunyikan untuk
+pria; beralih ke Pria saat di mode makeup mengulang pilihan mode. Tes:
+validasi katalog pria wajib <code>makeupStyles</code> kosong; 3 tes baru
+(mode makeup pria identik untuk makeup natural/gyaru/baddie, alasan
+tanpa makeup, wanita tetap memakai makeup) + 2 tes pendukung; total
+<strong>329 pemeriksaan lulus</strong> (219 unit · 74 e2e · 23 kamera ·
+13 AI). Evaluasi AI tidak berubah (70 foto, 67/70 wajah). Laporan,
+slide, tabel uji (TC-43), README diperbarui</td>
+<td>30 hairstyle pria tanpa tag makeup; 40 wanita tetap; 329 pemeriksaan
+lulus</td>
+</tr>
+<tr>
+<td>22</td>
+<td>“buat lebih sensitif antara pria dan wanita agar hasil lebih
+akurat”</td>
+<td>(a) <strong>Taksonomi outfit pria 8 gaya</strong> yang terpisah
+total dari 21 gaya wanita: Streetwear Pria (<code>m-streetwear</code>),
+Smart Casual (<code>m-smart</code>), Formal / Old Money
+(<code>m-formal</code>), Casual Minimal (<code>m-casual</code>), Sporty
+/ Active (<code>m-sporty</code>), Urban / Edgy (<code>m-urban</code>),
+Baggy / Relaxed (<code>m-relaxed</code>), Vintage / Retro
+(<code>m-vintage</code>)—profil 13 fitur, label
+<code>outfitStyleMale</code>, hook alasan pria, pemetaan label pakaian
+pria MobileNet (<code>menVotesFromLabels</code>);
+<code>analyzeOutfit(img, ai, gender)</code> memilih taksonomi sesuai
+gender; 30 hairstyle pria di-tag ulang hanya dengan tag outfit pria
+(masing-masing gaya outfit pria punya ≥ 10 hairstyle). (b)
+<strong>Gender wajib dipilih eksplisit</strong> di Choose Your Style:
+tanpa pilihan, 3 kartu mode nonaktif dan handler menolak; sesi lama
+tanpa gender tidak lagi diam-diam dianggap wanita di UI (mesin tetap
+default wanita sebagai pengaman). (c) Mode Complete Look pria hanya satu
+foto outfit (tanpa makeup &amp; tanpa opsi dua foto). (d) Tes: +8 tes
+outfit pria (8 gaya terdaftar, terpisah dari wanita, cakupan ≥ 5
+hairstyle pria/gaya, profil ideal 8/8, noise ±0,08, pemetaan label,
+analyzeOutfit pria vs wanita, fallback profil, alasan outfit pria) + 1
+e2e (mode nonaktif sebelum gender dipilih) + penyesuaian e2e kamera/AI
+memilih Wanita; total <strong>339 pemeriksaan lulus</strong> (228 unit ·
+75 e2e · 23 kamera · 13 AI). Evaluasi AI tidak berubah (70 foto, 67/70
+wajah, 95,7%). Laporan, slide, tabel uji (TC-44, TC-45), README
+diperbarui</td>
+<td>8 gaya outfit pria; 228 unit + 75 e2e + 23 kamera + 13 AI = 339
+lulus</td>
+</tr>
 </tbody>
 </table>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
@@ -627,7 +682,7 @@ makeup, 21 gaya outfit + 21 potongan, rekomendasi, aturan panjang rambut
 ketat, integrasi sinyal AI)</td>
 <td><code>site/tests/engine.test.html</code></td>
 <td>169</td>
-<td>219 lulus</td>
+<td>228 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
@@ -658,8 +713,8 @@ model AI fallback)</td>
 <tr>
 <td><strong>Total pemeriksaan otomatis</strong></td>
 <td>—</td>
-<td><strong>329</strong></td>
-<td><strong>329 lulus, 0 gagal</strong></td>
+<td><strong>339</strong></td>
+<td><strong>339 lulus, 0 gagal</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1020,7 +1075,7 @@ gaya; hasil rekomendasi &amp; analisis tetap benar</td>
 <td>70 kartu, 70 foto termuat, 70 nama sesuai; unit test memeriksa
 <code>curly-hair</code>/<code>afro</code> tidak ada di katalog; evaluasi
 AI 67/70 wajah (95.7%), 0 deteksi palsu</td>
-<td>Lulus (unit 219, e2e 74, kamera 23, AI 13)</td>
+<td>Lulus (unit 228, e2e 75, kamera 23, AI 13)</td>
 </tr>
 <tr>
 <td>TC-37</td>
@@ -1034,7 +1089,7 @@ terpotong), label outfit/makeup, langkah &amp; tips; tidak ada duplikat;
 rekomendasi tetap 3 kartu valid untuk 540 kombinasi</td>
 <td>70 kartu &amp; 70 foto termuat; 70 nama unik; 540 kombinasi
 rekomendasi valid; evaluasi AI pada 70 foto (67/70 wajah, 92,5%)</td>
-<td>Lulus (unit 149 + e2e 74)</td>
+<td>Lulus (unit 149 + e2e 75)</td>
 </tr>
 <tr>
 <td>TC-38</td>
@@ -1065,7 +1120,7 @@ hairstyle</td>
 <td>70 kartu, 70 foto termuat, 70 nama unik; 10 id terhapus tidak ada di
 katalog/foto; 540 kombinasi rekomendasi valid; evaluasi AI 67/70 wajah
 (92,5%)</td>
-<td>Lulus (unit 149 + e2e 74)</td>
+<td>Lulus (unit 149 + e2e 75)</td>
 </tr>
 <tr>
 <td>TC-40</td>
@@ -1078,7 +1133,7 @@ utuh, metadata lengkap seperti gaya wanita (deskripsi, 21 gaya outfit,
 preferensi, Dyson, langkah, tips)</td>
 <td>30 kartu pria, 30 foto pria termuat, nama unik, cakupan gaya
 makeup/outfit tetap ≥ 4; rekomendasi pria selalu 3 kartu</td>
-<td>Lulus (unit 219 + e2e 74)</td>
+<td>Lulus (unit 228 + e2e 75)</td>
 </tr>
 <tr>
 <td>TC-41</td>
@@ -1118,7 +1173,35 @@ tetap memakai kecocokan makeup</td>
 <td>30/30 pria makeupStyles kosong; 40/40 wanita punya tag makeup; 3 tes
 baru lulus (mode makeup pria identik, alasan tanpa makeup, wanita tetap
 memakai makeup); tombol Match My Makeup nonaktif untuk pria</td>
-<td>Lulus (unit 219 + e2e 74)</td>
+<td>Lulus (unit 228 + e2e 75)</td>
+</tr>
+<tr>
+<td>TC-44</td>
+<td>Gender wajib dipilih eksplisit</td>
+<td>Buka Get Started (#/style) dengan sesi baru; amati kartu mode; coba
+klik mode tanpa memilih gender; lalu pilih Wanita/Pria</td>
+<td>Belum ada gender tersorot, 3 kartu mode nonaktif dan handler menolak
+dengan pesan; setelah memilih Wanita/Pria, 3 mode aktif (kecuali Match
+My Makeup untuk Pria) dan rekomendasi memakai gender tersebut</td>
+<td>Sebelum memilih: 0 <code>.opt.selected</code>, 0 tombol choose-mode
+aktif; setelah memilih Wanita: 1 tersorot &amp; 3 mode aktif; pemilih
+gender juga ada di Ubah preferensi (5 grup)</td>
+<td>Lulus (e2e #04, #04b, #25–28)</td>
+</tr>
+<tr>
+<td>TC-45</td>
+<td>Taksonomi outfit pria 8 gaya (lebih sensitif)</td>
+<td>Uji profil ideal 8 gaya pria + 40 noise ±0,08 (320 uji); analisis
+outfit sintetis dengan gender Pria vs Wanita; label MobileNet
+suit/jean</td>
+<td>8 gaya pria dikenali; pria memakai 8 gaya + label pria (m-*), wanita
+tetap 21 gaya; hairstyle pria hanya ber-tag outfit pria; alasan outfit
+pria memakai hook pria</td>
+<td>Profil ideal 8/8; noise tinggi;
+<code>analyzeOutfit(gender=male)</code> → gaya pria &amp; suara label
+pria; semua gaya pria punya ≥ 5 hairstyle pria; rekomendasi pria outfit
+formal memuat “Outfit formal Anda” tanpa teks gaya wanita</td>
+<td>Lulus (unit: 8 tes outfit pria, total 228)</td>
 </tr>
 </tbody>
 </table>

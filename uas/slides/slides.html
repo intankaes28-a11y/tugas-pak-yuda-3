@@ -112,7 +112,7 @@ td b { color: #0b1f3a; }
       <div class="flow"><span class="ok">Pilih mode: Outfit / Makeup / Complete Look</span><i>&rarr;</i><span class="ok">Unggah foto atau ambil dengan kamera</span><i>&rarr;</i><span class="hl">Model AI menganalisis otomatis (&plusmn;0,5 dtk inferensi)</span><i>&rarr;</i><span class="ok">3 gaya rambut + alasan</span><i>&rarr;</i><span class="ok">Detail, produk Dyson, tutorial</span><i>&rarr;</i><span class="ok">Simpan favorit / klik View Dyson Product</span></div>
       <ul>
         <li><b>Tanpa hambatan:</b> rekomendasi muncul otomatis segera setelah foto siap; tidak ada formulir wajib.</li>
-        <li><b>Personalisasi opsional:</b> Ubah preferensi (hair type, hair length, occasion, style preference) menghitung ulang skor. <b>Hair Length ketat:</b> rambut panjang hanya merekomendasikan gaya panjang, rambut pendek hanya gaya pendek (termasuk alternatif terdekat). <b>Gender ketat:</b> pengguna pria hanya menerima hairstyle pria (30 gaya), pengguna wanita hanya hairstyle wanita (40 gaya)—tidak pernah tercampur. <b>Pria tanpa makeup:</b> hairstyle pria tidak punya tag makeup; faktor makeup diabaikan dan Match My Makeup dinonaktifkan untuk pria.</li>
+        <li><b>Personalisasi opsional:</b> Ubah preferensi (hair type, hair length, occasion, style preference) menghitung ulang skor. <b>Hair Length ketat:</b> rambut panjang hanya merekomendasikan gaya panjang, rambut pendek hanya gaya pendek (termasuk alternatif terdekat). <b>Gender ketat:</b> pengguna pria hanya menerima hairstyle pria (30 gaya), pengguna wanita hanya hairstyle wanita (40 gaya)—tidak pernah tercampur. <b>Pria tanpa makeup:</b> hairstyle pria tidak punya tag makeup; faktor makeup diabaikan dan Match My Makeup dinonaktifkan untuk pria. <b>Gender eksplisit:</b> pengguna wajib memilih Wanita/Pria sebelum memilih mode; pria memakai 8 gaya outfit pria dan tag outfit pria.</li>
         <li><b>Transparan &amp; dapat dikoreksi:</b> warna dominan, gaya, keyakinan, metadata model AI ditampilkan dan bisa diperbaiki pengguna.</li>
         <li><b>Dua role:</b> konsumen (tanpa akun) dan admin (bobot, ambang batas, katalog, funnel).</li>
       </ul>
@@ -164,7 +164,7 @@ td b { color: #0b1f3a; }
         <tr><th>Komponen</th><th>Peran</th></tr>
         <tr><td><b>BlazeFace</b> (CNN deteksi wajah, tfjs Graph Model)</td><td>Jumlah wajah terdeteksi; tanpa wajah &rarr; peringatan, keyakinan makeup &le;0,66</td></tr>
         <tr><td><b>MobileNet v1 &alpha;0,25</b> (CNN 1.000 kelas ImageNet, Layers Model 1,8 MB)</td><td>Top-8 label; 38 kelas pakaian/aksesori menjadi suara untuk <b>21 gaya outfit</b> (suit&rarr;old-money, jean&rarr;y2k/baggy, gown&rarr;dreamy-dress, cowboy boot&rarr;cowgirl), bobot 35%</td></tr>
-        <tr><td><b>Computer vision klasik</b></td><td><b>Outfit:</b> 13 fitur warna (terang, saturasi, netral, gelap, hangat, earthy, pastel, pink, denim, &hellip;) &rarr; <b>21 gaya outfit</b> (Clean Girl, Old Money, Stockholm, City Girl, Y2K, Streetwear, Gothic, Cowgirl, Baddie, &hellip;) + 21 potongan outfit (bonus +8 poin). <b>Makeup:</b> 11 fitur area wajah &rarr; <b>17 gaya makeup</b> + aturan dominasi bibir</td></tr>
+        <tr><td><b>Computer vision klasik</b></td><td><b>Outfit:</b> 13 fitur warna (terang, saturasi, netral, gelap, hangat, earthy, pastel, pink, denim, &hellip;) &rarr; <b>21 gaya outfit</b> (Clean Girl, Old Money, Stockholm, City Girl, Y2K, Streetwear, Gothic, Cowgirl, Baddie, &hellip;) + 21 potongan outfit (bonus +8 poin). <b>Outfit pria:</b> taksonomi terpisah 8 gaya (Streetwear Pria, Smart Casual, Formal / Old Money, Casual Minimal, Sporty / Active, Urban / Edgy, Baggy / Relaxed, Vintage / Retro) + label pakaian pria. <b>Makeup:</b> 11 fitur area wajah &rarr; <b>17 gaya makeup</b> + aturan dominasi bibir</td></tr>
         <tr><td><b>Mesin aturan berskor</b></td><td>Bobot 6 faktor per jenis analisis &rarr; 3 gaya teratas; ambang 60% &rarr; <i>Alternatif Terdekat</i></td></tr>
       </table>
       <div class="box"><b>Privasi:</b> seluruh inferensi berjalan di browser; foto tidak pernah diunggah ke server. Model &amp; library di-host lokal di <code>vendor/</code>; bila gagal dimuat &rarr; fallback heuristik dengan pemberitahuan.</div>
@@ -208,12 +208,12 @@ td b { color: #0b1f3a; }
 <!-- 7 PENGUJIAN -->
 <div class="slide">
   <div class="k">6 &middot; Pengujian &amp; Kualitas</div>
-  <h1>329 pemeriksaan otomatis lulus, tanpa error JavaScript</h1>
+  <h1>339 pemeriksaan otomatis lulus, tanpa error JavaScript</h1>
   <div class="cols">
     <div>
       <table>
         <tr><th>Suite</th><th>Fokus</th><th>Jumlah</th><th>Hasil</th></tr>
-        <tr><td>Unit mesin</td><td>Katalog 70 gaya, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi 540 kombinasi (termasuk aturan panjang rambut ketat & pemisahan gender), preferensi kosong, sinyal AI</td><td>219</td><td><b>219 lulus</b></td></tr>
+        <tr><td>Unit mesin</td><td>Katalog 70 gaya, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi 540 kombinasi (termasuk aturan panjang rambut ketat & pemisahan gender), preferensi kosong, sinyal AI</td><td>228</td><td><b>228 lulus</b></td></tr>
         <tr><td>E2E alur web</td><td>Homepage &rarr; katalog &rarr; pilih mode &rarr; upload &rarr; otomatis &rarr; koreksi &rarr; preferensi &rarr; favorit &rarr; tutorial &rarr; finish &rarr; admin &rarr; guard</td><td>73</td><td><b>73 lulus</b></td></tr>
         <tr><td>E2E kamera</td><td>Izin, pratinjau, batal/Esc, jepret, ambil ulang, analisis otomatis (kamera palsu Chrome)</td><td>23</td><td><b>23 lulus</b></td></tr>
         <tr><td>E2E fitur AI</td><td>Model nyata via <code>http://localhost</code>: wajah terdeteksi, metadata model, outfit, hasil</td><td>13</td><td><b>13 lulus</b></td></tr>
@@ -307,7 +307,7 @@ td b { color: #0b1f3a; }
         <li><b>Masalah bisnis terjawab:</b> Dyson AI StyleMatch mengubah foto outfit/makeup menjadi 3 rekomendasi gaya rambut beralasan + produk Dyson + tutorial &mdash; menutup celah <i>product discovery</i>.</li>
         <li><b>Opsi A terpenuhi:</b> fitur AI berjalan nyata (TensorFlow.js MobileNet + BlazeFace + 17 gaya makeup + 21 gaya outfit + mesin aturan), dievaluasi kuantitatif (95.7% deteksi wajah, 0 deteksi palsu, 17/17 profil makeup, 21/21 profil outfit, 97,7&ndash;99% noise ±0,08, 515 ms).</li>
         <li><b>Kelengkapan sistem:</b> 12 fitur, dua role (pengguna &amp; admin), dashboard funnel, favorit, penanganan error, privasi.</li>
-        <li><b>Kualitas:</b> 329 pemeriksaan otomatis lulus (219 unit, 74 e2e, 23 kamera, 13 AI), tanpa error JavaScript.</li>
+        <li><b>Kualitas:</b> 339 pemeriksaan otomatis lulus (228 unit, 75 e2e, 23 kamera, 13 AI), tanpa error JavaScript.</li>
         <li><b>Dampak terukur:</b> target K1 4%&rarr;9&ndash;10%, K2 12&rarr;&le;3 menit, K3 58%&rarr;&le;42%, K4 &ge;20%, K5 &minus;30% tiket CS.</li>
       </ul>
     </div>

@@ -219,6 +219,44 @@
     'cowgirl':          { brightness: 0.48, saturation: 0.42, contrast: 0.36, variety: 0.45, neutral: 0.22, dark: 0.28, light: 0.12, warm: 0.62, cool: 0.30, earth: 0.50, pastel: 0.05, pink: 0.05, denim: 0.42 }
   };
 
+  /* ===== Outfit PRIYA (8 gaya) — dipakai hanya saat gender = pria =====
+     Taksonomi terpisah dari 21 gaya wanita supaya analisis outfit pria lebih sensitif:
+     tidak ada "coquette/baddie/clean-girl" untuk pria, melainkan gaya pakaian pria yang
+     relevan (streetwear, smart casual, formal, casual minimal, sporty, urban, baggy, vintage). */
+  const MEN_OUTFIT_STYLES = ['m-streetwear', 'm-smart', 'm-formal', 'm-casual', 'm-sporty', 'm-urban', 'm-relaxed', 'm-vintage'];
+  const MEN_OUTFIT_PROFILES = {
+    'm-streetwear': { brightness: 0.32, saturation: 0.28, contrast: 0.40, variety: 0.45, neutral: 0.45, dark: 0.55, light: 0.08, warm: 0.35, cool: 0.35, earth: 0.15, pastel: 0.06, pink: 0.08, denim: 0.35 },
+    'm-smart':      { brightness: 0.58, saturation: 0.16, contrast: 0.30, variety: 0.28, neutral: 0.72, dark: 0.26, light: 0.25, warm: 0.48, cool: 0.22, earth: 0.28, pastel: 0.08, pink: 0.03, denim: 0.12 },
+    'm-formal':     { brightness: 0.38, saturation: 0.10, contrast: 0.32, variety: 0.22, neutral: 0.82, dark: 0.55, light: 0.12, warm: 0.30, cool: 0.30, earth: 0.15, pastel: 0.04, pink: 0.02, denim: 0.06 },
+    'm-casual':     { brightness: 0.72, saturation: 0.22, contrast: 0.28, variety: 0.35, neutral: 0.55, dark: 0.12, light: 0.35, warm: 0.42, cool: 0.35, earth: 0.15, pastel: 0.30, pink: 0.08, denim: 0.48 },
+    'm-sporty':     { brightness: 0.55, saturation: 0.38, contrast: 0.42, variety: 0.45, neutral: 0.35, dark: 0.25, light: 0.20, warm: 0.35, cool: 0.38, earth: 0.10, pastel: 0.10, pink: 0.10, denim: 0.25 },
+    'm-urban':      { brightness: 0.30, saturation: 0.12, contrast: 0.44, variety: 0.25, neutral: 0.62, dark: 0.68, light: 0.06, warm: 0.30, cool: 0.25, earth: 0.15, pastel: 0.03, pink: 0.03, denim: 0.15 },
+    'm-relaxed':    { brightness: 0.48, saturation: 0.30, contrast: 0.32, variety: 0.32, neutral: 0.25, dark: 0.32, light: 0.15, warm: 0.32, cool: 0.50, earth: 0.10, pastel: 0.10, pink: 0.06, denim: 0.60 },
+    'm-vintage':    { brightness: 0.48, saturation: 0.38, contrast: 0.36, variety: 0.50, neutral: 0.35, dark: 0.30, light: 0.12, warm: 0.60, cool: 0.15, earth: 0.50, pastel: 0.08, pink: 0.05, denim: 0.32 }
+  };
+  /* Pemetaan label pakaian/aksesori MobileNet (Top-5) -> gaya outfit pria. */
+  const MEN_CLASS_TO_OUTFIT = {
+    'suit': ['m-formal', 'm-smart'], 'trench coat': ['m-smart', 'm-formal'], 'bow tie': ['m-formal', 'm-smart'],
+    'military uniform': ['m-formal', 'm-urban'], 'academic gown': ['m-formal', 'm-smart'], 'vestment': ['m-formal', 'm-vintage'],
+    'cardigan': ['m-smart', 'm-vintage'], 'scarf': ['m-smart', 'm-vintage'], 'stole': ['m-smart', 'm-vintage'],
+    'fur coat': ['m-vintage', 'm-smart'], 'poncho': ['m-vintage', 'm-relaxed'],
+    'jean': ['m-casual', 'm-relaxed', 'm-streetwear'], 'sweatshirt': ['m-streetwear', 'm-relaxed', 'm-sporty'],
+    'jersey': ['m-sporty', 'm-streetwear'], 'running shoe': ['m-sporty', 'm-casual'], 'sandal': ['m-casual'],
+    'clog': ['m-casual', 'm-relaxed'], 'backpack': ['m-streetwear', 'm-casual'], 'sunglasses': ['m-streetwear', 'm-urban'],
+    'cowboy boot': ['m-vintage', 'm-relaxed'], 'overskirt': ['m-vintage'], 'apron': ['m-casual', 'm-vintage'],
+    'overall': ['m-relaxed', 'm-casual'], 'sarong': ['m-casual', 'm-relaxed'], 'kimono': ['m-vintage', 'm-smart'],
+    'miniskirt': [''], 'gown': [''], 'hoopskirt': [''], 'bikini': [''], 'brassiere': [''], 'maillot': ['']
+  };
+  function menVotesFromLabels(labels) {
+    const votes = {};
+    (labels || []).slice(0, 5).forEach((p, idx) => {
+      const key = String(p.className || '').split(',')[0].trim().toLowerCase();
+      const styles = MEN_CLASS_TO_OUTFIT[key];
+      if (styles && idx <= 4) styles.forEach((st) => { if (st) votes[st] = +((votes[st] || 0) + p.probability * (1 - idx * 0.15)).toFixed(4); });
+    });
+    return votes;
+  }
+
   /* Vektor fitur outfit dari gambar (0..1). */
   function extractOutfitFeatures(img) {
     const f = imageFeatures(img);
@@ -241,14 +279,17 @@
 
   /* Klasifikasi gaya outfit: profil fitur + (opsional) suara label pakaian MobileNet.
      f = fitur outfit; styleVotes = { gaya: skor } dari ai.js */
-  function classifyOutfitStyle(f, styleVotes) {
+  function classifyOutfitStyle(f, styleVotes, gender) {
+    const isMale = gender === 'male';
+    const styles = isMale ? MEN_OUTFIT_STYLES : OUTFIT_STYLES;
+    const profiles = isMale ? MEN_OUTFIT_PROFILES : OUTFIT_PROFILES;
     const keys = Object.keys(OUTFIT_FEATURE_WEIGHTS);
     const votes = styleVotes || {};
     let maxVote = 0; Object.keys(votes).forEach((k) => { if (votes[k] > maxVote) maxVote = votes[k]; });
     const hasVotes = maxVote > 0;
     const lambda = hasVotes ? 0.35 : 0;
-    const scored = OUTFIT_STYLES.map((style) => {
-      const prof = OUTFIT_PROFILES[style];
+    const scored = styles.map((style) => {
+      const prof = profiles[style];
       let num = 0, den = 0;
       keys.forEach((k) => {
         const w = OUTFIT_FEATURE_WEIGHTS[k], sg = OUTFIT_FEATURE_SIGMA[k] || 0.22;
@@ -276,12 +317,14 @@
     };
   }
 
-  /* ai (opsional) = hasil AI.analyze(): { available, faces, labels, styleVotes, suggestedStyle, ... } */
-  function analyzeOutfit(img, ai) {
+  /* ai (opsional) = hasil AI.analyze(): { available, faces, labels, styleVotes, suggestedStyle, ... }
+     gender (opsional, default 'female') = 'male' memakai taksonomi outfit pria (8 gaya) + pemetaan label pria. */
+  function analyzeOutfit(img, ai, gender) {
+    const isMale = gender === 'male';
     const f = extractOutfitFeatures(img);
     const colors = extractColors(img, 5);
-    const votes = ai && ai.available ? (ai.styleVotes || {}) : {};
-    const cls = classifyOutfitStyle(f, votes);
+    const votes = !ai || !ai.available ? {} : (isMale ? menVotesFromLabels(ai.labels) : (ai.styleVotes || {}));
+    const cls = classifyOutfitStyle(f, votes, isMale ? 'male' : 'female');
     const styleSource = cls.usedModelVotes ? 'profile+mobilenet' : 'profile';
     const topShare = colors[0] ? colors[0].share : 0.5;
     const confidence = +clamp(0.6 + 0.03 * colors.length + (topShare < 0.6 ? 0.06 : 0) + (f.variety >= 0.3 ? 0.03 : 0), 0.6, 0.9).toFixed(2);
@@ -289,7 +332,7 @@
     return {
       colors, style: cls.style, styleConfidence: cls.confidence, confidence, styleSource,
       features: f, styleCandidates: cls.candidates,
-      item: '',
+      item: '', gender: isMale ? 'male' : 'female',
       ai: aiInfo, aiUnavailable: ai && !ai.available ? (ai.error || 'Model AI tidak tersedia') : null
     };
   }
@@ -585,7 +628,15 @@
       'casual-cool': 'Gaya casual cool pada outfit Anda membuat {name} terasa santai namun tetap keren.',
       gothic: 'Nuansa gothic yang gelap dan dramatis pada outfit Anda cocok dengan {name} yang misterius.',
       baddie: 'Gaya baddie yang percaya diri pada outfit Anda seimbang dengan {name} yang tegas.',
-      cowgirl: 'Nuansa cowgirl yang earthy pada outfit Anda berpadu natural dengan {name}.'
+      cowgirl: 'Nuansa cowgirl yang earthy pada outfit Anda berpadu natural dengan {name}.',
+      'm-streetwear': 'Outfit streetwear pria Anda yang berani dan bertekstur cocok dengan karakter {name} yang modern dan ekspresif.',
+      'm-smart': 'Outfit smart casual Anda yang rapi namun santai seimbang dengan {name} yang tertata.',
+      'm-formal': 'Outfit formal Anda yang bersih dan berkelas selaras dengan {name} yang tegas dan profesional.',
+      'm-casual': 'Outfit casual minimal Anda yang santai dan bersih membuat {name} tampak effortless.',
+      'm-sporty': 'Nuansa sporty aktif pada outfit Anda cocok dengan {name} yang praktis dan dinamis.',
+      'm-urban': 'Outfit urban yang gelap dan tegas sepadan dengan karakter {name} yang berani.',
+      'm-relaxed': 'Siluet santai dan baggy pada outfit Anda berpadu nyaman dengan {name}.',
+      'm-vintage': 'Sentuhan retro pada outfit Anda cocok dengan gaya {name} yang klasik.'
     },
     makeup: {
       natural: 'Makeup natural Anda cocok dengan {name} yang tidak berlebihan.',
@@ -772,6 +823,7 @@
     imageFeatures, extractColors, analyzeOutfit, analyzeMakeup, classifyOutfitStyle,
     extractMakeupFeatures, classifyMakeupStyle, MAKEUP_STYLES, MAKEUP_PROFILES, MAKEUP_FEATURE_WEIGHTS,
     extractOutfitFeatures, classifyOutfitStyle, OUTFIT_STYLES, OUTFIT_PROFILES, OUTFIT_FEATURE_WEIGHTS,
+    MEN_OUTFIT_STYLES, MEN_OUTFIT_PROFILES, MEN_CLASS_TO_OUTFIT, menVotesFromLabels,
     recommend, cloneConfig, HOOKS, ADJ_TYPE, ADJ_LEN
   };
 

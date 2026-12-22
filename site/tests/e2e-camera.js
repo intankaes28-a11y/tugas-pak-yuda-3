@@ -13,6 +13,7 @@
   try {
     /* ===== Masuk ke Upload (Match My Makeup) ===== */
     await click('.hero-actions a.btn-primary'); await sleep(150);
+    await click('[data-action="pick-gender"][data-value="female"]'); await sleep(150);
     await click('[data-action="choose-mode"][data-mode="makeup"]'); await sleep(180);
     check('C01 upload: tombol Ambil Foto dengan Kamera tersedia', !!$('[data-action="open-camera"][data-slot="makeup"]') && /Ambil Foto dengan Kamera/.test($('[data-action="open-camera"]').textContent), hash());
     check('C02 upload: tombol Unggah Foto tetap tersedia', !!$('.upload-alt [data-action="pick-file"][data-slot="makeup"]'));

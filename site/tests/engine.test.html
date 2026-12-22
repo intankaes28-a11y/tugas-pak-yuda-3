@@ -32,7 +32,7 @@
           h.palettes.length && h.outfitStyles.length && (h.gender === 'male' ? (Array.isArray(h.makeupStyles) && h.makeupStyles.length === 0) : h.makeupStyles.length >= 1) && h.hairTypes.length && h.hairLengths.length &&
           h.occasions.length && h.stylePrefs.length && h.steps.length >= 3 && h.steps.length <= 6 && h.tips.length >= 2);
         ok('katalog ' + h.id + ': tag valid',
-          h.palettes.every((p) => labels.palette[p]) && h.outfitStyles.every((p) => labels.outfitStyle[p]) &&
+          h.palettes.every((p) => labels.palette[p]) && h.outfitStyles.every((p) => (h.gender === 'male' ? (labels.outfitStyleMale && labels.outfitStyleMale[p]) : labels.outfitStyle[p])) &&
           h.makeupStyles.every((p) => labels.makeupStyle[p]) && h.hairTypes.every((p) => labels.hairType[p]) &&
           h.hairLengths.every((p) => labels.hairLength[p]) && h.occasions.every((p) => labels.occasion[p]) &&
           h.stylePrefs.every((p) => labels.stylePreference[p]));
@@ -158,6 +158,45 @@
       const scoreWith = (item, id) => E.recommend({ analysisType: 'outfit', analysis: { outfit: Object.assign({}, outfitOnly, { item: item }), makeup: null }, prefs: { hairType: '', hairLength: '', occasion: '', stylePreference: '' }, catalog: miniCatalog, config: C.defaultConfig }).items.find((x) => x.hairstyleId === id).score;
       ok('outfit item: potongan cargo-pants memberi bonus +8 poin pada gaya yang cocok (Space Buns)', scoreWith('cargo-pants', 'space-buns') === Math.min(100, scoreWith('', 'space-buns') + 8), { base: scoreWith('', 'space-buns'), withItem: scoreWith('cargo-pants', 'space-buns') });
       ok('outfit item: gaya yang tidak cocok dengan potongan tidak berubah skornya (Bob Cut, Straight Hair)', scoreWith('cargo-pants', 'bob-cut') === scoreWith('', 'bob-cut') && scoreWith('cargo-pants', 'straight-hair') === scoreWith('', 'straight-hair'), { bob: [scoreWith('', 'bob-cut'), scoreWith('cargo-pants', 'bob-cut')], straight: [scoreWith('', 'straight-hair'), scoreWith('cargo-pants', 'straight-hair')] });
+
+      /* ---------- 5d. Taksonomi outfit pria (8 gaya) — lebih sensitif & terpisah dari wanita ---------- */
+      const menOutfitKeys = Object.keys(E.MEN_OUTFIT_PROFILES || {});
+      ok('outfit pria: 8 gaya outfit pria terdaftar di profil, label outfitStyleMale, dan hook',
+        E.MEN_OUTFIT_STYLES.length === 8 && menOutfitKeys.length === 8 && E.MEN_OUTFIT_STYLES.every((s) => E.MEN_OUTFIT_PROFILES[s] && labels.outfitStyleMale && labels.outfitStyleMale[s] && E.HOOKS.outfitStyle[s]),
+        { styles: E.MEN_OUTFIT_STYLES, labels: labels.outfitStyleMale });
+      ok('outfit pria: taksonomi pria terpisah total dari 21 gaya outfit wanita (tidak ada id yang sama)',
+        E.MEN_OUTFIT_STYLES.every((s) => E.OUTFIT_STYLES.indexOf(s) === -1 && !labels.outfitStyle[s]) && E.OUTFIT_STYLES.every((s) => !E.MEN_OUTFIT_STYLES.includes(s)),
+        { women: E.OUTFIT_STYLES.length, men: E.MEN_OUTFIT_STYLES.length });
+      ok('outfit pria: setiap gaya outfit pria punya minimal 5 hairstyle pria yang cocok; hairstyle pria hanya memakai tag outfit pria',
+        E.MEN_OUTFIT_STYLES.every((s) => C.hairstyles.filter((h) => h.gender === 'male' && h.outfitStyles.includes(s)).length >= 5) &&
+        C.hairstyles.filter((h) => h.gender === 'male').every((h) => h.outfitStyles.length >= 3 && h.outfitStyles.every((s) => E.MEN_OUTFIT_STYLES.includes(s))) &&
+        C.hairstyles.filter((h) => h.gender === 'female').every((h) => h.outfitStyles.every((s) => E.OUTFIT_STYLES.includes(s))),
+        E.MEN_OUTFIT_STYLES.map((s) => [s, C.hairstyles.filter((h) => h.gender === 'male' && h.outfitStyles.includes(s)).length]));
+      let moIdealOk = 0; const moBad = [];
+      E.MEN_OUTFIT_STYLES.forEach((s) => { const r = E.classifyOutfitStyle(E.MEN_OUTFIT_PROFILES[s], {}, 'male'); if (r.style === s) moIdealOk++; else moBad.push({ s, got: r.style }); });
+      ok('outfit pria: profil ideal 8 gaya outfit pria dikenali benar (8/8)', moIdealOk === 8, moBad);
+      let moSeed = 991001; const moRnd = () => { moSeed = (moSeed * 1664525 + 1013904223) >>> 0; return moSeed / 4294967296; };
+      let moTot = 0, moOk = 0; const moMiss = {};
+      E.MEN_OUTFIT_STYLES.forEach((s) => { for (let t = 0; t < 40; t++) { const f = {}; Object.keys(E.MEN_OUTFIT_PROFILES[s]).forEach((k) => { f[k] = Math.max(0, Math.min(1, E.MEN_OUTFIT_PROFILES[s][k] + (moRnd() * 2 - 1) * 0.08)); }); moTot++; if (E.classifyOutfitStyle(f, {}, 'male').style === s) moOk++; else moMiss[s] = (moMiss[s] || 0) + 1; } });
+      ok('outfit pria: akurasi profil dengan noise fitur ±0,08 minimal 85% (320 uji)', moOk / moTot >= 0.85, { akurasi: +(moOk / moTot).toFixed(3), lulus: moOk, total: moTot, meleset: moMiss });
+      const menVotes = E.menVotesFromLabels([{ className: 'suit, suit of clothes', probability: 0.3 }, { className: 'jean, blue jean', probability: 0.2 }]);
+      ok('outfit pria: label MobileNet suit/jean dipetakan ke gaya outfit pria (bukan gaya wanita)',
+        (menVotes['m-formal'] || 0) > 0 && (menVotes['m-smart'] || 0) > 0 && (menVotes['m-casual'] || 0) > 0 && Object.keys(menVotes).every((k) => E.MEN_OUTFIT_STYLES.includes(k)), menVotes);
+      const outfitAi = { available: true, engine: 'test', labels: [{ className: 'suit, suit of clothes', probability: 0.3 }, { className: 'trench coat', probability: 0.2 }, { className: 'wig', probability: 0.1 }], styleVotes: { 'old-money': 0.2, 'streetwear': 0.1 } };
+      const oMale = E.analyzeOutfit(outfitImg, outfitAi, 'male');
+      const oFemale = E.analyzeOutfit(outfitImg, outfitAi, 'female');
+      ok('outfit pria: analyzeOutfit(gender=male) memakai 8 gaya pria + suara label pria; gender=female tetap 21 gaya wanita',
+        oMale.gender === 'male' && E.MEN_OUTFIT_STYLES.includes(oMale.style) && oMale.styleSource === 'profile+mobilenet' && oMale.styleCandidates.length === 3 && oMale.styleCandidates.every((c) => E.MEN_OUTFIT_STYLES.includes(c.style)) &&
+        oFemale.gender === 'female' && E.OUTFIT_STYLES.includes(oFemale.style) && oFemale.styleCandidates.every((c) => E.OUTFIT_STYLES.includes(c.style)), { male: oMale.style, female: oFemale.style });
+      ok('outfit pria: tanpa suara label pria, analyzeOutfit(gender=male) tetap memakai profil warna pria (styleSource profile)',
+        (function () { const r = E.analyzeOutfit(outfitImg, { available: true, labels: [{ className: 'wig', probability: 0.3 }] }, 'male'); return r.gender === 'male' && E.MEN_OUTFIT_STYLES.includes(r.style) && r.styleSource === 'profile'; })());
+      // Rekomendasi pria untuk outfit pria: gaya outfit pria yang sama menghasilkan alasan outfit pria
+      const maleOutfitAnalysis = { outfit: { colors: [Object.assign(E.hexMeta('#1d3557'), { share: 0.5 }), Object.assign(E.hexMeta('#f5f0e6'), { share: 0.5 })], style: 'm-formal', confidence: 0.85 }, makeup: null };
+      const maleOutfitRec = E.recommend({ analysisType: 'outfit', analysis: maleOutfitAnalysis, prefs: { gender: 'male', hairType: '', hairLength: '', occasion: '', stylePreference: '' }, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      ok('outfit pria: rekomendasi pria untuk outfit formal memuat alasan outfit pria (bukan teks gaya wanita) dan 3 gaya pria',
+        maleOutfitRec.items.length === 3 && maleOutfitRec.items.every((i) => C.hairstyles.find((h) => h.id === i.hairstyleId).gender === 'male') &&
+        maleOutfitRec.items.some((i) => i.reasons.some((r) => /Outfit formal Anda/.test(r))) && maleOutfitRec.items.every((i) => i.reasons.every((r) => !/clean girl|coquette|baddie|rich girl|cowgirl/i.test(r))),
+        maleOutfitRec.items.map((i) => [i.hairstyleId, i.reasons]));
 
       /* ---------- 6. Rekomendasi untuk seluruh kombinasi ---------- */
       const analysis = {

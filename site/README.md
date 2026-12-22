@@ -109,7 +109,7 @@ site/
 │  ├─ ai.js              Model AI: TensorFlow.js MobileNet (gaya pakaian) + BlazeFace (deteksi wajah)
 │  └─ app.js             Router hash, state, view, kamera, favorit, admin, analytics
 └─ tests/
-   ├─ engine.test.html   219 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI)
+   ├─ engine.test.html   228 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI)
    ├─ run-tests.ps1      Jalankan tes mesin di Chrome headless
    ├─ e2e.js             73 pemeriksaan alur end-to-end (klik nyata di DOM, katalog, analisis otomatis, hero)
    ├─ e2e-camera.js      23 pemeriksaan alur kamera (dengan kamera palsu Chrome)
@@ -129,6 +129,7 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 | **BlazeFace** | CNN detektor wajah (TensorFlow.js Graph Model, 128×128) | Menghitung wajah pada foto; untuk mode Makeup/Complete Look, 0 wajah → peringatan kualitas + keyakinan makeup diturunkan (≤ 0,66). Juga dipakai sebagai kontrol negatif pada evaluasi. |
 | **MobileNet v1 α0,25** | CNN klasifikasi 1.000 kelas ImageNet (Layers Model, input 224×224) | Menghasilkan Top-8 label per foto; **36 kelas pakaian/aksesori** dipetakan ke 9 gaya berpakaian katalog (mis. `suit`→formal, `jersey`→casual/sporty, `gown`→elegant/glam, `kimono`→bohemian, `trench coat`→formal/elegant). Bila label pakaian muncul di **3 peringkat teratas**, gaya outfit diambil dari prediksi model; jika tidak, sistem memakai heuristik piksel dan menuliskannya di UI. |
 | **Analisis outfit 21 gaya + 21 potongan** | 13 fitur warna outfit (kecerahan, saturasi, kontras, variasi warna, netral, gelap, terang, hangat, dingin, earthy, pastel, pink, denim) + suara label pakaian MobileNet (35%) | Gaya outfit dari **21 gaya** (Clean Girl, Old Money, Stockholm, City Girl, Soft Casual, Rich Girl, Preppy, Romantic Minimal, Coquette, Cottage Girl, Dreamy Dress, Vintage, Y2K, Streetwear, Urban Edge, Sporty Luxe, Baggy, Casual Cool, Gothic, Baddie, Cowgirl) + 3 kandidat + keyakinan. **21 jenis potongan outfit** (Wide Leg Pants, Loose Fit Pants, Flare Pants, Bootcut Pants, Low Rise Pants, High Waist Flare, Bootcut Jeans, Shorts (Mini), Palazzo Pants, Wide Leg Jeans, Flare Jeans, Straight Leg Jeans, Biker Shorts, Hot Pants, Cargo Pants, Pleated Midi Skirt, Mini Skirt, Maxi Skirt, Mini Dress, Midi Dress, Maxi Dress) dapat dipilih/dikonfirmasi pengguna dan memberi **bonus +8 poin** untuk hairstyle yang cocok. Semua dapat dikoreksi manual. |
+| **Analisis outfit pria 8 gaya** (hanya gender Pria) | 13 fitur warna outfit + suara label pakaian pria MobileNet (35%) | Taksonomi terpisah dari 21 gaya wanita: **Streetwear Pria, Smart Casual, Formal / Old Money, Casual Minimal, Sporty / Active, Urban / Edgy, Baggy / Relaxed, Vintage / Retro** (label `outfitStyleMale`). Semua hairstyle pria hanya memakai tag outfit pria (`m-*`) dan hook alasan pria, sehingga outfit pria dicocokkan lebih sensitif tanpa teks gaya wanita. |
 | **Analisis makeup 17 gaya** | Ekstraksi 11 fitur per area wajah (kotak wajah & landmark dari BlazeFace) + pencocokan profil | Fitur: `lipRed`, `lipSat`, `lipLight`, `gloss`, `smoke` (smoky eye), `shimmer`, `blush`, `warmth`, `brow`, `brightness`, `contrast`. Dicocokkan ke **17 gaya**: Natural, Clean Girl, Korean, Douyin, Igari, Coquette, Doll, Gyaru, Y2K, Latte, Vanilla, Soft, Downtown, Grunge, Latina, Baddie, Dark Feminine → gaya terpilih + 3 kandidat + keyakinan; aturan dominasi bibir (bibir merah pekat tidak akan disebut “natural”). Setiap gaya dipetakan ke hairstyle yang cocok di katalog. |
 | **Computer vision klasik (canvas)** | Kuantisasi warna | 3–5 warna dominan + palet (netral, hangat, dingin, bold, earthy). |
 | **Mesin aturan berskor** | Rule-based scoring | Bobot 6 faktor per jenis analisis → 3 gaya teratas; ambang 60% → *Alternatif Terdekat*. |
@@ -153,8 +154,8 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 219 tes mesin -> "HASIL: 219 lulus, 0 gagal"
-powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 74 tes alur   -> "failed": 0
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 228 tes mesin -> "HASIL: 228 lulus, 0 gagal"
+powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 75 tes alur   -> "failed": 0
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> "failed": 0
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1   (server di http://localhost:8080)
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 13 tes AI     -> "failed": 0
