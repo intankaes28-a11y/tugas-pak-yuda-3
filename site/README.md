@@ -61,7 +61,9 @@ Fitur: ubah ambang batas kecocokan, ubah bobot 6 faktor untuk tiap jenis analisi
 | **S-12 Panel Admin** | Login, ambang batas, bobot, status katalog, analytics funnel |
 | **S-13 Katalog Hairstyle** | Semua **50 gaya rambut** dengan ilustrasi, pencarian/filter per acara (Daily, Work, Party, Wedding, Dinner), serta label **"Cocok dengan outfit"**, **"Cocok dengan makeup"**, acara, jenis & panjang rambut, dan preferensi gaya untuk setiap gaya. Klik kartu/gambar untuk membuka Hairstyle Details (yang juga menampilkan bagian "Cocok untuk"). |
 
-### 70 Hairstyle di Katalog (40 wanita + 10 pria)
+> **Logo & brand:** header, hero, dan footer memakai logo **Dyson** (`assets/dyson-logo.png`, 523×200 px, latar transparan) yang diproses dari berkas `logo.png` milik pengguna (dipotong ke area konten lalu di-resize). Teks tagline lama *AI-Based Hairstyle Recommendation* sudah dihapus; nama aplikasi tampil sebagai logo Dyson + **AI StyleMatch**. Di footer berlatar navy, logo di-invert menjadi putih lewat CSS.
+
+### 50 Hairstyle di Katalog (40 wanita + 10 pria)
 
 **18 gaya lama:** Bob Cut, Pixie Cut, Lob, Layered Hair, Straight Hair, Wavy Hair, Ponytail, High Ponytail, Low Ponytail, Bun, Messy Bun, Top Knot, French Braid, Fishtail Braid, Braided Pigtails, Half-Up Half-Down, Space Buns, Bangs.
 

@@ -707,7 +707,7 @@
     <section class="hero view">
       <div class="container hero-inner">
         <div class="hero-copy">
-          <span class="eyebrow">${I.spark} AI-Based Hairstyle Recommendation</span>
+          <span class="eyebrow eyebrow-logo" aria-label="Dyson"><img src="assets/dyson-logo.png" alt="Dyson" width="58" height="22"></span>
           <h1>Temukan gaya rambut yang <span class="grad">serasi dengan gaya Anda.</span></h1>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="#/style" data-track="get_started">Get Started ${I.arrowRight}</a>

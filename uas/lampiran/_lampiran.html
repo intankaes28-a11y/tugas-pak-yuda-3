@@ -520,6 +520,30 @@ suara MobileNet); sebaran per panjang: short 15, medium 43, long 36
 <td>50 hairstyle (40 wanita + 10 pria), 50 foto, 13 aksesori, 299
 pemeriksaan lulus</td>
 </tr>
+<tr>
+<td>24</td>
+<td>“hilangkan teks ini AI-Based Hairstyle Recommendation dan berikan
+logo dyson” + logo <code>logo.png</code> (3000×2000, wordmark hitam
+transparan)</td>
+<td>Teks tagline <code>AI-Based Hairstyle Recommendation</code> dihapus
+dari hero, header, dan footer. Logo Dyson milik pengguna diproses: latar
+transparan dipertahankan, dipotong ke bounding box konten (2328×890 px)
+lalu di-resize ke <strong>523×200 px</strong>
+(<code>site/assets/dyson-logo.png</code>, 13,9 KB) agar tajam di layar
+retina. Logo dipasang di <strong>header</strong> (<code>.brand</code>,
+tinggi 27 px, di samping teks <code>AI StyleMatch</code>),
+<strong>eyebrow hero</strong> (pil putih, tinggi 22 px, menggantikan
+tagline), dan <strong>footer</strong> (tinggi 24 px, di-invert menjadi
+putih dengan CSS <code>filter: brightness(0) invert(1)</code> pada latar
+navy). Aturan CSS <code>.brand-logo</code>, <code>.eyebrow-logo</code>,
+dan breakpoint mobile 560 px ditambahkan; <code>index.html</code>,
+<code>app.js</code>, dan <code>styles.css</code> diperbarui. Seluruh 18
+screenshot laporan diambil ulang; tes 188 unit + 75 e2e + 23 kamera + 13
+AI = <strong>299 pemeriksaan lulus</strong> tanpa error JavaScript;
+laporan, slide, dan lampiran (PDF) diregenerasi</td>
+<td>Logo Dyson tampil di header, hero, dan footer; teks tagline lama
+hilang; 299 pemeriksaan lulus</td>
+</tr>
 </tbody>
 </table>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan

@@ -657,3 +657,10 @@ body.cam-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------------- Dyson wordmark logo (header, footer, hero eyebrow) ---------------- */
+.brand img.brand-logo { width: auto; height: 27px; border-radius: 0; display: block; }
+.footer-brand img.brand-logo { width: auto; height: 24px; border-radius: 0; filter: brightness(0) invert(1); }
+.eyebrow.eyebrow-logo { padding: 8px 16px; background: #fff; }
+.eyebrow.eyebrow-logo img { height: 22px; width: auto; display: block; }
+@media (max-width: 560px) { .brand img.brand-logo { height: 23px; } }
