@@ -1,6 +1,6 @@
 # Dyson AI StyleMatch — Website
 
-Implementasi website dari PRD `PRD_Dyson_AI_StyleMatch.md` (versi 2.0). Aplikasi web statis **tanpa build step dan tanpa dependensi eksternal** — cukup buka `index.html` di browser.
+Implementasi website dari PRD `PRD_Dyson_AI_StyleMatch.md` (versi 2.1). Aplikasi web statis **tanpa build step dan tanpa dependensi eksternal** — cukup buka `index.html` di browser.
 
 ## Cara Menjalankan
 
@@ -35,7 +35,7 @@ Tambahkan `?demo=` pada URL untuk melihat layar tertentu dengan data contoh:
 | `index.html?demo=tutorial#/tutorial/layered-hair` | Dyson Styling Tutorial |
 | `index.html?demo=finish#/finish` | Finish |
 
-Mode demo hanya mengisi state di memori (tidak mengubah favorit atau pengaturan admin). Untuk mencoba analisis otomatis dari foto sungguhan, gunakan alur normal: Get Started → pilih jenis analisis → unggah atau jepret foto → rekomendasi langsung tampil.
+Mode demo hanya mengisi state di memori (tidak mengubah favorit atau pengaturan admin). Pada `?demo=results`, tombol **Try On — Coba di Foto Saya** sudah memakai foto contoh (`assets/hairstyles/natural-straight.jpg`) sehingga modal Virtual Try-On dapat dibuka tanpa mengunggah foto. Untuk mencoba analisis otomatis dari foto sungguhan, gunakan alur normal: Get Started → pilih jenis analisis → unggah atau jepret foto → rekomendasi langsung tampil.
 
 ### Panel Admin
 
@@ -52,8 +52,8 @@ Fitur: ubah ambang batas kecocokan, ubah bobot 6 faktor untuk tiap jenis analisi
 | **S-03 Upload Your Photo** | Dua sumber foto: **Unggah Foto** (klik, drag & drop, file picker) dan **Ambil Foto dengan Kamera** (pratinjau langsung, tombol jepret, ganti kamera depan/belakang, bingkai panduan wajah/outfit, Esc/Batal). Pratinjau, kompresi, validasi format (JPG/PNG/WEBP), ukuran (≤ 10 MB), resolusi (≥ 512×512 untuk unggahan), deteksi kualitas (gelap, kontras rendah, wajah tidak terdeteksi), mode 1 foto atau 2 foto terpisah untuk Complete Look |
 | **S-04 Personalize Your Hairstyle (opsional)** | Hair Type, Hair Length, Occasion, Style Preference. Tidak wajib diisi sebelum melihat rekomendasi—dibuka dari tombol **Ubah preferensi** di halaman hasil (atau tautan di layar unggah). Klik pilihan yang sama untuk membatalkannya. Preferensi kosong dinilai netral (0,6) oleh mesin rekomendasi. Setelah disimpan, skor langsung dihitung ulang. |
 | **S-05 AI Photo Analysis (otomatis)** | Berjalan otomatis setelah foto siap (unggah/jepret): stepper progres → rekomendasi langsung tampil. Jika gagal: pesan + **Try Again**. Halaman **Koreksi hasil analisis** (dibuka dari halaman hasil) menampilkan ringkasan + *confidence* dan koreksi manual warna dominan / gaya outfit / gaya makeup / warna lipstik, lalu **Apply Changes** menghitung ulang rekomendasi. |
-| **S-06 Hairstyle Recommendation** | Tepat 3 kartu berurutan skor, alasan personal (≥ 2 poin), label **Alternatif Terdekat** + penjelasan keterbatasan, umpan balik Cocok/Tidak Cocok, Save Style, tombol **Ubah preferensi**, **Koreksi hasil analisis**, **Try Another Style**, **Back to Home** |
-| **S-07 Hairstyle Details** | Nama, gambar, deskripsi, alasan kecocokan, produk Dyson, aksesori, View Styling Tutorial, Save Style |
+| **S-06 Hairstyle Recommendation** | Tepat 3 kartu berurutan skor, alasan personal (≥ 2 poin), label **Alternatif Terdekat** + penjelasan keterbatasan, umpan balik Cocok/Tidak Cocok, Save Style, **Try On — Coba di Foto Saya** (Virtual Try-On), tombol **Ubah preferensi**, **Koreksi hasil analisis**, **Try Another Style**, **Back to Home** |
+| **S-07 Hairstyle Details** | Nama, gambar, deskripsi, alasan kecocokan, produk Dyson, aksesori, View Styling Tutorial, **Try On — Coba di Foto Saya**, Save Style |
 | **S-08 Dyson Styling Tutorial** | Produk Dyson, aksesori, langkah styling, tips, disclaimer, **View Dyson Product** (tab baru) |
 | **S-09 My Favorites** | Daftar favorit dari `localStorage` (tanpa akun), buka detail/tutorial, hapus satu, hapus semua, empty state |
 | **S-10 Finish** | Save Style, Try Another Style (preferensi tetap sebagai default, foto tidak dipakai ulang), Back to Home |
@@ -89,6 +89,26 @@ Percabangan yang ditangani: foto tidak valid (BR-01), foto kurang jelas (BR-02),
 - **Persyaratan**: browser modern dengan `navigator.mediaDevices.getUserMedia`. Kamera memerlukan *secure context* — jalankan lewat `http://localhost:8080` (lihat `serve.ps1`) atau HTTPS. Beberapa browser membatasi kamera bila halaman dibuka langsung dari `file://`; bila itu terjadi, tersedia pesan yang menjelaskan dan tombol **Unggah Foto** tetap berfungsi.
 - **Penanganan error**: izin ditolak (`NotAllowedError`), kamera tidak ditemukan (`NotFoundError`), kamera dipakai aplikasi lain (`NotReadableError`), atau browser tidak mendukung → modal menampilkan pesan spesifik dengan tombol **Coba Lagi** dan **Tutup**, tanpa menggagalkan alur unggah.
 
+### Virtual Try-On — "Try On: Coba di Foto Saya" (opsional, BYO API key)
+
+- **Apa ini:** fitur opsional untuk mengubah **hanya rambut** pada foto pengguna menjadi hairstyle dari katalog (gaya pria/wanita apa pun di katalog), tanpa mengubah wajah, struktur wajah, tekstur kulit, ekspresi, makeup, kacamata/aksesori, pakaian, pose, pencahayaan, maupun latar.
+- **Cara membuka:** tombol **Try On — Coba di Foto Saya** ada di setiap kartu halaman rekomendasi dan di halaman Hairstyle Details. Modal menampilkan panel **Foto Anda** (diambil dari foto yang sudah diunggah: `uploads.combined` → `uploads.makeup` → `uploads.outfit`) dan panel **Hasil**.
+- **Prompt:** `js/tryon.js` menyusun prompt dari template tetap:
+  > `Edit only the hairstyle of the person in the input photo to [Gaya — deskripsi visual Inggris]. Keep the person's exact facial identity, facial structure, skin texture, expression, makeup, eyeglasses or accessories, clothing, pose, lighting, and background completely unchanged. Ensure natural hairline blending, realistic hair strands, soft shadows on the forehead and neck, and photorealistic studio quality.`
+  Deskripsi visual Inggris untuk **50 gaya** tersimpan di `HAIR_EN` (`tryon.js`). Prompt ditampilkan di textarea dan dapat disalin.
+- **Penyedia AI (pilih salah satu, API key milik pengguna sendiri):**
+  | Provider | Model | Endpoint |
+  |---|---|---|
+  | Google Gemini | `gemini-2.5-flash-image` (fallback `gemini-2.5-flash-image-preview`) | `POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent` (header `x-goog-api-key`, gambar base64 di `inline_data`) |
+  | OpenAI | `gpt-image-1` | `POST https://api.openai.com/v1/images/edits` (multipart: `model`, `prompt`, `image`) |
+  | OpenRouter | `google/gemini-2.5-flash-image` | `POST https://openrouter.ai/api/v1/chat/completions` (`modalities: ["image","text"]`, `messages` berisi teks + `image_url` data URL) |
+- **API key:** disimpan di `localStorage` browser (`dyson_stylematch_tryon_v1`, per provider; kolom bertipe `password`) dan **tidak pernah dikirim ke server aplikasi** — browser memanggil langsung API penyedia pilihan pengguna saat menekan **Edit Rambut Sekarang**. Mengosongkan kolom API key menghapusnya dari penyimpanan.
+- **Tanpa API key (mode manual):** tombol **Salin Prompt** dan **Salin Prompt & Buka Gemini** — pengguna mengedit sendiri fotonya di Gemini/ChatGPT memakai prompt tersebut.
+- **Hasil:** tampil di panel *Hasil* beserta nama model & waktu proses, dapat diunduh sebagai PNG (**Unduh Hasil**); hasil hanya disimpan di memori sesi (tidak di `localStorage`).
+- **Galat API:** 400/401/403/404/429/5xx dipetakan menjadi pesan berbahasa Indonesia (mis. "API key Gemini tidak valid atau sudah kedaluwarsa…", "Kuota/rate limit … habis…", "Server … sedang bermasalah"). Hasil sebelumnya tetap tampil bila permintaan berikutnya gagal.
+- **Privasi:** fitur ini satu-satunya jalur yang mengirim foto keluar dari browser; pengiriman hanya terjadi saat pengguna menekan **Edit Rambut Sekarang** dengan API key miliknya, ke penyedia yang ia pilih. Hal ini dijelaskan di halaman Kebijakan Privasi.
+- **Pengujian:** 13 tes unit (prompt 50 gaya, 50 deskripsi Inggris, susunan prompt, pemetaan galat API) + 16 tes e2e (19a–19m, 38b–38d) memakai stub `window.TryOn._fetch`; **API key nyata belum diuji** karena tidak tersedia saat pengembangan.
+
 ## Struktur Folder
 
 ```
@@ -109,11 +129,12 @@ site/
 │  ├─ art.js             Pemetaan foto hairstyle (hairURI) + ilustrasi SVG cadangan & produk
 │  ├─ engine.js          Analisis piksel (warna, makeup) + mesin rekomendasi
 │  ├─ ai.js              Model AI: TensorFlow.js MobileNet (gaya pakaian) + BlazeFace (deteksi wajah)
-│  └─ app.js             Router hash, state, view, kamera, favorit, admin, analytics
+│  ├─ tryon.js           Virtual Try-On: prompt builder 50 gaya + klien API Gemini/OpenAI/OpenRouter (BYO API key)
+│  └─ app.js             Router hash, state, view, kamera, favorit, admin, analytics, modal Virtual Try-On
 └─ tests/
-   ├─ engine.test.html   188 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI)
+   ├─ engine.test.html   201 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI, prompt & galat API try-on)
    ├─ run-tests.ps1      Jalankan tes mesin di Chrome headless
-   ├─ e2e.js             73 pemeriksaan alur end-to-end (klik nyata di DOM, katalog, analisis otomatis, hero)
+   ├─ e2e.js             91 pemeriksaan alur end-to-end (klik nyata di DOM, katalog, analisis otomatis, hero, gender, 16 tes Virtual Try-On dengan stub API)
    ├─ e2e-camera.js      23 pemeriksaan alur kamera (dengan kamera palsu Chrome)
    ├─ e2e-ai.js          13 pemeriksaan alur AI dengan model TensorFlow.js nyata (via http://localhost)
    ├─ ai-eval.html       Evaluasi model AI pada 50 foto referensi + kontrol negatif
@@ -147,29 +168,30 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 
 ## Privasi
 
-- Foto **tidak pernah diunggah ke server**; diproses di memori browser (termasuk inferensi model AI TensorFlow.js) dan hilang saat halaman ditutup.
+- Foto **tidak pernah diunggah ke server aplikasi**; diproses di memori browser (termasuk inferensi model AI TensorFlow.js) dan hilang saat halaman ditutup.
 - Favorit (`dyson_stylematch_favorites_v1`) hanya menyimpan id, nama, path gambar referensi (`assets/hairstyles/<id>.jpg`), produk Dyson, dan panduan styling — tanpa foto pengguna.
 - Event analytics (`dyson_stylematch_events_v1`) hanya berisi nama event, waktu, dan props ringan (mis. id hairstyle).
 - Preferensi & hasil analisis disimpan sementara di `sessionStorage`.
+- **Pengecualian yang transparan — Virtual Try-On:** bila pengguna mengisi API key sendiri lalu menekan **Edit Rambut Sekarang**, foto & prompt dikirim langsung dari browser ke penyedia AI yang dipilih (Google Gemini / OpenAI / OpenRouter); hasil hanya di memori sesi. Tanpa API key tidak ada data yang dikirim. API key disimpan di `localStorage` (`dyson_stylematch_tryon_v1`) hanya di browser pengguna.
 
 ## Pengujian
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 188 tes mesin -> "HASIL: 188 lulus, 0 gagal"
-powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 75 tes alur   -> "failed": 0
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 201 tes mesin/UI/try-on -> "HASIL: 201 lulus, 0 gagal"
+powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 91 tes alur (termasuk 16 try-on) -> "failed": 0
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> "failed": 0
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1   (server di http://localhost:8080)
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 13 tes AI     -> "failed": 0
 # evaluasi model AI: buka http://localhost:8080/tests/ai-eval.html
 ```
 
-Tes membutuhkan Chrome atau Edge terpasang (dijalankan headless). Tes kamera memakai flag Chrome `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` sehingga tidak memerlukan webcam sungguhan. Tes `e2e.js` dan `e2e-camera.js` berjalan dari `file://` (model AI tidak dimuat → fallback heuristik); `run-e2e-ai.ps1` membutuhkan server lokal di `http://localhost:8080` agar model TensorFlow.js dimuat.
+Total **328 pemeriksaan otomatis lulus** (201 unit, 91 e2e, 23 kamera, 13 AI). Tes membutuhkan Chrome atau Edge terpasang (dijalankan headless). Tes kamera memakai flag Chrome `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` sehingga tidak memerlukan webcam sungguhan. Tes `e2e.js` dan `e2e-camera.js` berjalan dari `file://` (model AI tidak dimuat → fallback heuristik); `run-e2e-ai.ps1` membutuhkan server lokal di `http://localhost:8080` agar model TensorFlow.js dimuat. Tes Virtual Try-On memakai stub `window.TryOn._fetch` sehingga tidak memerlukan API key nyata dan tidak memanggil jaringan.
 
 ## Catatan & Keterbatasan
 
 - Bahasa antarmuka: Indonesia dengan istilah alur sesuai PRD (Get Started, View Details, Save Style, dst.).
 - Tautan produk Dyson mengarah ke `https://www.dyson.co.id/` (ganti `productUrl` di `catalog.js` dengan URL halaman produk resmi bila tersedia).
 - Ikon produk Dyson adalah ilustrasi vektor generik, bukan foto produk resmi. Foto referensi hairstyle wanita berasal dari vocabineer.com dan 3 lembar referensi pengguna; foto hairstyle pria (10 gaya terpilih) berasal dari lembar 30 Men Hairstyle Ideas (lihat bagian Kredit & lisensi gambar).
-- Checkout, akun pengguna, dan virtual try-on tidak termasuk (di luar lingkup MVP sesuai PRD).
+- Checkout dan akun pengguna tidak termasuk (di luar lingkup MVP sesuai PRD). Virtual Try-On tersedia sebagai fitur opsional dengan API key milik pengguna sendiri (BYO API key) — tanpa server perantara, tanpa biaya dari sisi aplikasi; panggilan API nyata belum diuji karena tidak ada API key saat pengembangan.
 - Panel admin adalah demo: autentikasi hanya di sisi klien dan datanya tersimpan di browser.

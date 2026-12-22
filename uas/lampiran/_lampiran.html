@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="id" xml:lang="id">
+<html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Lampiran UAS — Dyson AI StyleMatch</title>
+  <title>Log_Coding_Agent</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -27,7 +27,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="../../build/prd.css" />
+  <link rel="stylesheet" href="..\..\build\prd.css" />
 </head>
 <body>
 <nav id="TOC" role="doc-toc">
@@ -120,8 +120,13 @@ kegagalan diperbaiki lalu diuji ulang.</li>
 <li><strong>Memperkuat fitur AI</strong> — mengganti analisis heuristik
 menjadi model TensorFlow.js nyata (MobileNet + BlazeFace) beserta
 evaluasi kuantitatif.</li>
-<li><strong>Dokumentasi &amp; luaran</strong> — laporan, slide, log ini,
-repositori git dengan riwayat commit.</li>
+<li><strong>Virtual Try-On</strong> — menambahkan fitur opsional mencoba
+hairstyle di foto pengguna sendiri dengan AI generatif (prompt template
+tetap, BYO API key, 3 penyedia) beserta tes, laporan, slide, dan
+pembaruan dokumen.</li>
+<li><strong>Dokumentasi &amp; luaran</strong> — laporan (16 halaman
+konten), slide (13 slide), log ini, repositori git dengan riwayat
+commit.</li>
 </ol>
 <h2 id="a.3-prompt-penting-hasil-dan-perbaikan">A.3 Prompt Penting,
 Hasil, dan Perbaikan</h2>
@@ -544,6 +549,60 @@ laporan, slide, dan lampiran (PDF) diregenerasi</td>
 <td>Logo Dyson tampil di header, hero, dan footer; teks tagline lama
 hilang; 299 pemeriksaan lulus</td>
 </tr>
+<tr>
+<td>25</td>
+<td>Prompt template try-on: “Edit only the hairstyle of the person in
+the input photo to [HAIRSTYLE_yang ada di katalog],. Keep the person’s
+exact facial identity, facial structure, skin texture, expression,
+makeup, eyeglasses or accessories, clothing, pose, lighting, and
+background completely unchanged. Ensure natural hairline blending,
+realistic hair strands, soft shadows on the forehead and neck, and
+photorealistic studio quality.” + meminta fitur mencoba hairstyle di
+foto pengguna sendiri (“coba di foto saya”)</td>
+<td>Fitur <strong>Virtual Try-On — “Try On: Coba di Foto Saya”</strong>
+(opsional, BYO API key): modul baru <code>site/js/tryon.js</code> berisi
+prompt builder (template pengguna dipertahankan persis:
+<code>PROMPT_HEAD</code> + nama gaya + em dash + deskripsi visual
+Inggris dari <code>HAIR_EN</code> untuk 50 hairstyle +
+<code>PROMPT_KEEP</code> + <code>PROMPT_QUALITY</code>), pengaturan 3
+penyedia (Google Gemini <code>gemini-2.5-flash-image</code> + fallback
+<code>-preview</code> via <code>generateContent</code>; OpenAI
+<code>gpt-image-1</code> via <code>/v1/images/edits</code> multipart;
+OpenRouter <code>google/gemini-2.5-flash-image</code> via
+<code>chat/completions</code> dengan
+<code>modalities: [image, text]</code>), API key disimpan di
+<code>localStorage</code> (kolom <code>password</code>, tanpa server
+perantara), pemetaan galat API (400/401/403/404/429/5xx) menjadi pesan
+berbahasa Indonesia, serta mode manual <em>Salin Prompt</em> / <em>Salin
+Prompt &amp; Buka Gemini</em>. UI: tombol <strong>Try On — Coba di Foto
+Saya</strong> di setiap kartu rekomendasi &amp; halaman Hairstyle
+Details; modal dua panel (Foto Anda — sumber
+<code>uploads.combined</code>/<code>makeup</code>/<code>outfit</code> —
+dan Hasil), prompt yang dapat dibaca/disalin, pengaturan provider &amp;
+API key, tombol <em>Edit Rambut Sekarang</em>, <em>Unduh Hasil</em>
+(PNG), <em>Salin Prompt &amp; Buka Gemini</em>, Esc/tutup; hasil hanya
+di memori sesi. Halaman Kebijakan Privasi menjelaskan bahwa foto &amp;
+prompt hanya dikirim ke penyedia pilihan pengguna saat ia menekan
+<em>Edit Rambut Sekarang</em> dengan API key miliknya; mode demo
+<code>?demo=results</code> memakai foto contoh agar modal dapat
+ditampilkan. Tes: <strong>13 tes unit</strong> (prompt 50 gaya, 50
+deskripsi Inggris, susunan prompt, pemetaan galat API) + <strong>16 tes
+e2e</strong> (19a–19m, 38b–38d: tombol, modal, prompt, API key
+localStorage, 3 provider via stub <code>window.TryOn._fetch</code>, 401
+→ pesan ramah, mode manual, Esc/tutup, buka ulang) → total <strong>328
+pemeriksaan lulus</strong> (201 unit · 91 e2e · 23 kamera · 13 AI).
+Dokumentasi: laporan bertambah menjadi <strong>16 halaman
+konten</strong> (5 laporan + 11 screenshot; halaman baru “Virtual Try-On
+— Coba di Foto Saya” dengan <code>19-tryon-modal.png</code>, F13, 3.3b,
+baris user story, prompt, etika, risiko API key) → PDF <strong>17
+halaman</strong> (cover + 16); slide bertambah menjadi <strong>13
+slide</strong> (slide baru Virtual Try-On); tabel uji TC-46–TC-48;
+README &amp; PRD diperbarui</td>
+<td>API key nyata belum diuji (tidak tersedia) — panggilan API
+diverifikasi dengan stub; foto uji e2e ber-mime <code>image/jpeg</code>
+hasil kompresi kanvas; modal dirapikan agar muat di 1280×900; 19
+screenshot di <code>uas/laporan/img/</code>; 328 pemeriksaan lulus</td>
+</tr>
 </tbody>
 </table>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
@@ -641,6 +700,38 @@ terbukti melayani 4 shard paralel dalam 308 ms</td>
 <td>Keterbatasan input PDF</td>
 <td>Soal diekstrak dengan <code>pdftotext -layout</code></td>
 </tr>
+<tr>
+<td>Tes e2e try-on gagal (6 dari 91): stub <code>_fetch</code> tidak
+terpakai, API key invalid dibalas 400 oleh Gemini, dan prompt tampak
+memakai tanda hubung biasa</td>
+<td>Stub dipasang di objek <code>TryOn</code> tetapi dibaca dari fungsi
+<code>generate</code>; Gemini membalas status 400 (bukan 401) untuk API
+key salah; <code>cdp-run.ps1</code> membaca berkas JS tanpa
+<code>-Encoding UTF8</code> sehingga karakter em dash (U+2014)
+rusak</td>
+<td>Resolusi fetch <code>api._fetch</code> ||
+<code>generate._fetch</code> || <code>fetch</code>; pemetaan galat 400
+“API key not valid” → pesan ramah “API key Gemini tidak valid atau sudah
+kedaluwarsa”; <code>Get-Content -Raw -Encoding UTF8</code> di runner
+CDP; mime foto uji disesuaikan dengan JPEG hasil kompresi kanvas; 91/91
+e2e lulus</td>
+</tr>
+<tr>
+<td>Modal Virtual Try-On tidak muat penuh di layar 1280×900</td>
+<td>Panel foto 300 px + textarea 4 baris melebihi tinggi dialog</td>
+<td>Tinggi panel 272 px (mobile 230 px), textarea 84 px, padding dialog
+dirapatkan; tangkapan layar <code>19-tryon-modal.png</code> diambil
+ulang dan diperiksa visual</td>
+</tr>
+<tr>
+<td>Laporan 16 halaman: halaman 2 &amp; 3 kelebihan 1–2 baris setelah
+penambahan F13 dan kotak 3.3b</td>
+<td>Konten baru menambah tinggi halaman laporan</td>
+<td>Tipografi halaman laporan dirapatkan (8,1 → 7,95 pt; tabel 6,95 →
+6,85 pt), teks 3.3b/3.4 dipadatkan, daftar 21 gaya outfit diringkas; PDF
+17 halaman (cover + 16) diverifikasi tiap halaman berakhir di
+footer</td>
+</tr>
 </tbody>
 </table>
 <h2 id="a.5-contoh-prompt-yang-terstruktur-pola-yang-dipakai">A.5 Contoh
@@ -727,19 +818,22 @@ DevTools Protocol. Ringkasan suite:</p>
 </thead>
 <tbody>
 <tr>
-<td>Tes unit mesin (katalog 50 gaya, warna, analisis piksel, 17 gaya
-makeup, 21 gaya outfit + 21 potongan, rekomendasi, aturan panjang rambut
-ketat, integrasi sinyal AI)</td>
+<td>Tes unit mesin, UI &amp; Virtual Try-On (katalog 50 gaya, warna,
+analisis piksel, 17 gaya makeup, 21 gaya outfit + 21 potongan, outfit
+pria 8 gaya, rekomendasi, aturan panjang rambut &amp; gender ketat,
+integrasi sinyal AI, prompt try-on 50 gaya, builder, pesan galat
+API)</td>
 <td><code>site/tests/engine.test.html</code></td>
-<td>169</td>
-<td>188 lulus</td>
+<td>201</td>
+<td>201 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
-model AI fallback)</td>
+model AI fallback; termasuk 16 tes Virtual Try-On dengan stub
+<code>window.TryOn._fetch</code>)</td>
 <td><code>site/tests/e2e.js</code></td>
-<td>73</td>
-<td>73 lulus</td>
+<td>91</td>
+<td>91 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end kamera (kamera palsu Chrome)</td>
@@ -763,8 +857,8 @@ model AI fallback)</td>
 <tr>
 <td><strong>Total pemeriksaan otomatis</strong></td>
 <td>—</td>
-<td><strong>299</strong></td>
-<td><strong>299 lulus, 0 gagal</strong></td>
+<td><strong>328</strong></td>
+<td><strong>328 lulus, 0 gagal</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1125,7 +1219,7 @@ gaya; hasil rekomendasi &amp; analisis tetap benar</td>
 <td>50 kartu, 50 foto termuat, 50 nama sesuai; unit test memeriksa
 <code>curly-hair</code>/<code>afro</code> tidak ada di katalog; evaluasi
 AI 47/50 wajah (94%), 0 deteksi palsu</td>
-<td>Lulus (unit 188, e2e 75, kamera 23, AI 13)</td>
+<td>Lulus (unit 201, e2e 91, kamera 23, AI 13)</td>
 </tr>
 <tr>
 <td>TC-37</td>
@@ -1139,7 +1233,7 @@ terpotong), label outfit/makeup, langkah &amp; tips; tidak ada duplikat;
 rekomendasi tetap 3 kartu valid untuk 540 kombinasi</td>
 <td>50 kartu &amp; 50 foto termuat; 50 nama unik; 540 kombinasi
 rekomendasi valid; evaluasi AI pada 50 foto (47/50 wajah, 92,5%)</td>
-<td>Lulus (unit 149 + e2e 75)</td>
+<td>Lulus (unit 201 + e2e 91)</td>
 </tr>
 <tr>
 <td>TC-38</td>
@@ -1170,7 +1264,7 @@ hairstyle</td>
 <td>50 kartu, 50 foto termuat, 50 nama unik; 10 id terhapus tidak ada di
 katalog/foto; 540 kombinasi rekomendasi valid; evaluasi AI 47/50 wajah
 (92,5%)</td>
-<td>Lulus (unit 149 + e2e 75)</td>
+<td>Lulus (unit 201 + e2e 91)</td>
 </tr>
 <tr>
 <td>TC-40</td>
@@ -1184,7 +1278,7 @@ outfit, 17 gaya makeup, 21 potongan, jenis &amp; panjang rambut, acara,
 preferensi, Dyson, langkah, tips)</td>
 <td>10 kartu pria, 10 foto pria termuat, nama unik, tiap gaya outfit
 pria punya ≥ 3 hairstyle; rekomendasi pria selalu 3 kartu</td>
-<td>Lulus (unit 188 + e2e 75)</td>
+<td>Lulus (unit 201 + e2e 91)</td>
 </tr>
 <tr>
 <td>TC-41</td>
@@ -1224,7 +1318,7 @@ tetap memakai kecocokan makeup</td>
 <td>30/10 pria makeupStyles kosong; 40/40 wanita punya tag makeup; 3 tes
 baru lulus (mode makeup pria identik, alasan tanpa makeup, wanita tetap
 memakai makeup); tombol Match My Makeup nonaktif untuk pria</td>
-<td>Lulus (unit 188 + e2e 75)</td>
+<td>Lulus (unit 201 + e2e 91)</td>
 </tr>
 <tr>
 <td>TC-44</td>
@@ -1252,7 +1346,62 @@ pria memakai hook pria</td>
 <code>analyzeOutfit(gender=male)</code> → gaya pria &amp; suara label
 pria; semua gaya pria punya ≥ 3 hairstyle pria; rekomendasi pria outfit
 formal memuat “Outfit formal Anda” tanpa teks gaya wanita</td>
-<td>Lulus (unit: 8 tes outfit pria, total 228)</td>
+<td>Lulus (unit: 8 tes outfit pria)</td>
+</tr>
+<tr>
+<td>TC-46</td>
+<td>Virtual Try-On — tombol &amp; modal</td>
+<td>Di halaman hasil klik <strong>Try On — Coba di Foto Saya</strong>
+pada kartu ke-1; di halaman Hairstyle Details klik tombol yang sama</td>
+<td>Tiap kartu rekomendasi (3) dan halaman detail punya tombol Try On;
+modal terbuka berisi foto pengguna + prompt template yang diawali “Edit
+only the hairstyle of the person in the input photo to &lt;Nama Gaya&gt;
+—” dan diakhiri “…photorealistic studio quality.”</td>
+<td>3 tombol di hasil, 1 di detail; modal <code>.open</code> dengan
+<code>#tryonPrompt</code> berisi nama gaya + deskripsi visual,
+<code>#tryonTitle</code> sesuai gaya, panel “Foto Anda” termuat; prompt
+length &gt; 400 karakter; Escape &amp; tombol tutup menutup modal dan
+membersihkan state</td>
+<td>Lulus (e2e 19a–19c, 19k–19m, 38b–38d)</td>
+</tr>
+<tr>
+<td>TC-47</td>
+<td>Virtual Try-On — prompt 50 gaya &amp; pengaturan</td>
+<td>Uji unit: <code>TryOn.buildPrompt</code> untuk 50 hairstyle katalog
+dan 50 kunci <code>HAIR_EN</code>; buka modal → periksa pemilih provider
+&amp; kolom API key</td>
+<td>Prompt setiap gaya memuat nama, deskripsi visual Inggris, dan
+kalimat “Keep…completely unchanged” + “Ensure…photorealistic studio
+quality”; 3 provider (Gemini, OpenAI, OpenRouter) tersedia; kolom API
+key bertipe <code>password</code>; tanpa key muncul status “API key
+belum diisi”</td>
+<td>50/50 prompt valid, 50/50 deskripsi Inggris ada, 3 opsi provider,
+<code>#tryonKey.type === 'password'</code>; menekan Edit Rambut Sekarang
+tanpa key → pesan “API key belum diisi…” dan 0 panggilan API</td>
+<td>Lulus (unit 13 tes try-on; e2e 19c, 19d)</td>
+</tr>
+<tr>
+<td>TC-48</td>
+<td>Virtual Try-On — API key, 3 provider, mode manual &amp; galat</td>
+<td>Isi API key Gemini di modal (tersimpan di
+<code>localStorage</code>), klik <strong>Edit Rambut Sekarang</strong>;
+ganti provider ke OpenRouter lalu OpenAI; uji API key ditolak (401);
+buka ulang modal; klik tombol manual</td>
+<td>API key tersimpan &amp; terpakai ulang; permintaan Gemini ke
+<code>generateContent</code> dengan header <code>x-goog-api-key</code> +
+<code>inline_data</code> (prompt &amp; foto); OpenRouter ke
+<code>chat/completions</code> dengan
+<code>modalities: [image, text]</code>; OpenAI ke
+<code>/v1/images/edits</code> multipart; hasil tampil di panel “Hasil” +
+info model + tombol Unduh; galat 401 → pesan ramah “API key Gemini
+ditolak…” dan hasil lama tetap tampil; tombol manual (<em>Salin
+Prompt</em> / <em>Buka Gemini</em>) tersedia</td>
+<td>Semua endpoint, header, model, dan isi prompt terverifikasi lewat
+stub <code>window.TryOn._fetch</code> (tanpa API key nyata); hasil
+<code>data:image/png;base64,…</code>; 401 → pesan ramah; 400 “API key
+not valid” → “API key … tidak valid atau sudah kedaluwarsa”; provider
+&amp; key tersimpan saat modal dibuka ulang; 0 error JavaScript</td>
+<td>Lulus (e2e 19e–19j, 19l, 38b–38d; unit: pemetaan galat API)</td>
 </tr>
 </tbody>
 </table>
@@ -1270,6 +1419,16 @@ sehingga model TensorFlow.js dimuat dari folder
 <li>Waktu inferensi pada pengujian memakai backend <strong>CPU</strong>
 (Chrome headless tanpa GPU). Pada browser pengguna dengan WebGL,
 inferensi berjalan lebih cepat.</li>
+<li>Pengujian <strong>Virtual Try-On</strong> (TC-46–TC-48) memakai
+<em>stub</em> <code>window.TryOn._fetch</code> sehingga tidak ada
+panggilan jaringan nyata; <strong>API key nyata
+(Gemini/OpenAI/OpenRouter) belum diuji</strong> karena tidak tersedia
+saat pengembangan. Yang diverifikasi: susunan prompt untuk 50 gaya,
+penyimpanan API key di <code>localStorage</code>, endpoint/header/body
+untuk 3 provider, alur mode manual, serta pemetaan galat API menjadi
+pesan berbahasa Indonesia. Foto &amp; prompt pada mode nyata hanya
+dikirim ke penyedia pilihan pengguna saat ia menekan <em>Edit Rambut
+Sekarang</em>.</li>
 </ul>
 <h1 id="lampiran-c---hasil-evaluasi-fitur-ai">Lampiran C - Hasil
 Evaluasi Fitur AI</h1>
@@ -1985,6 +2144,19 @@ lunak]. https://opencode.ai</li>
 dan <em>README aplikasi</em> (dokumen internal proyek, folder
 <code>PRD_Dyson_AI_StyleMatch.md</code> dan
 <code>site/README.md</code>).</li>
+<li>Google. (2026). <em>Gemini API — Image generation</em> (model
+<code>gemini-2.5-flash-image</code>, endpoint
+<code>generateContent</code>, <code>inline_data</code>).
+https://ai.google.dev/gemini-api/docs/image-generation (diakses 23
+Desember 2026).</li>
+<li>OpenAI. (2026). <em>API Reference — Images</em> (model
+<code>gpt-image-1</code>, endpoint <code>/v1/images/edits</code>).
+https://platform.openai.com/docs/api-reference/images (diakses 23
+Desember 2026).</li>
+<li>OpenRouter. (2026). <em>OpenRouter API Reference</em> (chat
+completions multimodal, <code>modalities: [image, text]</code>, model
+<code>google/gemini-2.5-flash-image</code>). https://openrouter.ai/docs
+(diakses 23 Desember 2026).</li>
 </ol>
 </body>
 </html>

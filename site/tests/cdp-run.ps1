@@ -79,7 +79,8 @@ try {
   Send-Cdp 'Page.navigate' @{ url = $Url } | Out-Null
   Start-Sleep -Milliseconds ($SettleMs + 900)
 
-  $js = Get-Content -Raw -Path $JsFile
+  # -Encoding UTF8: file tes memakai karakter non-ASCII (mis. em dash pada prompt); tanpa ini PS 5.1 membacanya sebagai ANSI
+  $js = Get-Content -Raw -Encoding UTF8 -Path $JsFile
   $res = Invoke-Eval $js
   if ($res.__evalError) {
     Write-Output ('EVAL ERROR: ' + $res.__evalError)

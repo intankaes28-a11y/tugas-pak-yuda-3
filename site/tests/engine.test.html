@@ -10,6 +10,7 @@
   <script src="../js/engine.js"></script>
   <script src="../js/art.js"></script>
   <script src="../js/ai.js"></script>
+  <script src="../js/tryon.js"></script>
   <script>
     (function () {
       const out = [];
@@ -375,7 +376,42 @@
         { kelas: Object.keys(AI.CLASS_TO_OUTFIT_STYLES).length });
       ok('MobileNet: daftar kelas makeup/aksesori tersedia', AI.MAKEUP_CLASSES.indexOf('lipstick') !== -1 && AI.MAKEUP_CLASSES.indexOf('face powder') !== -1);
 
-      /* ---------- 10. Determinisme ---------- */
+      /* ---------- 10. Virtual Try-On (prompt + utilitas) ---------- */
+      const T = window.TryOn;
+      ok('try-on: modul tersedia dengan 3 provider (Gemini, OpenAI, OpenRouter) yang lengkap',
+        !!T && T.PROVIDER_ORDER.join(',') === 'gemini,openai,openrouter' && T.PROVIDER_ORDER.every((k) => !!T.PROVIDERS[k] && !!T.PROVIDERS[k].model && !!T.PROVIDERS[k].keyUrl && !!T.PROVIDERS[k].label));
+      ok('try-on: deskripsi visual Inggris tersedia untuk seluruh 50 hairstyle katalog (tanpa id asing/kosong)',
+        C.hairstyles.every((h) => typeof T.HAIR_EN[h.id] === 'string' && T.HAIR_EN[h.id].split(/\s+/).length >= 4) && Object.keys(T.HAIR_EN).length === C.hairstyles.length,
+        Object.keys(T.HAIR_EN).length);
+      const pr = T.buildPrompt(C.hairstyles.find((h) => h.id === 'long-layered-waves'));
+      ok('try-on: prompt diawali "Edit only the hairstyle ... to <NAMA>" sesuai template pengguna',
+        pr.indexOf('Edit only the hairstyle of the person in the input photo to Long Layered Waves') === 0 && pr.indexOf('cascading layers') > 0, pr.slice(0, 90));
+      ok('try-on: prompt memuat kalimat pelindung identitas (wajah, struktur wajah, kulit, ekspresi, makeup, aksesori, baju, pose, cahaya, latar)',
+        pr.indexOf(T.PROMPT_KEEP) > 0 && pr.indexOf('exact facial identity') > 0 && pr.indexOf('background completely unchanged') > 0);
+      ok('try-on: prompt memuat kalimat kualitas (hairline blending, hair strands, soft shadows, photorealistic studio quality)',
+        pr.indexOf(T.PROMPT_QUALITY) > 0 && /hairline blending/.test(pr) && /soft shadows on the forehead and neck/.test(pr) && /photorealistic studio quality/.test(pr));
+      const prMale = T.buildPrompt(C.hairstyles.find((h) => h.id === 'buzz-cut'));
+      ok('try-on: prompt pria memakai deskripsi pria (Buzz Cut → buzz cut) dan susunan tepat',
+        /Buzz Cut — a very short, all-over buzz cut/.test(prMale) && prMale === T.PROMPT_HEAD + 'Buzz Cut — ' + T.HAIR_EN['buzz-cut'] + '. ' + T.PROMPT_KEEP + ' ' + T.PROMPT_QUALITY);
+      ok('try-on: prompt beragam antar gaya (50 prompt unik)', new Set(C.hairstyles.map((h) => T.buildPrompt(h))).size === C.hairstyles.length);
+      const gImg = T.extractGeminiImage({ candidates: [{ content: { parts: [{ text: 'berikut hasilnya' }, { inlineData: { mimeType: 'image/png', data: 'QUJD' } }] } }] });
+      ok('try-on: ekstraksi gambar Gemini (inlineData) menghasilkan data URL image/png', gImg === 'data:image/png;base64,QUJD', gImg);
+      let gErr = ''; try { T.extractGeminiImage({ candidates: [{ content: { parts: [{ text: 'maaf tidak bisa' }] } }] }); } catch (e) { gErr = e.message; }
+      ok('try-on: Gemini tanpa gambar melempar pesan jelas', /tidak mengembalikan gambar/i.test(gErr), gErr);
+      const dp = T.dataUrlParts('data:image/jpeg;base64,AAAABBBB');
+      ok('try-on: data URL dipecah menjadi mime + base64', dp.mime === 'image/jpeg' && dp.b64 === 'AAAABBBB');
+      let dErr = ''; try { T.dataUrlParts('blob:xyz'); } catch (e) { dErr = e.message; }
+      ok('try-on: format foto tidak didukung ditolak dengan pesan jelas', /tidak didukung/.test(dErr), dErr);
+      T.saveSettings({ provider: 'openai', keys: { openai: 'sk-test-1' } });
+      const s1 = T.getSettings();
+      ok('try-on: pengaturan provider & API key tersimpan di localStorage',
+        s1.provider === 'openai' && s1.keys.openai === 'sk-test-1' && s1.keys.gemini === '' && JSON.parse(localStorage.getItem(T.STORAGE_KEY)).provider === 'openai');
+      T.saveSettings({ provider: 'gemini', keys: { gemini: 'AIza-test' } });
+      const s2 = T.getSettings();
+      ok('try-on: key provider lain tidak hilang saat ganti provider', s2.provider === 'gemini' && s2.keys.gemini === 'AIza-test' && s2.keys.openai === 'sk-test-1');
+      localStorage.removeItem(T.STORAGE_KEY);
+
+      /* ---------- 11. Determinisme ---------- */
       const p = { analysisType: 'complete', analysis, prefs: { hairType: 'wavy', hairLength: 'long', occasion: 'wedding', stylePreference: 'elegant' }, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig };
       ok('deterministik', JSON.stringify(E.recommend(p)) === JSON.stringify(E.recommend(p)));
 

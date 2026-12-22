@@ -2,21 +2,21 @@
 
 Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinasional (**Dyson**), menemukan masalah bisnisnya (*product discovery* kategori perawatan rambut), lalu membangun aplikasi web dengan **fitur AI yang benar-benar berjalan** (Opsi A) menggunakan AI coding agent (**OpenCode**).
 
-> **Nama / NIM / Dosen belum diisi** pada halaman sampul laporan dan slide (ditandai `____`). Ganti placeholder di `uas/laporan/laporan.html` (bagian `.cover .meta`) dan `uas/slides/slides.html` (slide 1 & 12), lalu render ulang PDF (lihat bagian *Membuat ulang PDF*).
+> **Nama / NIM / Dosen belum diisi** pada halaman sampul laporan dan slide (ditandai `____`). Ganti placeholder di `uas/laporan/laporan.html` (bagian `.cover .meta`) dan `uas/slides/slides.html` (slide 1 & 13), lalu render ulang PDF (lihat bagian *Membuat ulang PDF*).
 
 ## 1. Luaran UAS
 
 | # | Luaran yang diminta | Berkas | Keterangan |
 |---|---|---|---|
-| 1 | **Laporan proyek PDF, 15 halaman** (di luar cover & lampiran) | `uas/laporan/Laporan_UAS_AI_dalam_Bisnis_Dyson_AI_StyleMatch.pdf` | 16 halaman = cover + **5 halaman laporan** + **10 halaman screenshot & penjelasan** (sumber: `uas/laporan/laporan.html`, gambar: `uas/laporan/img/`) |
+| 1 | **Laporan proyek PDF, 16 halaman** (di luar cover & lampiran) | `uas/laporan/Laporan_UAS_AI_dalam_Bisnis_Dyson_AI_StyleMatch.pdf` | 17 halaman = cover + **5 halaman laporan** + **11 halaman screenshot & penjelasan** (termasuk halaman *Virtual Try-On*; sumber: `uas/laporan/laporan.html`, 19 gambar di `uas/laporan/img/`) |
 | 2 | **Source code + link repositori** | folder `site/` (aplikasi) dan repositori git lokal ini (branch `main`) | Riwayat commit menunjukkan proses pengerjaan. Untuk GitHub/GitLab: lihat bagian *Mendorong ke GitHub* |
 | 3 | **Aplikasi berjalan / petunjuk instalasi** | `site/index.html`, `site/serve.ps1`, `site/README.md` | Jalankan `serve.ps1` → `http://localhost:8080`. Tanpa server pun `index.html` tetap berjalan (analisis cadangan) |
 | 4 | **Log coding agent** (lampiran: prompt penting, hasil, perbaikan) | `uas/lampiran/Log_Coding_Agent.md` dan `Lampiran_UAS_Dyson_AI_StyleMatch.pdf` (Lampiran A) | Berisi tabel prompt, kendala teknis & solusi, contoh prompt terstruktur |
-| 5 | **Slide presentasi** (PDF/PPTX) | `uas/slides/Slide_Presentasi_UAS_Dyson_AI_StyleMatch.pdf` (12 slide, 16:9) | Sumber: `uas/slides/slides.html` |
+| 5 | **Slide presentasi** (PDF/PPTX) | `uas/slides/Slide_Presentasi_UAS_Dyson_AI_StyleMatch.pdf` (13 slide, 16:9) | Sumber: `uas/slides/slides.html` |
 
-**Lampiran (tidak dihitung 15 halaman):** `uas/lampiran/Lampiran_UAS_Dyson_AI_StyleMatch.pdf` berisi:
+**Lampiran (tidak dihitung 16 halaman):** `uas/lampiran/Lampiran_UAS_Dyson_AI_StyleMatch.pdf` berisi:
 - **Lampiran A** — Log Penggunaan Coding Agent
-- **Lampiran B** — Tabel Pengujian Fungsional (black-box, TC-01…TC-30)
+- **Lampiran B** — Tabel Pengujian Fungsional (black-box, TC-01…TC-48)
 - **Lampiran C** — Hasil Evaluasi Fitur AI (ringkasan + 20 foto + distribusi; data mentah `Hasil_Evaluasi_AI.json`)
 - **Daftar Pustaka**
 
@@ -24,8 +24,9 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 
 **Dyson AI StyleMatch** mengubah foto outfit/makeup konsumen menjadi **3 rekomendasi gaya rambut** (dari 50 gaya populer) beserta alasan, **produk Dyson** + aksesori, dan **panduan styling**.
 
-- **Alur:** pilih mode (Outfit / Makeup / Complete Look) → unggah foto atau **ambil foto dengan kamera** → analisis berjalan **otomatis** → 3 rekomendasi langsung tampil → detail → tutorial → simpan favorit / klik *View Dyson Product*.
+- **Alur:** pilih gender (Wanita/Pria) dan mode (Outfit / Makeup / Complete Look) → unggah foto atau **ambil foto dengan kamera** → analisis berjalan **otomatis** → 3 rekomendasi langsung tampil → detail → tutorial → simpan favorit / klik *View Dyson Product*; opsional **coba gaya di foto sendiri** lewat *Virtual Try-On*.
 - **Opsi opsional:** *Ubah preferensi* (hair type, hair length, occasion, style preference) dan *Koreksi hasil analisis AI* (warna, gaya outfit/makeup, lipstik).
+- **Virtual Try-On — "Try On: Coba di Foto Saya" (opsional, BYO API key):** mengubah **hanya rambut** pada foto pengguna menjadi hairstyle katalog dengan prompt template tetap (*"Edit only the hairstyle of the person in the input photo to [HAIRSTYLE]… Keep the person's exact facial identity… completely unchanged… photorealistic studio quality."*) memakai penyedia AI pilihan pengguna (**Google Gemini** `gemini-2.5-flash-image`, **OpenAI** `gpt-image-1`, **OpenRouter** `google/gemini-2.5-flash-image`). API key pengguna disimpan di `localStorage` (tanpa server perantara); tanpa API key tersedia mode manual *Salin Prompt* / *Salin Prompt & Buka Gemini*. Hasil dapat diunduh PNG dan hanya di memori sesi. Detail: bagian *Virtual Try-On* di `site/README.md`.
 - **Role:** Pengguna (tanpa akun, favorit di `localStorage`) dan **Admin** (`#/admin`, sandi demo `admin123`: bobot 6 faktor per jenis analisis, ambang batas, status katalog, statistik funnel).
 - **Halaman:** Homepage (hero foto Dyson), Katalog 50 gaya, Choose Your Style, Upload/Kamera, Analisis, Hasil, Detail, Tutorial, Favorites, Finish, Preferensi, Kebijakan Privasi, Admin.
 
@@ -61,29 +62,29 @@ powershell -ExecutionPolicy Bypass -File serve.ps1      # -> http://localhost:80
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 188 tes unit  -> 188 lulus
-powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 75 tes e2e    -> 0 gagal
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 201 tes unit/UI/try-on -> 201 lulus
+powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 91 tes e2e (16 try-on) -> 0 gagal
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> 0 gagal
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 13 tes AI     -> 0 gagal
 # evaluasi model: buka http://localhost:8080/tests/ai-eval.html
 ```
 
-Total **299 pemeriksaan otomatis lulus** (188 unit, 75 e2e, 23 kamera, 13 AI). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
+Total **328 pemeriksaan otomatis lulus** (201 unit, 91 e2e, 23 kamera, 13 AI), tanpa error JavaScript. Tes Virtual Try-On memakai stub `window.TryOn._fetch` (API key nyata belum diuji). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
 
 ## 4. Struktur Folder
 
 ```
 .
 ├─ README.md                     ← berkas ini (peta luaran UAS)
-├─ PRD_Dyson_AI_StyleMatch.md/.pdf   PRD v2.0 (dokumen kebutuhan produk)
+├─ PRD_Dyson_AI_StyleMatch.md/.pdf   PRD v2.1 (dokumen kebutuhan produk)
 ├─ site/                         APLIKASI (lihat site/README.md)
-│  ├─ index.html, css/, js/ (app, engine, catalog, art, ai), assets/, vendor/
+│  ├─ index.html, css/, js/ (app, engine, catalog, art, ai, tryon), assets/, vendor/
 │  ├─ serve.ps1, server.js       server statis lokal
 │  └─ tests/                     unit, e2e, e2e kamera, e2e AI, ai-eval
 ├─ uas/
-│  ├─ laporan/                   laporan.html + laporan.css + img/ (18 screenshot) + PDF 15 halaman
-│  ├─ slides/                    slides.html + PDF 12 slide
+│  ├─ laporan/                   laporan.html + laporan.css + img/ (19 screenshot) + PDF 16 halaman
+│  ├─ slides/                    slides.html + PDF 13 slide
 │  └─ lampiran/                  Log_Coding_Agent.md, Tabel_Pengujian_Fungsional.md,
 │                                Hasil_Evaluasi_AI.md/.json, Daftar_Pustaka.md, Lampiran PDF
 ├─ build/                        skrip/aset pembuat PDF PRD (tidak di-commit)
@@ -93,7 +94,7 @@ Total **299 pemeriksaan otomatis lulus** (188 unit, 75 e2e, 23 kamera, 13 AI). D
 ## 5. Membuat Ulang PDF
 
 ```powershell
-# Laporan 15 halaman + cover (HTML -> PDF, Chrome headless)
+# Laporan 16 halaman + cover (HTML -> PDF, Chrome headless; hasil 17 halaman)
 & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="uas\laporan\Laporan_UAS_AI_dalam_Bisnis_Dyson_AI_StyleMatch.pdf" "file:///C:/Users/Hetty/Documents/pakk%20yuda%203/uas/laporan/laporan.html"
 
 # Slide presentasi
@@ -143,13 +144,13 @@ Catatan: Vercel **tidak memerlukan SSH key** untuk deploy dari GitHub — koneks
 |---|---|
 | Perusahaan multinasional | Dyson (80+ negara; produk hair care Airwrap, Supersonic, Corrale, Airstrait) |
 | Masalah bisnis nyata + dampak | *Product discovery* hair care: relevansi rendah, waktu pencocokan 12 menit, tiket CS 20–30%, konversi 4% (estimasi baseline dinyatakan) |
-| Opsi A — minimal satu fitur AI benar-benar berjalan | TensorFlow.js MobileNet + BlazeFace + computer vision + mesin aturan; 13/13 e2e AI, evaluasi 20 foto |
+| Opsi A — minimal satu fitur AI benar-benar berjalan | TensorFlow.js MobileNet + BlazeFace + computer vision + mesin aturan; 13/13 e2e AI, evaluasi 50 foto; ditambah Virtual Try-On (AI generatif opsional, BYO API key) |
 | Aplikasi web dapat dijalankan & didemokan | `site/` berjalan di `http://localhost:8080` (atau `index.html`) |
 | Dikembangkan dengan AI coding agent | OpenCode + DeepSeek V4.1 Flash; log di Lampiran A |
-| Kode di repositori Git dengan riwayat commit | git lokal, branch `main`, 6+ commit |
-| Laporan 15 halaman (5 laporan + 10 screenshot) | `Laporan_UAS_...pdf`: cover + 15 halaman konten |
+| Kode di repositori Git dengan riwayat commit | git lokal, branch `main`, 8+ commit |
+| Laporan 16 halaman (5 laporan + 11 screenshot) | `Laporan_UAS_...pdf`: cover + 16 halaman konten (17 halaman PDF) |
 | Lampiran: log coding agent, tabel uji, daftar pustaka | `Lampiran_UAS_...pdf` (A–C + Daftar Pustaka) |
-| Slide presentasi | `Slide_Presentasi_UAS_...pdf` (12 slide) |
+| Slide presentasi | `Slide_Presentasi_UAS_...pdf` (13 slide) |
 | Data dummy/simulasi + sumber disebutkan | Sumber: situs resmi Dyson, vocabineer.com (foto referensi), TensorFlow.js Hub (model); estimasi baseline dinyatakan di laporan |
 | KPI sebelum/sesudah dengan dasar perhitungan | K1–K5 (laporan hlm. 5 & slide 8) |
 | Risiko, etika, privasi | Laporan hlm. 5 & slide 9 (UU PDP, bias model, lisensi) |

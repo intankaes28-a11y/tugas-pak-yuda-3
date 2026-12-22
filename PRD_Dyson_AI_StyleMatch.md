@@ -4,8 +4,8 @@
 |---|---|
 | **Nama Produk** | Dyson AI StyleMatch |
 | **Deskripsi** | Website berbasis Artificial Intelligence untuk rekomendasi gaya rambut berdasarkan outfit, makeup, dan preferensi rambut pengguna |
-| **Versi Dokumen** | 2.0 |
-| **Tanggal** | 22 Desember 2026 |
+| **Versi Dokumen** | 2.1 |
+| **Tanggal** | 23 Desember 2026 |
 | **Status** | Untuk direview |
 | **Pemilik Produk** | Product Manager |
 | **Platform** | Website responsif (mobile-first) |
@@ -98,10 +98,11 @@ Membangun website AI yang cepat, mudah digunakan, dan menyenangkan untuk:
 10. **Finish / Try Another Style / Back to Home**.
 11. Panel admin untuk mengelola katalog hairstyle, tutorial, produk Dyson, dan bobot rekomendasi.
 12. Analytics funnel untuk mengukur KPI.
+13. **Virtual Try-On — "Try On: Coba di Foto Saya" (opsional, BYO API key)** — mengubah hanya rambut pada foto pengguna menjadi hairstyle katalog dengan AI editor gambar generatif memakai prompt template tetap (*"Edit only the hairstyle of the person in the input photo to [HAIRSTYLE]… Keep the person's exact facial identity… completely unchanged… photorealistic studio quality."*); wajah, makeup, kacamata/aksesori, pakaian, pose, pencahayaan, dan latar tetap. Penyedia pilihan pengguna: Google Gemini (`gemini-2.5-flash-image`), OpenAI (`gpt-image-1`), OpenRouter (`google/gemini-2.5-flash-image`); API key disimpan di `localStorage` (tanpa server perantara); tanpa API key tersedia mode manual *Salin Prompt* / *Salin Prompt & Buka Gemini*; hasil dapat diunduh PNG dan hanya di memori sesi.
 
 ### 5.2 Out of Scope (Fase Berikutnya)
 - Akun pengguna, sinkronisasi favorit lintas perangkat, dan riwayat analisis permanen.
-- Virtual try-on / AR (mengganti rambut pengguna di foto secara realistis).
+- Virtual try-on **AR real-time** dan riwayat hasil try-on di server (versi MVP hanya try-on generatif opsional berbasis foto dengan API key pengguna sendiri; proxy backend agar API key tidak di sisi klien direncanakan untuk versi produksi).
 - Pembelian langsung/checkout di dalam website.
 - Rekomendasi produk makeup atau outfit.
 - Aplikasi mobile native.

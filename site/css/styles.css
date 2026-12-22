@@ -664,3 +664,61 @@ body.cam-open { overflow: hidden; }
 .eyebrow.eyebrow-logo { padding: 8px 16px; background: #fff; }
 .eyebrow.eyebrow-logo img { height: 22px; width: auto; display: block; }
 @media (max-width: 560px) { .brand img.brand-logo { height: 23px; } }
+
+/* ---------------- Virtual Try-On (Edit Hairstyle dengan AI) ---------------- */
+.btn-tryon { background: linear-gradient(120deg, #0b1f3a 0%, #2f7df6 58%, #8f6bff 100%); color: #fff; box-shadow: 0 10px 24px rgba(47, 125, 246, .28); }
+.btn-tryon:hover { box-shadow: 0 14px 30px rgba(47, 125, 246, .42); transform: translateY(-1px); }
+.btn-tryon svg { width: 18px; height: 18px; }
+.rec-tryon { margin-top: 14px; }
+.rec-tryon .btn { width: 100%; justify-content: center; }
+body.tryon-open { overflow: hidden; }
+#tryonModal { position: relative; z-index: 130; }
+#tryonModal:not(.open) { display: none; }
+.tryon-backdrop { position: fixed; inset: 0; background: rgba(6, 14, 28, .76); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: camFade .2s ease both; }
+.tryon-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(980px, calc(100vw - 24px)); max-height: calc(100vh - 20px); overflow: auto; background: #fff; color: var(--text); border-radius: 26px; padding: 18px 22px 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); border: 1px solid var(--line); animation: camPop .24s cubic-bezier(.2, .9, .3, 1.1) both; outline: none; }
+.tryon-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+.tryon-head h2 { margin: 2px 0 4px; font-size: 1.4rem; }
+.tryon-head h2 em { font-style: normal; background: linear-gradient(120deg, #2f7df6, #8f6bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tryon-head p { margin: 0; color: var(--muted); font-size: .9rem; }
+.tryon-close { flex: none; }
+.tryon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tryon-pane { position: relative; margin: 0; border-radius: 18px; overflow: hidden; background: #0d1b33; height: 272px; display: grid; place-items: center; }
+.tryon-pane img { width: 100%; height: 100%; object-fit: contain; display: block; background: #0d1b33; }
+.tryon-pane figcaption { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(8, 18, 36, .78); color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; backdrop-filter: blur(4px); max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tryon-pane figcaption svg { width: 13px; height: 13px; flex: none; }
+.tryon-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 26px 22px; color: #c9d8ef; font-size: .86rem; line-height: 1.5; height: 100%; }
+.tryon-empty svg { width: 34px; height: 34px; color: #8fc2ff; }
+.tryon-empty strong { color: #fff; font-size: 1rem; }
+.tryon-busy { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(6, 14, 28, .8); color: #fff; font-size: .9rem; text-align: center; padding: 18px; }
+.tryon-busy span:last-child { color: #b9cbe6; font-size: .8rem; }
+.tryon-spinner { width: 40px; height: 40px; border-radius: 50%; border: 3.5px solid rgba(255, 255, 255, .2); border-top-color: #6fb1ff; border-right-color: #b39bff; animation: spin 1s linear infinite; }
+.tryon-prompt { margin-top: 14px; }
+.tryon-prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.tryon-prompt-head label { font-weight: 700; font-size: .86rem; color: var(--navy); }
+.tryon-prompt textarea { width: 100%; resize: vertical; min-height: 0; height: 84px; border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; font: .8rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #283a5c; background: #f6f9ff; display: block; }
+.tryon-settings { margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; background: #f8faff; overflow: hidden; }
+.tryon-settings summary { cursor: pointer; padding: 11px 14px; font-weight: 700; font-size: .88rem; color: var(--navy); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; list-style: none; }
+.tryon-settings summary::-webkit-details-marker { display: none; }
+.tryon-settings summary svg { width: 16px; height: 16px; }
+.tryon-key-state { margin-left: auto; font-weight: 600; font-size: .76rem; color: #a15c00; background: #fff4dd; padding: 3px 9px; border-radius: 999px; }
+.tryon-key-state.ok { color: #1a6b3c; background: #e3f6eb; }
+.tryon-settings-body { padding: 4px 14px 14px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; align-items: end; }
+.tryon-settings-body label { display: flex; flex-direction: column; gap: 5px; font-size: .8rem; font-weight: 700; color: var(--navy); }
+.tryon-settings-body select, .tryon-settings-body input { border: 1px solid var(--line-dark); border-radius: 12px; padding: 9px 11px; font: inherit; font-size: .86rem; font-weight: 500; background: #fff; color: var(--text); width: 100%; }
+.tryon-hint { grid-column: 1 / -1; margin: 0; font-size: .78rem; color: var(--muted); line-height: 1.5; }
+.tryon-hint a { color: var(--blue-dark); font-weight: 700; word-break: break-all; }
+.tryon-error, .tryon-info { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; font-size: .86rem; line-height: 1.5; }
+.tryon-error { background: #fff1f2; border: 1px solid #ffd3d8; color: #8c1d2d; }
+.tryon-info { background: #ecfdf3; border: 1px solid #c5efd7; color: #17603a; }
+.tryon-error svg, .tryon-info svg { width: 17px; height: 17px; flex: none; margin-top: 2px; }
+.tryon-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.tryon-actions .btn-primary { flex: 1 1 240px; justify-content: center; }
+.tryon-actions .btn[disabled] { opacity: .55; cursor: not-allowed; }
+.tryon-note { display: flex; gap: 8px; margin: 12px 0 0; font-size: .78rem; color: var(--muted); line-height: 1.55; }
+.tryon-note svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--blue-dark); }
+@media (max-width: 680px) {
+  .tryon-dialog { padding: 16px 14px 14px; border-radius: 22px; }
+  .tryon-grid { grid-template-columns: 1fr; }
+  .tryon-pane { height: 230px; }
+  .tryon-settings-body { grid-template-columns: 1fr; }
+}

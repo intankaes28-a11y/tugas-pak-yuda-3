@@ -15,3 +15,6 @@
 13. OpenCode. (2026). *OpenCode &mdash; AI coding agent* [perangkat lunak]. https://opencode.ai
 14. Pandoc. (2024). *Pandoc &mdash; a universal document converter* [perangkat lunak]. https://pandoc.org
 15. Dyson AI StyleMatch. (2026). *PRD Dyson AI StyleMatch v2.0* dan *README aplikasi* (dokumen internal proyek, folder `PRD_Dyson_AI_StyleMatch.md` dan `site/README.md`).
+16. Google. (2026). *Gemini API &mdash; Image generation* (model `gemini-2.5-flash-image`, endpoint `generateContent`, `inline_data`). https://ai.google.dev/gemini-api/docs/image-generation (diakses 23 Desember 2026).
+17. OpenAI. (2026). *API Reference &mdash; Images* (model `gpt-image-1`, endpoint `/v1/images/edits`). https://platform.openai.com/docs/api-reference/images (diakses 23 Desember 2026).
+18. OpenRouter. (2026). *OpenRouter API Reference* (chat completions multimodal, `modalities: [image, text]`, model `google/gemini-2.5-flash-image`). https://openrouter.ai/docs (diakses 23 Desember 2026).

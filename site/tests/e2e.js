@@ -127,6 +127,84 @@
     check('18 results: skor terurut menurun (0-100)', recScores[0] >= recScores[1] && recScores[1] >= recScores[2] && recScores.every((s) => s >= 0 && s <= 100), recScores);
     check('19 results: alasan bebas placeholder & menyebut data pengguna', cards.every((c) => { const t = c.querySelector('.reason-list').textContent; return !/\{name\}|\{colors\}|undefined/.test(t) && /Anda/i.test(t); }), cards.map((c) => c.querySelector('.reason-list').textContent.slice(0, 70)));
 
+    /* ===== 6b. Virtual Try-On (Try On — edit hairstyle dengan AI) ===== */
+    const tryonBtns = $$('.rec-card [data-action="tryon"]');
+    check('19a results: tiap kartu punya tombol Try On — Coba di Foto Saya', tryonBtns.length === 3 && tryonBtns.every((b) => /Try On/.test(b.textContent) && b.dataset.id === b.closest('.rec-card').dataset.rec), tryonBtns.length);
+    const recName = cards[0].querySelector('h3').textContent.trim();
+    await click(tryonBtns[0]);
+    await sleep(250);
+    const tPrompt = $('#tryonPrompt');
+    check('19b try-on: modal terbuka dengan foto Anda + prompt template berisi nama hairstyle',
+      !!$('#tryonModal.open') && !!$('#tryonDialog') && !!$('.tryon-pane img') && !!tPrompt && tPrompt.value.indexOf('Edit only the hairstyle of the person in the input photo to ' + recName + ' — ') === 0 && /Keep the person's exact facial identity, facial structure, skin texture, expression, makeup, eyeglasses or accessories, clothing, pose, lighting, and background completely unchanged\./.test(tPrompt.value) && /Ensure natural hairline blending, realistic hair strands, soft shadows on the forehead and neck, and photorealistic studio quality\.$/.test(tPrompt.value), tPrompt && tPrompt.value.slice(0, 120));
+    check('19c try-on: prompt memuat deskripsi visual gaya & pengaturan 3 provider + API key tersedia',
+      tPrompt.value.length > 400 && $$('#tryonProvider option').length === 3 && !!$('#tryonKey') && $('#tryonKey').type === 'password' && /API key belum diisi/.test(($('#tryonKeyState') || {}).textContent || ''));
+    let fetchCalls = 0, lastReq = null;
+    const realFetch = window.fetch ? window.fetch.bind(window) : null;
+    const tinyPng = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const stubFetch = async (url, opts) => {
+      fetchCalls++;
+      lastReq = { url: String(url), method: (opts && opts.method) || 'GET', headers: (opts && opts.headers) || {}, body: (opts && opts.body) || null };
+      const hdr = lastReq.headers || {};
+      if (hdr.Authorization === 'Bearer sk-bad' || hdr['x-goog-api-key'] === 'sk-bad') return { ok: false, status: 401, json: async () => ({ error: { message: 'invalid api key' } }) };
+      if (/generativelanguage\.googleapis\.com/.test(url)) return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: 'ok' }, { inlineData: { mimeType: 'image/png', data: tinyPng } }] } }] }) };
+      if (/api\.openai\.com\/v1\/images\/edits/.test(url)) return { ok: true, status: 200, json: async () => ({ data: [{ b64_json: tinyPng }] }) };
+      if (/openrouter\.ai\/api\/v1\/chat\/completions/.test(url)) return { ok: true, status: 200, json: async () => ({ choices: [{ message: { images: [{ image_url: { url: 'data:image/png;base64,' + tinyPng } }] } }] }) };
+      return realFetch ? realFetch(url) : { ok: false, status: 404, json: async () => ({}) };
+    };
+    window.TryOn._fetch = stubFetch;
+    localStorage.removeItem(window.TryOn.STORAGE_KEY);
+    await click('#tryonDialog [data-action="tryon-generate"]');
+    await sleep(200);
+    check('19d try-on: tanpa API key -> pesan jelas & tidak ada panggilan API', /API key belum diisi/.test(($('#tryonError') || {}).textContent || '') && fetchCalls === 0, { calls: fetchCalls, err: ($('#tryonError') || {}).textContent });
+    $('#tryonKey').value = 'AIza-test-key';
+    $('#tryonKey').dispatchEvent(new Event('input', { bubbles: true }));
+    check('19e try-on: API key tersimpan di localStorage & status berubah', /tersimpan/.test(($('#tryonKeyState') || {}).textContent || '') && window.TryOn.getSettings().keys.gemini === 'AIza-test-key');
+    await click('#tryonDialog [data-action="tryon-generate"]');
+    const tryonDone = await waitFor(() => $('#tryonResultPane > img') && /Selesai dalam/.test(($('.tryon-info') || {}).textContent || ''), 4000);
+    check('19f try-on: hasil edit Gemini tampil di panel Hasil + info model + tombol Unduh', !!tryonDone && $('#tryonResultPane > img').src.indexOf('data:image/png;base64,') === 0 && /gemini-2\.5-flash-image/.test($('.tryon-info').textContent) && !!$('#tryonDialog [data-action="tryon-download"]') && !!$('#tryonDialog [data-action="tryon-manual"]'), ($('.tryon-info') || {}).textContent);
+    let gemBody = null; try { gemBody = JSON.parse(lastReq.body); } catch (e) { gemBody = null; }
+    check('19g try-on: permintaan Gemini memakai endpoint generateContent + header x-goog-api-key + inline_data (prompt & foto)',
+      fetchCalls === 1 && /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-2\.5-flash-image:generateContent$/.test(lastReq.url) && lastReq.method === 'POST' && lastReq.headers['x-goog-api-key'] === 'AIza-test-key' && !!gemBody && gemBody.contents[0].parts[0].text === tPrompt.value && /^image\/(jpeg|png|webp)$/.test(gemBody.contents[0].parts[1].inline_data.mime_type || '') && gemBody.contents[0].parts[1].inline_data.data.length > 100, lastReq && lastReq.url);
+    // error 401 -> pesan ramah
+    $('#tryonKey').value = 'sk-bad';
+    $('#tryonKey').dispatchEvent(new Event('input', { bubbles: true }));
+    await click('#tryonDialog [data-action="tryon-generate"]');
+    await waitFor(() => /ditolak/.test(($('#tryonError') || {}).textContent || ''), 3000);
+    check('19h try-on: API key ditolak (401) -> pesan ramah & hasil sebelumnya tetap tampil', /API key Gemini ditolak/.test(($('#tryonError') || {}).textContent || '') && !!$('#tryonResultPane > img'), ($('#tryonError') || {}).textContent);
+    // provider OpenRouter
+    const selP = $('#tryonProvider'); selP.value = 'openrouter'; selP.dispatchEvent(new Event('change', { bubbles: true }));
+    await sleep(120);
+    $('#tryonKey').value = 'sk-or-test'; $('#tryonKey').dispatchEvent(new Event('input', { bubbles: true }));
+    lastReq = null;
+    await click('#tryonDialog [data-action="tryon-generate"]');
+    await waitFor(() => /google\/gemini-2\.5-flash-image/.test(($('.tryon-info') || {}).textContent || ''), 3000);
+    let orBody = null; try { orBody = JSON.parse(lastReq.body); } catch (e) { orBody = null; }
+    check('19i try-on: provider OpenRouter memakai endpoint chat/completions + modalities gambar + model Gemini Image',
+      !!lastReq && /^https:\/\/openrouter\.ai\/api\/v1\/chat\/completions$/.test(lastReq.url) && lastReq.headers.Authorization === 'Bearer sk-or-test' && !!orBody && orBody.model === 'google/gemini-2.5-flash-image' && orBody.modalities.join(',') === 'image,text' && orBody.messages[0].content[0].text === tPrompt.value && /^data:image\/(jpeg|png|webp);base64,/.test(orBody.messages[0].content[1].image_url.url) && /google\/gemini-2\.5-flash-image/.test(($('.tryon-info') || {}).textContent || ''), lastReq && lastReq.url);
+    // provider OpenAI
+    const selP2 = $('#tryonProvider'); selP2.value = 'openai'; selP2.dispatchEvent(new Event('change', { bubbles: true }));
+    await sleep(120);
+    $('#tryonKey').value = 'sk-openai-test'; $('#tryonKey').dispatchEvent(new Event('input', { bubbles: true }));
+    lastReq = null;
+    await click('#tryonDialog [data-action="tryon-generate"]');
+    await waitFor(() => /gpt-image-1/.test(($('.tryon-info') || {}).textContent || ''), 3000);
+    const fdOk = !!lastReq && lastReq.body && typeof lastReq.body.get === 'function' && lastReq.body.get('model') === 'gpt-image-1' && lastReq.body.get('prompt') === tPrompt.value && !!lastReq.body.get('image') && typeof lastReq.body.get('image') !== 'string';
+    check('19j try-on: provider OpenAI memakai endpoint images/edits (multipart: model gpt-image-1, prompt, image)',
+      !!lastReq && /^https:\/\/api\.openai\.com\/v1\/images\/edits$/.test(lastReq.url) && lastReq.headers.Authorization === 'Bearer sk-openai-test' && fdOk && /gpt-image-1/.test(($('.tryon-info') || {}).textContent || ''), { url: lastReq && lastReq.url, fdOk: fdOk });
+    // tutup dengan Escape
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await sleep(150);
+    check('19k try-on: Escape menutup modal & membersihkan state', !$('#tryonModal').classList.contains('open') && !document.body.classList.contains('tryon-open') && $('#tryonModal').innerHTML === '' && !!$('.rec-card'));
+    // buka lagi -> pengaturan provider terakhir (openai) & key tersimpan
+    await click($$('.rec-card [data-action="tryon"]')[1]);
+    await sleep(200);
+    check('19l try-on: dibuka ulang -> provider & API key tersimpan terpakai, prompt ikut gaya kartu ke-2', $('#tryonProvider').value === 'openai' && $('#tryonKey').value === 'sk-openai-test' && $('#tryonTitle').textContent.indexOf(cards[1].querySelector('h3').textContent.trim()) !== -1);
+    await click('#tryonDialog [data-action="tryon-close"]');
+    await sleep(120);
+    window.TryOn._fetch = null;
+    localStorage.removeItem(window.TryOn.STORAGE_KEY);
+    check('19m try-on: tombol tutup menutup modal; state pengujian try-on dibersihkan', !$('#tryonModal').classList.contains('open') && window.TryOn._fetch === null && !localStorage.getItem(window.TryOn.STORAGE_KEY));
+
     /* ===== 7. Koreksi hasil analisis (opsional, dari halaman hasil) ===== */
     await click('a.link-back[href="#/review"]');
     await sleep(200);
@@ -183,6 +261,14 @@
     const detImgOk = await waitFor(() => { const im = $('.detail-media img'); return im && im.complete && im.naturalWidth > 0; }, 5000);
     check('37b details: foto referensi hairstyle termuat', !!detImgOk && /^assets\/hairstyles\/[a-z-]+\.jpg$/.test(($('.detail-media img') || {}).getAttribute('src') || ''), ($('.detail-media img') || {}).getAttribute('src'));
     check('38 details: link View Dyson Product membuka tab baru', !!($('.device-card a.btn') && $('.device-card a.btn').target === '_blank'));
+    check('38b details: tombol Try On — Coba di Foto Saya tersedia', !!$('.detail-actions [data-action="tryon"]'));
+    const detName = $('.detail-main h1').textContent.trim();
+    await click('.detail-actions [data-action="tryon"]');
+    await sleep(220);
+    check('38c details: Try On membuka modal dengan nama hairstyle halaman detail, foto Anda & prompt template', $('#tryonModal').classList.contains('open') && $('#tryonTitle').textContent.indexOf(detName) !== -1 && !!$('.tryon-pane img') && /Edit only the hairstyle of the person in the input photo to /.test(($('#tryonPrompt') || {}).value || ''), { title: ($('#tryonTitle') || {}).textContent, detName: detName });
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await sleep(140);
+    check('38d try-on: tombol Escape menutup modal & mengembalikan halaman detail', !$('#tryonModal').classList.contains('open') && !document.body.classList.contains('tryon-open') && !!$('.detail-layout'));
 
     /* ===== 11. Dyson Styling Tutorial ===== */
     await click('[data-action="view-tutorial"]');
