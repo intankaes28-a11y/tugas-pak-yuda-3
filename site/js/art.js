@@ -295,10 +295,8 @@
     'space-buns', 'bangs', 'soft-curtain-bangs', 'long-layered-waves', 'glass-hair-straight', 'korean-low-ponytail', 'messy-luxury-bun', 'half-up-claw-clip',
     'butterfly-haircut', 'face-framing-layers', 'loose-curls', 'silk-ribbon-ponytail', 'natural-black-glossy-hair', 'minimal-rich-girl-hairstyle', 'soft-curls', 'braided-style',
     'beach-waves', 'side-braid', 'volume-open-hair', 'natural-straight', 'claw-clip', 'short-side-braid', 'soft-waves', 'wet-look-bob',
-    'buzz-cut', 'crew-cut', 'caesar-cut', 'high-fade', 'low-fade', 'textured-crop', 'quiff', 'pompadour',
-    'side-part', 'faux-hawk', 'curly-top-fade', 'broccoli-cut', 'shag', 'wolf-cut', 'middle-part', 'man-bun',
-    'mullet', 'undercut', 'taper-fade', 'french-crop', 'burst-fade', 'edgar-cut', 'curtain-mullet', 'ivy-league',
-    'drop-fade', 'slick-back', 'spiky-hair', 'long-layers', 'comb-over', 'angular-fringe'
+    'buzz-cut', 'textured-crop', 'quiff', 'curly-top-fade', 'middle-part', 'man-bun', 'mullet', 'edgar-cut',
+    'slick-back', 'long-layers'
   ]);
 
   const Art = {

@@ -1,6 +1,6 @@
 /* =========================================================
    Dyson AI StyleMatch — Katalog Data
-   Berisi produk Dyson, aksesori, 70 hairstyle populer (40 wanita + 30 pria),
+   Berisi produk Dyson, aksesori, 50 hairstyle populer (40 wanita + 10 pria),
    label, serta bobot default.
    ========================================================= */
 (function (global) {
@@ -1208,110 +1208,6 @@
       ]
     },
     {
-      id: 'crew-cut',
-      gender: 'male',
-      name: 'Crew Cut',
-      tagline: 'Potongan pendek bertingkat dengan bagian atas sedikit lebih panjang',
-      description: 'Bagian samping dan belakang dicukur pendek meruncing ke atas, sementara bagian atas dibiarkan sedikit lebih panjang dan rapi. Rapi, sporty, dan cocok untuk kerja maupun santai.',
-      difficulty: 'Mudah', durationMinutes: 10,
-      palettes: ['cool', 'neutral', 'bold'],
-      outfitStyles: ['m-smart', 'm-formal', 'm-casual', 'm-sporty'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'wide-leg-pants', 'loose-fit-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short'],
-      occasions: ['daily', 'work', 'party'], stylePrefs: ['natural', 'casual', 'elegant'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
-      highlight: 'Crew Cut yang rapi di samping dan sedikit volume di atas memberi kesan sporty dan terawat.',
-      steps: [
-        'Tentukan panjang sesuai gaya, lalu potong bagian samping dan belakang dengan clipper atau trimmer membentuk fade bertahap.',
-        'Keringkan rambut dan semprotkan heat protectant.',
-        'Bentuk bagian atas dengan Dyson Supersonic menggunakan round brush atau flat brush sesuai arah gaya.',
-        'Ratakan tekstur dengan sedikit matte clay atau pomade, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Tunjukkan referensi foto gaya kepada barber agar tingkat fade sesuai.',
-        'Rapikan fade setiap 2-3 minggu agar bentuknya tetap bersih.'
-      ]
-    },
-    {
-      id: 'caesar-cut',
-      gender: 'male',
-      name: 'Caesar Cut',
-      tagline: 'Potongan pendek dengan poni lurus pendek di dahi',
-      description: 'Rambut pendek seragam dengan poni lurus pendek dan rapi di dahi, bagian samping dicukur tipis. Klasik, maskulin, dan mudah dirawat.',
-      difficulty: 'Mudah', durationMinutes: 10,
-      palettes: ['cool', 'neutral', 'earthy'],
-      outfitStyles: ['m-smart', 'm-casual', 'm-formal', 'm-streetwear'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'wide-leg-pants', 'straight-leg-jeans'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short'],
-      occasions: ['daily', 'work', 'party'], stylePrefs: ['natural', 'casual', 'elegant'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
-      highlight: 'Poni pendek lurus pada Caesar Cut memberi kesan klasik dan rapi di dahi.',
-      steps: [
-        'Tentukan panjang sesuai gaya, lalu potong bagian samping dan belakang dengan clipper atau trimmer membentuk fade bertahap.',
-        'Keringkan rambut dan semprotkan heat protectant.',
-        'Bentuk bagian atas dengan Dyson Supersonic menggunakan round brush atau flat brush sesuai arah gaya.',
-        'Ratakan tekstur dengan sedikit matte clay atau pomade, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Tunjukkan referensi foto gaya kepada barber agar tingkat fade sesuai.',
-        'Rapikan fade setiap 2-3 minggu agar bentuknya tetap bersih.'
-      ]
-    },
-    {
-      id: 'high-fade',
-      gender: 'male',
-      name: 'High Fade',
-      tagline: 'Fade tinggi dengan bagian atas bertekstur',
-      description: 'Bagian samping dan belakang dicukur sangat pendek hingga ke atas telinga, menyisakan bagian atas yang lebih panjang dan bertekstur. Tegas, modern, dan penuh karakter.',
-      difficulty: 'Sedang', durationMinutes: 14,
-      palettes: ['cool', 'bold', 'neutral'],
-      outfitStyles: ['m-streetwear', 'm-urban', 'm-sporty', 'm-relaxed'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'wide-leg-pants', 'loose-fit-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
-      occasions: ['daily', 'party', 'work'], stylePrefs: ['casual', 'glamorous', 'natural'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
-      highlight: 'High Fade memberi kontras tegas antara samping yang bersih dan bagian atas yang bertekstur.',
-      steps: [
-        'Tentukan panjang sesuai gaya, lalu potong bagian samping dan belakang dengan clipper atau trimmer membentuk fade bertahap.',
-        'Keringkan rambut dan semprotkan heat protectant.',
-        'Bentuk bagian atas dengan Dyson Supersonic menggunakan round brush atau flat brush sesuai arah gaya.',
-        'Ratakan tekstur dengan sedikit matte clay atau pomade, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Tunjukkan referensi foto gaya kepada barber agar tingkat fade sesuai.',
-        'Rapikan fade setiap 2-3 minggu agar bentuknya tetap bersih.'
-      ]
-    },
-    {
-      id: 'low-fade',
-      gender: 'male',
-      name: 'Low Fade',
-      tagline: 'Fade rendah yang halus di sekitar telinga',
-      description: 'Bagian samping dan belakang dicukur bertingkat mulai dari bawah telinga, memberi transisi halus ke bagian atas yang lebih bervolume. Rapi, modern, dan cocok untuk berbagai bentuk wajah.',
-      difficulty: 'Sedang', durationMinutes: 14,
-      palettes: ['cool', 'neutral', 'bold'],
-      outfitStyles: ['m-streetwear', 'm-smart', 'm-urban', 'm-casual'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'wide-leg-pants', 'loose-fit-pants'],
-      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['short', 'medium'],
-      occasions: ['daily', 'work', 'party'], stylePrefs: ['casual', 'elegant', 'natural'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'round-brush', 'flat-brush'],
-      highlight: 'Low Fade memberi transisi halus dan rapi antara samping dan bagian atas rambut.',
-      steps: [
-        'Tentukan panjang sesuai gaya, lalu potong bagian samping dan belakang dengan clipper atau trimmer membentuk fade bertahap.',
-        'Keringkan rambut dan semprotkan heat protectant.',
-        'Bentuk bagian atas dengan Dyson Supersonic menggunakan round brush atau flat brush sesuai arah gaya.',
-        'Ratakan tekstur dengan sedikit matte clay atau pomade, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Tunjukkan referensi foto gaya kepada barber agar tingkat fade sesuai.',
-        'Rapikan fade setiap 2-3 minggu agar bentuknya tetap bersih.'
-      ]
-    },
-    {
       id: 'textured-crop',
       gender: 'male',
       name: 'Textured Crop',
@@ -1319,7 +1215,7 @@
       description: 'Rambut pendek dengan bagian atas bertekstur acak dan poni tipis yang jatuh di dahi, sementara samping dicukur rapi. Muda, trendi, dan penuh gerakan.',
       difficulty: 'Sedang', durationMinutes: 12,
       palettes: ['cool', 'bold', 'warm', 'neutral'],
-      outfitStyles: ['m-streetwear', 'm-casual', 'm-relaxed', 'm-sporty'],
+      outfitStyles: ['m-streetwear', 'm-casual', 'm-relaxed', 'm-sporty', 'm-smart'],
       makeupStyles: [],
       outfitItems: ['straight-leg-jeans', 'cargo-pants', 'wide-leg-pants', 'loose-fit-pants'],
       hairTypes: ['straight', 'wavy'], hairLengths: ['short'],
@@ -1364,84 +1260,6 @@
       ]
     },
     {
-      id: 'pompadour',
-      gender: 'male',
-      name: 'Pompadour',
-      tagline: 'Rambut atas disisir tinggi ke belakang dengan volume besar',
-      description: 'Rambut bagian atas disisir ke belakang dan diangkat tinggi membentuk volume penuh, dengan samping yang lebih pendek dan rapi. Elegan, berkelas, dan berani.',
-      difficulty: 'Sulit', durationMinutes: 18,
-      palettes: ['bold', 'warm', 'neutral', 'cool'],
-      outfitStyles: ['m-formal', 'm-vintage', 'm-smart', 'm-urban'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'loose-fit-pants', 'cargo-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
-      occasions: ['party', 'dinner', 'wedding', 'work'], stylePrefs: ['glamorous', 'elegant', 'casual'],
-      deviceId: 'dyson-airwrap', accessoryIds: ['round-brush', 'smoothing-dryer', 'flat-brush'],
-      highlight: 'Volume tinggi pada Pompadour memberi kesan berkelas dan berani untuk acara istimewa.',
-      steps: [
-        'Keringkan rambut sambil mengangkat akar bagian depan ke atas menggunakan Dyson Airwrap dan round brush.',
-        'Beri produk styling (matte clay atau pomade) pada rambut lembap, lalu sisir bagian depan ke atas dan ke belakang.',
-        'Rapikan bagian samping dengan sisir datar agar kontras dengan volume atas.',
-        'Kunci dengan hairspray ringan agar volume bertahan seharian.'
-      ],
-      tips: [
-        'Gunakan blow dryer dengan arah berlawanan akar untuk volume ekstra.',
-        'Pilih produk matte untuk kesan natural atau pomade berkilau untuk acara formal.'
-      ]
-    },
-    {
-      id: 'side-part',
-      gender: 'male',
-      name: 'Side Part',
-      tagline: 'Belahan samping rapi dengan rambut disisir ke samping',
-      description: 'Rambut pendek hingga sedang dengan belahan samping tegas dan rambut disisir rapi ke samping. Klasik, profesional, dan cocok untuk suasana formal maupun kerja.',
-      difficulty: 'Mudah', durationMinutes: 12,
-      palettes: ['neutral', 'cool', 'warm', 'earthy'],
-      outfitStyles: ['m-smart', 'm-formal', 'm-casual', 'm-vintage'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'loose-fit-pants', 'straight-leg-jeans'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
-      occasions: ['work', 'dinner', 'party', 'daily'], stylePrefs: ['elegant', 'natural', 'casual'],
-      deviceId: 'dyson-corrale', accessoryIds: ['flat-brush', 'tail-comb', 'smoothing-dryer'],
-      highlight: 'Belahan samping pada Side Part memberi kesan rapi, profesional, dan berkelas.',
-      steps: [
-        'Keringkan rambut hingga 80% kering, lalu tentukan belahan atau arah sapuan.',
-        'Sisir rambut ke samping atau ke belakang menggunakan sisir ekor.',
-        'Ratakan dengan Dyson Corrale dan flat brush sambil mengikuti arah sapuan.',
-        'Aplikasikan pomade berkilau atau matte clay, lalu rapikan dengan sisir dan kunci dengan hairspray.'
-      ],
-      tips: [
-        'Gunakan sisir bergigi rapat untuk hasil sapuan yang rapi.',
-        'Untuk kesan basah gunakan pomade; untuk kesan natural gunakan matte clay.'
-      ]
-    },
-    {
-      id: 'faux-hawk',
-      gender: 'male',
-      name: 'Faux Hawk',
-      tagline: 'Bagian tengah diangkat membentuk mohawk palsu',
-      description: 'Rambut pendek dengan bagian tengah diangkat dan ditata berdiri ke atas membentuk mohawk palsu, sementara samping lebih pendek. Berani, energik, dan modern.',
-      difficulty: 'Sedang', durationMinutes: 14,
-      palettes: ['bold', 'cool', 'neutral'],
-      outfitStyles: ['m-urban', 'm-streetwear', 'm-sporty'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
-      occasions: ['party', 'daily', 'work'], stylePrefs: ['glamorous', 'casual', 'natural'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
-      highlight: 'Bagian tengah yang berdiri pada Faux Hawk memberi siluet berani dan energik.',
-      steps: [
-        'Keringkan rambut dengan Dyson Supersonic sambil mengangkat akar ke atas.',
-        'Aplikasikan wax atau clay kuat pada rambut kering, lalu tarik helai rambut ke atas membentuk runcing.',
-        'Rapikan bagian samping dan belakang dengan sisir atau clipper.',
-        'Kunci dengan strong-hold hairspray.'
-      ],
-      tips: [
-        'Gunakan sedikit produk dan ratakan di telapak tangan sebelum diaplikasikan.',
-        'Untuk hasil lebih tahan lama, gunakan hairspray setelah membentuk runcing.'
-      ]
-    },
-    {
       id: 'curly-top-fade',
       gender: 'male',
       name: 'Curly Top Fade',
@@ -1468,84 +1286,6 @@
       ]
     },
     {
-      id: 'broccoli-cut',
-      gender: 'male',
-      name: 'Broccoli Cut',
-      tagline: 'Rambut keriting bervolume dengan samping fade, gaya Gen Z',
-      description: 'Rambut keriting tebal di bagian atas yang menggantung seperti brokoli, dengan samping dan belakang dicukur fade. Trendi, muda, dan sedang digemari.',
-      difficulty: 'Sedang', durationMinutes: 15,
-      palettes: ['bold', 'cool', 'warm'],
-      outfitStyles: ['m-streetwear', 'm-relaxed', 'm-sporty', 'm-casual'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['curly', 'wavy'], hairLengths: ['short', 'medium'],
-      occasions: ['daily', 'party'], stylePrefs: ['casual', 'glamorous', 'natural'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['diffuser', 'wide-tooth-comb', 'concentrator'],
-      highlight: 'Keriting tebal di atas pada Broccoli Cut memberi siluet trendi yang langsung dikenali.',
-      steps: [
-        'Keramas lalu keringkan rambut dengan Dyson Supersonic dan diffuser sambil menundukkan kepala.',
-        'Aplikasikan curl cream atau leave-in conditioner pada rambut basah, ratakan dengan sisir bergigi jarang.',
-        'Rapikan bagian samping mengikuti bentuk fade dengan clipper atau trimmer.',
-        'Kunci dengan hair oil ringan atau hairspray agar curl tetap terdefinisi.'
-      ],
-      tips: [
-        'Jangan menyisir rambut keriting saat kering agar tidak mengembang.',
-        'Gunakan produk bebas sulfat agar curl tetap lembap dan kenyal.'
-      ]
-    },
-    {
-      id: 'shag',
-      gender: 'male',
-      name: 'Shag',
-      tagline: 'Rambut sedang berlapis acak dengan tekstur dan poni tipis',
-      description: 'Rambut berlapis dengan potongan acak, tekstur berantakan, dan poni tipis yang jatuh di dahi. Santai, vintage, dan penuh karakter.',
-      difficulty: 'Sedang', durationMinutes: 15,
-      palettes: ['earthy', 'warm', 'cool', 'bold'],
-      outfitStyles: ['m-vintage', 'm-streetwear', 'm-relaxed', 'm-casual'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'loose-fit-pants', 'cargo-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
-      occasions: ['daily', 'party', 'work'], stylePrefs: ['casual', 'natural', 'glamorous'],
-      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'wide-tooth-comb', 'round-brush'],
-      highlight: 'Lapisan acak pada Shag memberi tekstur santai dan karakter yang kuat.',
-      steps: [
-        'Keramas, keringkan hingga 80% kering, lalu semprotkan heat protectant.',
-        'Bentuk lapisan dan arah rambut menggunakan Dyson Airwrap dengan barrel atau round brush.',
-        'Aplikasikan sea salt spray atau hair clay untuk tekstur dan definisi.',
-        'Rapikan ujung rambut dengan gunting tipis bila perlu, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Potong lapisan setiap 6-8 minggu agar bentuk tetap terjaga.',
-        'Gunakan sedikit produk saja agar rambut tidak tampak lepek.'
-      ]
-    },
-    {
-      id: 'wolf-cut',
-      gender: 'male',
-      name: 'Wolf Cut',
-      tagline: 'Potongan serigala berlapis dengan volume atas dan ekor tipis',
-      description: 'Rambut dengan volume tinggi di mahkota, lapisan pendek di sekitar wajah, dan bagian belakang yang lebih panjang tipis. Berani, trendi, dan unisex.',
-      difficulty: 'Sulit', durationMinutes: 18,
-      palettes: ['bold', 'cool', 'earthy', 'warm'],
-      outfitStyles: ['m-streetwear', 'm-urban', 'm-relaxed', 'm-vintage'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
-      occasions: ['daily', 'party'], stylePrefs: ['glamorous', 'casual', 'natural'],
-      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'round-brush', 'wide-tooth-comb'],
-      highlight: 'Volume atas dan ekor tipis pada Wolf Cut memberi siluet berani yang sedang tren.',
-      steps: [
-        'Keramas, keringkan hingga 80% kering, lalu semprotkan heat protectant.',
-        'Bentuk lapisan dan arah rambut menggunakan Dyson Airwrap dengan barrel atau round brush.',
-        'Aplikasikan sea salt spray atau hair clay untuk tekstur dan definisi.',
-        'Rapikan ujung rambut dengan gunting tipis bila perlu, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Potong lapisan setiap 6-8 minggu agar bentuk tetap terjaga.',
-        'Gunakan sedikit produk saja agar rambut tidak tampak lepek.'
-      ]
-    },
-    {
       id: 'middle-part',
       gender: 'male',
       name: 'Middle Part',
@@ -1553,7 +1293,7 @@
       description: 'Rambut sedang dengan belahan tengah simetris dan helai depan yang jatuh lembut membingkai wajah. Bersih, muda, dan bergaya K-pop.',
       difficulty: 'Mudah', durationMinutes: 13,
       palettes: ['warm', 'neutral', 'cool', 'bold'],
-      outfitStyles: ['m-smart', 'm-casual', 'm-streetwear', 'm-vintage'],
+      outfitStyles: ['m-smart', 'm-casual', 'm-streetwear', 'm-vintage', 'm-formal'],
       makeupStyles: [],
       outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'loose-fit-pants', 'cargo-pants'],
       hairTypes: ['straight', 'wavy'], hairLengths: ['medium', 'long'],
@@ -1624,110 +1364,6 @@
       ]
     },
     {
-      id: 'undercut',
-      gender: 'male',
-      name: 'Undercut',
-      tagline: 'Samping dan belakang dicukur tipis dengan bagian atas panjang disisir ke samping',
-      description: 'Bagian samping dan belakang dicukur sangat pendek, sementara bagian atas dibiarkan panjang dan ditata disisir ke samping atau ke belakang. Tegas, modern, dan elegan.',
-      difficulty: 'Sedang', durationMinutes: 15,
-      palettes: ['bold', 'cool', 'neutral'],
-      outfitStyles: ['m-urban', 'm-formal', 'm-smart', 'm-streetwear'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['short', 'medium'],
-      occasions: ['party', 'work', 'daily', 'dinner'], stylePrefs: ['glamorous', 'casual', 'elegant'],
-      deviceId: 'dyson-corrale', accessoryIds: ['flat-brush', 'tail-comb', 'smoothing-dryer'],
-      highlight: 'Kontras tegas pada Undercut membuat tampilan modern dan elegan sekaligus berani.',
-      steps: [
-        'Keringkan rambut hingga 80% kering, lalu tentukan belahan atau arah sapuan.',
-        'Sisir rambut ke samping atau ke belakang menggunakan sisir ekor.',
-        'Ratakan dengan Dyson Corrale dan flat brush sambil mengikuti arah sapuan.',
-        'Aplikasikan pomade berkilau atau matte clay, lalu rapikan dengan sisir dan kunci dengan hairspray.'
-      ],
-      tips: [
-        'Gunakan sisir bergigi rapat untuk hasil sapuan yang rapi.',
-        'Untuk kesan basah gunakan pomade; untuk kesan natural gunakan matte clay.'
-      ]
-    },
-    {
-      id: 'taper-fade',
-      gender: 'male',
-      name: 'Taper Fade',
-      tagline: 'Fade bertahap halus di bagian samping dan belakang',
-      description: 'Bagian samping dan belakang dicukur bertahap halus memudar ke kulit, dengan bagian atas sedikit lebih panjang dan bertekstur. Rapi, bersih, dan cocok untuk berbagai acara.',
-      difficulty: 'Mudah', durationMinutes: 12,
-      palettes: ['cool', 'neutral', 'bold'],
-      outfitStyles: ['m-smart', 'm-casual', 'm-formal', 'm-sporty'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
-      occasions: ['daily', 'work', 'party'], stylePrefs: ['casual', 'elegant', 'natural'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
-      highlight: 'Taper Fade memberi kesan bersih dan rapi dengan transisi yang halus di samping.',
-      steps: [
-        'Tentukan panjang sesuai gaya, lalu potong bagian samping dan belakang dengan clipper atau trimmer membentuk fade bertahap.',
-        'Keringkan rambut dan semprotkan heat protectant.',
-        'Bentuk bagian atas dengan Dyson Supersonic menggunakan round brush atau flat brush sesuai arah gaya.',
-        'Ratakan tekstur dengan sedikit matte clay atau pomade, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Tunjukkan referensi foto gaya kepada barber agar tingkat fade sesuai.',
-        'Rapikan fade setiap 2-3 minggu agar bentuknya tetap bersih.'
-      ]
-    },
-    {
-      id: 'french-crop',
-      gender: 'male',
-      name: 'French Crop',
-      tagline: 'Crop pendek dengan poni lurus di dahi dan samping fade',
-      description: 'Rambut pendek dengan poni lurus yang dipotong rapi di dahi dan bagian samping dicukur fade. Sederhana, muda, dan cocok untuk pria dengan dahi lebar.',
-      difficulty: 'Mudah', durationMinutes: 12,
-      palettes: ['cool', 'bold', 'neutral'],
-      outfitStyles: ['m-streetwear', 'm-casual', 'm-relaxed', 'm-sporty'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short'],
-      occasions: ['daily', 'party', 'work'], stylePrefs: ['casual', 'natural', 'glamorous'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
-      highlight: 'Poni lurus pada French Crop memberi kesan muda dan rapi di dahi.',
-      steps: [
-        'Tentukan panjang sesuai gaya, lalu potong bagian samping dan belakang dengan clipper atau trimmer membentuk fade bertahap.',
-        'Keringkan rambut dan semprotkan heat protectant.',
-        'Bentuk bagian atas dengan Dyson Supersonic menggunakan round brush atau flat brush sesuai arah gaya.',
-        'Ratakan tekstur dengan sedikit matte clay atau pomade, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Tunjukkan referensi foto gaya kepada barber agar tingkat fade sesuai.',
-        'Rapikan fade setiap 2-3 minggu agar bentuknya tetap bersih.'
-      ]
-    },
-    {
-      id: 'burst-fade',
-      gender: 'male',
-      name: 'Burst Fade',
-      tagline: 'Fade melengkung di sekitar telinga dengan bagian atas keriting',
-      description: 'Fade yang melengkung mengikuti bentuk telinga hingga ke pelipis, dengan bagian atas rambut keriting atau bertekstur yang dibiarkan bervolume. Modern dan penuh karakter.',
-      difficulty: 'Sedang', durationMinutes: 15,
-      palettes: ['bold', 'cool', 'warm'],
-      outfitStyles: ['m-streetwear', 'm-sporty', 'm-casual', 'm-urban'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['curly', 'wavy'], hairLengths: ['short', 'medium'],
-      occasions: ['daily', 'party', 'work'], stylePrefs: ['casual', 'glamorous', 'natural'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['diffuser', 'wide-tooth-comb', 'concentrator'],
-      highlight: 'Lengkungan fade pada Burst Fade membingkai telinga dengan rapi sekaligus menonjolkan volume atas.',
-      steps: [
-        'Tentukan panjang sesuai gaya, lalu potong bagian samping dan belakang dengan clipper atau trimmer membentuk fade bertahap.',
-        'Keringkan rambut dan semprotkan heat protectant.',
-        'Bentuk bagian atas dengan Dyson Supersonic menggunakan round brush atau flat brush sesuai arah gaya.',
-        'Ratakan tekstur dengan sedikit matte clay atau pomade, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Tunjukkan referensi foto gaya kepada barber agar tingkat fade sesuai.',
-        'Rapikan fade setiap 2-3 minggu agar bentuknya tetap bersih.'
-      ]
-    },
-    {
       id: 'edgar-cut',
       gender: 'male',
       name: 'Edgar Cut',
@@ -1742,84 +1378,6 @@
       occasions: ['daily', 'party'], stylePrefs: ['casual', 'glamorous', 'natural'],
       deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
       highlight: 'Poni tebal rata pada Edgar Cut memberi siluet kontras yang berani dan khas.',
-      steps: [
-        'Tentukan panjang sesuai gaya, lalu potong bagian samping dan belakang dengan clipper atau trimmer membentuk fade bertahap.',
-        'Keringkan rambut dan semprotkan heat protectant.',
-        'Bentuk bagian atas dengan Dyson Supersonic menggunakan round brush atau flat brush sesuai arah gaya.',
-        'Ratakan tekstur dengan sedikit matte clay atau pomade, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Tunjukkan referensi foto gaya kepada barber agar tingkat fade sesuai.',
-        'Rapikan fade setiap 2-3 minggu agar bentuknya tetap bersih.'
-      ]
-    },
-    {
-      id: 'curtain-mullet',
-      gender: 'male',
-      name: 'Curtain Mullet',
-      tagline: 'Poni tirai di depan dengan bagian belakang panjang ala mullet',
-      description: 'Bagian depan dibentuk poni tirai yang membelah dahi, samping lebih pendek, dan bagian belakang dibiarkan panjang. Trendi, dramatis, dan penuh karakter.',
-      difficulty: 'Sulit', durationMinutes: 18,
-      palettes: ['bold', 'cool', 'warm', 'earthy'],
-      outfitStyles: ['m-vintage', 'm-streetwear', 'm-relaxed', 'm-urban'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['medium', 'long'],
-      occasions: ['daily', 'party'], stylePrefs: ['glamorous', 'casual', 'natural'],
-      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-40', 'round-brush', 'wide-tooth-comb'],
-      highlight: 'Poni tirai dan bagian belakang panjang pada Curtain Mullet memberi kesan dramatis dan trendi.',
-      steps: [
-        'Keramas, keringkan hingga 80% kering, lalu semprotkan heat protectant.',
-        'Bentuk lapisan dan arah rambut menggunakan Dyson Airwrap dengan barrel atau round brush.',
-        'Aplikasikan sea salt spray atau hair clay untuk tekstur dan definisi.',
-        'Rapikan ujung rambut dengan gunting tipis bila perlu, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Potong lapisan setiap 6-8 minggu agar bentuk tetap terjaga.',
-        'Gunakan sedikit produk saja agar rambut tidak tampak lepek.'
-      ]
-    },
-    {
-      id: 'ivy-league',
-      gender: 'male',
-      name: 'Ivy League',
-      tagline: 'Potongan pendek rapi dengan bagian atas disisir ke samping',
-      description: 'Rambut pendek klasik dengan bagian atas disisir rapi ke samping dan samping yang bersih. Preppy, intelek, dan cocok untuk suasana kampus maupun kerja.',
-      difficulty: 'Mudah', durationMinutes: 11,
-      palettes: ['neutral', 'warm', 'cool', 'earthy'],
-      outfitStyles: ['m-smart', 'm-formal', 'm-casual', 'm-vintage'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'loose-fit-pants', 'straight-leg-jeans'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short'],
-      occasions: ['work', 'daily', 'dinner', 'party'], stylePrefs: ['elegant', 'natural', 'casual'],
-      deviceId: 'dyson-corrale', accessoryIds: ['flat-brush', 'tail-comb', 'smoothing-dryer'],
-      highlight: 'Potongan rapi pada Ivy League memberi kesan preppy, intelek, dan mudah dirawat.',
-      steps: [
-        'Keringkan rambut sambil mengangkat akar bagian depan ke atas menggunakan Dyson Corrale dan round brush.',
-        'Beri produk styling (matte clay atau pomade) pada rambut lembap, lalu sisir bagian depan ke atas dan ke belakang.',
-        'Rapikan bagian samping dengan sisir datar agar kontras dengan volume atas.',
-        'Kunci dengan hairspray ringan agar volume bertahan seharian.'
-      ],
-      tips: [
-        'Gunakan blow dryer dengan arah berlawanan akar untuk volume ekstra.',
-        'Pilih produk matte untuk kesan natural atau pomade berkilau untuk acara formal.'
-      ]
-    },
-    {
-      id: 'drop-fade',
-      gender: 'male',
-      name: 'Drop Fade',
-      tagline: 'Fade yang turun mengikuti garis telinga ke belakang',
-      description: 'Garis fade yang menurun tajam di belakang telinga dan menyatu dengan bagian atas yang lebih panjang serta bertekstur. Modern, tegas, dan penuh gaya.',
-      difficulty: 'Sedang', durationMinutes: 15,
-      palettes: ['bold', 'cool', 'neutral'],
-      outfitStyles: ['m-streetwear', 'm-casual', 'm-sporty', 'm-smart'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['short', 'medium'],
-      occasions: ['daily', 'party', 'work'], stylePrefs: ['casual', 'glamorous', 'natural'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
-      highlight: 'Garis fade menurun pada Drop Fade memberi kesan modern dan tegas di bagian belakang kepala.',
       steps: [
         'Tentukan panjang sesuai gaya, lalu potong bagian samping dan belakang dengan clipper atau trimmer membentuk fade bertahap.',
         'Keringkan rambut dan semprotkan heat protectant.',
@@ -1858,32 +1416,6 @@
       ]
     },
     {
-      id: 'spiky-hair',
-      gender: 'male',
-      name: 'Spiky Hair',
-      tagline: 'Rambut pendek yang ditata berdiri runcing ke atas',
-      description: 'Rambut pendek yang seluruh bagian atasnya ditata berdiri membentuk runcing dengan produk styling kuat. Energik, berani, dan klasik era 2000-an.',
-      difficulty: 'Sedang', durationMinutes: 12,
-      palettes: ['bold', 'cool', 'neutral'],
-      outfitStyles: ['m-streetwear', 'm-sporty', 'm-urban', 'm-relaxed'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short'],
-      occasions: ['daily', 'party'], stylePrefs: ['glamorous', 'casual', 'natural'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
-      highlight: 'Tekstur berdiri pada Spiky Hair memberi siluet energik dan berani.',
-      steps: [
-        'Keringkan rambut dengan Dyson Supersonic sambil mengangkat akar ke atas.',
-        'Aplikasikan wax atau clay kuat pada rambut kering, lalu tarik helai rambut ke atas membentuk runcing.',
-        'Rapikan bagian samping dan belakang dengan sisir atau clipper.',
-        'Kunci dengan strong-hold hairspray.'
-      ],
-      tips: [
-        'Gunakan sedikit produk dan ratakan di telapak tangan sebelum diaplikasikan.',
-        'Untuk hasil lebih tahan lama, gunakan hairspray setelah membentuk runcing.'
-      ]
-    },
-    {
       id: 'long-layers',
       gender: 'male',
       name: 'Long Layers',
@@ -1891,7 +1423,7 @@
       description: 'Rambut pria berlapis dengan panjang sedang hingga sebahu yang jatuh mengalir lembut di sekitar wajah. Santai, artistik, dan memberi kesan lembut namun tetap maskulin.',
       difficulty: 'Sedang', durationMinutes: 16,
       palettes: ['earthy', 'warm', 'cool', 'bold'],
-      outfitStyles: ['m-vintage', 'm-casual', 'm-relaxed', 'm-streetwear'],
+      outfitStyles: ['m-vintage', 'm-casual', 'm-relaxed', 'm-streetwear', 'm-smart'],
       makeupStyles: [],
       outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
       hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
@@ -1907,58 +1439,6 @@
       tips: [
         'Potong lapisan setiap 6-8 minggu agar bentuk tetap terjaga.',
         'Gunakan sedikit produk saja agar rambut tidak tampak lepek.'
-      ]
-    },
-    {
-      id: 'comb-over',
-      gender: 'male',
-      name: 'Comb Over',
-      tagline: 'Rambut disisir menyamping menutupi sebagian dahi',
-      description: 'Rambut pendek hingga sedang disisir rapi menyamping dan menutupi sebagian dahi dengan belahan yang jelas. Klasik, matang, dan profesional.',
-      difficulty: 'Mudah', durationMinutes: 11,
-      palettes: ['neutral', 'warm', 'cool'],
-      outfitStyles: ['m-smart', 'm-formal', 'm-vintage', 'm-casual'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'loose-fit-pants', 'straight-leg-jeans'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
-      occasions: ['work', 'dinner', 'party', 'daily'], stylePrefs: ['elegant', 'natural', 'casual'],
-      deviceId: 'dyson-corrale', accessoryIds: ['flat-brush', 'tail-comb', 'smoothing-dryer'],
-      highlight: 'Sapuan samping pada Comb Over memberi kesan matang, rapi, dan profesional.',
-      steps: [
-        'Keringkan rambut hingga 80% kering, lalu tentukan belahan atau arah sapuan.',
-        'Sisir rambut ke samping atau ke belakang menggunakan sisir ekor.',
-        'Ratakan dengan Dyson Corrale dan flat brush sambil mengikuti arah sapuan.',
-        'Aplikasikan pomade berkilau atau matte clay, lalu rapikan dengan sisir dan kunci dengan hairspray.'
-      ],
-      tips: [
-        'Gunakan sisir bergigi rapat untuk hasil sapuan yang rapi.',
-        'Untuk kesan basah gunakan pomade; untuk kesan natural gunakan matte clay.'
-      ]
-    },
-    {
-      id: 'angular-fringe',
-      gender: 'male',
-      name: 'Angular Fringe',
-      tagline: 'Poni bertekstur dengan sudut tegas dan bagian atas bervolume',
-      description: 'Rambut pendek hingga sedang dengan poni bertekstur yang dipotong membentuk sudut tegas di dahi, sementara samping lebih pendek dan rapi. Modern, tajam, dan stylish.',
-      difficulty: 'Sedang', durationMinutes: 14,
-      palettes: ['bold', 'cool', 'neutral', 'warm'],
-      outfitStyles: ['m-streetwear', 'm-casual', 'm-urban', 'm-smart'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
-      occasions: ['daily', 'party', 'work'], stylePrefs: ['casual', 'glamorous', 'natural'],
-      deviceId: 'dyson-airwrap', accessoryIds: ['round-brush', 'flat-brush', 'barrel-30'],
-      highlight: 'Poni bersudut pada Angular Fringe memberi garis wajah yang tegas dan modern.',
-      steps: [
-        'Keringkan rambut sambil mengangkat akar bagian depan ke atas menggunakan Dyson Airwrap dan round brush.',
-        'Beri produk styling (matte clay atau pomade) pada rambut lembap, lalu sisir bagian depan ke atas dan ke belakang.',
-        'Rapikan bagian samping dengan sisir datar agar kontras dengan volume atas.',
-        'Kunci dengan hairspray ringan agar volume bertahan seharian.'
-      ],
-      tips: [
-        'Gunakan blow dryer dengan arah berlawanan akar untuk volume ekstra.',
-        'Pilih produk matte untuk kesan natural atau pomade berkilau untuk acara formal.'
       ]
     },
   ];

@@ -59,21 +59,21 @@ Fitur: ubah ambang batas kecocokan, ubah bobot 6 faktor untuk tiap jenis analisi
 | **S-10 Finish** | Save Style, Try Another Style (preferensi tetap sebagai default, foto tidak dipakai ulang), Back to Home |
 | **S-11 Kebijakan Privasi** | Penjelasan data yang diproses (foto, kamera, preferensi, favorit, statistik), kontrol pengguna, disclaimer |
 | **S-12 Panel Admin** | Login, ambang batas, bobot, status katalog, analytics funnel |
-| **S-13 Katalog Hairstyle** | Semua **70 gaya rambut** dengan ilustrasi, pencarian/filter per acara (Daily, Work, Party, Wedding, Dinner), serta label **"Cocok dengan outfit"**, **"Cocok dengan makeup"**, acara, jenis & panjang rambut, dan preferensi gaya untuk setiap gaya. Klik kartu/gambar untuk membuka Hairstyle Details (yang juga menampilkan bagian "Cocok untuk"). |
+| **S-13 Katalog Hairstyle** | Semua **50 gaya rambut** dengan ilustrasi, pencarian/filter per acara (Daily, Work, Party, Wedding, Dinner), serta label **"Cocok dengan outfit"**, **"Cocok dengan makeup"**, acara, jenis & panjang rambut, dan preferensi gaya untuk setiap gaya. Klik kartu/gambar untuk membuka Hairstyle Details (yang juga menampilkan bagian "Cocok untuk"). |
 
-### 70 Hairstyle di Katalog (40 wanita + 30 pria)
+### 70 Hairstyle di Katalog (40 wanita + 10 pria)
 
 **18 gaya lama:** Bob Cut, Pixie Cut, Lob, Layered Hair, Straight Hair, Wavy Hair, Ponytail, High Ponytail, Low Ponytail, Bun, Messy Bun, Top Knot, French Braid, Fishtail Braid, Braided Pigtails, Half-Up Half-Down, Space Buns, Bangs.
 
 **22 gaya wanita (dari 3 lembar referensi pengguna: 2026 Viral Hairstyle Ideas, Top 10 Hairstyles, 20 Peinados para cabello corto lacio; foto tile utuh di-upscale 4× Real-ESRGAN lalu ditempatkan di kanvas 300×300 berlatar blur agar tidak terpotong):** Soft Curtain Bangs, Long Layered Waves, Glass Hair Straight, Korean Low Ponytail, Messy Luxury Bun, Half-Up Claw Clip, Butterfly Haircut, Face Framing Layers, Loose Curls, Silk Ribbon Ponytail, Natural Black Glossy Hair, Minimal Rich-Girl Hairstyle, Soft Curls, Braided Style, Beach Waves, Side Braid, Volume Open Hair, Natural Straight, Claw Clip, Short Side Braid, Soft Waves, Wet Look Bob.
 
-**30 gaya pria (dari lembar 30 Men Hairstyle Ideas; foto tile utuh di-upscale 4× Real-ESRGAN lalu ditempatkan di kanvas 300×300 berlatar blur):** Buzz Cut, Crew Cut, Caesar Cut, High Fade, Low Fade, Textured Crop, Quiff, Pompadour, Side Part, Faux Hawk, Curly Top Fade, Broccoli Cut, Shag, Wolf Cut, Middle Part, Man Bun, Mullet, Undercut, Taper Fade, French Crop, Burst Fade, Edgar Cut, Curtain Mullet, Ivy League, Drop Fade, Slick Back, Spiky Hair, Long Layers, Comb Over, Angular Fringe.
+**10 gaya pria (paling beragam dari lembar 30 Men Hairstyle Ideas; foto tile utuh di-upscale 4× Real-ESRGAN lalu ditempatkan di kanvas 300×300 berlatar blur):** Buzz Cut, Textured Crop, Edgar Cut, Quiff, Slick Back, Curly Top Fade, Man Bun, Mullet, Middle Part, Long Layers.
 
 Setiap gaya memiliki: **foto referensi** (`assets/hairstyles/<id>.jpg`, 300×300) yang tampil di kartu rekomendasi, halaman detail, tutorial, favorit, dan katalog; deskripsi, perkiraan kesulitan & durasi, tag kecocokan outfit (9 gaya berpakaian), tag kecocokan makeup (Natural, Soft Glam, Bold, Editorial), jenis & panjang rambut, acara, preferensi gaya, produk Dyson, aksesori, langkah styling, dan tips. Label "Cocok dengan outfit / makeup" di katalog adalah panduan suasana gaya; untuk foto pengguna, rekomendasi tetap dihitung oleh mesin skoring dari hasil analisis foto.
 
 > **Background hero Homepage:** `assets/hero-bg.jpg` dibuat dari foto kampanye Dyson Corrale (model, pose, dan latar yang sama dengan gambar yang diberikan pengguna) lalu diperluas latarnya menjadi banner 1920×700. Ingin memakai file banner asli persis seperti yang Anda kirim? Cukup timpa `assets/hero-bg.jpg` dengan file tersebut (disarankan rasio lebar ± 1920×700); tidak perlu mengubah kode.
 >
-> **Kredit & lisensi gambar:** foto referensi hairstyle wanita berasal dari infografis "Popular Hairstyle Names for Women" / artikel *Types of Hairstyles for Women* di **vocabineer.com** (18 foto) serta 3 lembar referensi pengguna (22 foto); foto hairstyle pria berasal dari lembar referensi pengguna "30 Men's Hairstyle Ideas" (30 foto). Kredit tercantum di footer dan catatan katalog. Untuk peluncuran komersial, ganti file di `assets/hairstyles/` dengan foto berlisensi sendiri—cukup timpa file dengan nama yang sama; `art.js` otomatis memakai foto tersebut (dan tetap punya ilustrasi SVG cadangan bila file tidak ada).
+> **Kredit & lisensi gambar:** foto referensi hairstyle wanita berasal dari infografis "Popular Hairstyle Names for Women" / artikel *Types of Hairstyles for Women* di **vocabineer.com** (18 foto) serta 3 lembar referensi pengguna (22 foto); foto hairstyle pria berasal dari lembar referensi pengguna "30 Men's Hairstyle Ideas" (10 foto terpilih). Kredit tercantum di footer dan catatan katalog. Untuk peluncuran komersial, ganti file di `assets/hairstyles/` dengan foto berlisensi sendiri—cukup timpa file dengan nama yang sama; `art.js` otomatis memakai foto tersebut (dan tetap punya ilustrasi SVG cadangan bila file tidak ada).
 
 Percabangan yang ditangani: foto tidak valid (BR-01), foto kurang jelas (BR-02), preferensi belum lengkap (BR-03), wajah/objek tidak terdeteksi (BR-04, sebagai peringatan + koreksi manual), AI gagal (BR-05), tidak ada yang cocok seluruh preferensi (BR-06), katalog tidak mencukupi (BR-07), `localStorage` tidak tersedia (FR-94).
 
@@ -95,7 +95,7 @@ site/
 ├─ css/styles.css        Seluruh gaya (mobile-first, responsif, aksesibel)
 ├─ assets/
 │  ├─ hero-bg.jpg        Background hero Homepage (1920×700) — foto kampanye Dyson Corrale
-  ├─ hairstyles/        Foto referensi 70 hairstyle (40 wanita: 18 dari vocabineer.com + 22 dari 3 lembar referensi; 30 pria dari lembar 30 Men Hairstyle Ideas; <id>.jpg, 300×300)
+  ├─ hairstyles/        Foto referensi 50 hairstyle (40 wanita: 18 dari vocabineer.com + 22 dari 3 lembar referensi; 10 pria dari lembar 30 Men Hairstyle Ideas; <id>.jpg, 300×300)
 ├─ vendor/               Library & model AI yang di-host lokal (tanpa CDN):
 │  ├─ tf.min.js          TensorFlow.js 4.20 (1,4 MB)
 │  ├─ blazeface.min.js, imagenet_classes.js
@@ -103,18 +103,18 @@ site/
 │     models/blazeface/  BlazeFace Graph (model.json + 1 shard, 0,45 MB)
 ├─ server.js             Server statis Node.js (opsional; dipakai serve.ps1 bila Node tersedia)
 ├─ js/
-│  ├─ catalog.js         70 hairstyle (40 wanita + 30 pria), 4 produk Dyson, 13 aksesori, label, bobot default
+│  ├─ catalog.js         50 hairstyle (40 wanita + 10 pria), 4 produk Dyson, 13 aksesori, label, bobot default
 │  ├─ art.js             Pemetaan foto hairstyle (hairURI) + ilustrasi SVG cadangan & produk
 │  ├─ engine.js          Analisis piksel (warna, makeup) + mesin rekomendasi
 │  ├─ ai.js              Model AI: TensorFlow.js MobileNet (gaya pakaian) + BlazeFace (deteksi wajah)
 │  └─ app.js             Router hash, state, view, kamera, favorit, admin, analytics
 └─ tests/
-   ├─ engine.test.html   228 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI)
+   ├─ engine.test.html   188 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI)
    ├─ run-tests.ps1      Jalankan tes mesin di Chrome headless
    ├─ e2e.js             73 pemeriksaan alur end-to-end (klik nyata di DOM, katalog, analisis otomatis, hero)
    ├─ e2e-camera.js      23 pemeriksaan alur kamera (dengan kamera palsu Chrome)
    ├─ e2e-ai.js          13 pemeriksaan alur AI dengan model TensorFlow.js nyata (via http://localhost)
-   ├─ ai-eval.html       Evaluasi model AI pada 70 foto referensi + kontrol negatif
+   ├─ ai-eval.html       Evaluasi model AI pada 50 foto referensi + kontrol negatif
    ├─ cdp-run.ps1        Runner Chrome DevTools Protocol
    ├─ run-e2e.ps1, run-e2e-camera.ps1, run-e2e-ai.ps1
    └─ (semua suite dijalankan headless; lihat bagian Pengujian)
@@ -138,7 +138,7 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 - **Backend otomatis**: browser pengguna memakai WebGL; Chrome headless / renderer software (SwiftShader) terdeteksi dan otomatis memakai backend CPU agar stabil.
 - **Fallback**: bila model gagal dimuat (mis. situs dibuka lewat `file://` karena `fetch` lokal dibatasi browser), aplikasi memakai heuristik piksel cadangan dan menampilkan pemberitahuan — alur tetap berjalan.
 - **Menjalankan dengan AI penuh**: jalankan `serve.ps1` lalu buka `http://localhost:8080` (lihat bagian Cara Menjalankan).
-- **Evaluasi model** (`tests/ai-eval.html`, 70 foto referensi + kontrol negatif): wajah terdeteksi **67/70 (95.7%)**, kontrol negatif **0 wajah**, rata-rata inferensi **515 ms** (maks. 751 ms, CPU); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680); klasifikasi 21 gaya outfit: profil ideal **21/21** benar, noise ±0,08 → **97,7%** (821/840) dan ±0,10 → **95,8%**; 70 foto referensi terklasifikasi ke 10 gaya makeup & 11 gaya outfit berbeda (38/70 foto memakai suara label pakaian MobileNet, 14/70 profil warna saja); hasil lengkap: `uas/lampiran/Hasil_Evaluasi_AI.md`.
+- **Evaluasi model** (`tests/ai-eval.html`, 50 foto referensi + kontrol negatif): wajah terdeteksi **47/50 (94%)**, kontrol negatif **0 wajah**, rata-rata inferensi **702 ms** (maks. 833 ms, CPU); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680); klasifikasi 21 gaya outfit: profil ideal **21/21** benar, noise ±0,08 → **97,7%** (821/840) dan ±0,10 → **95,8%**; 50 foto referensi terklasifikasi ke 10 gaya makeup & 11 gaya outfit berbeda (38/50 foto memakai suara label pakaian MobileNet, 11/50 profil warna saja); hasil lengkap: `uas/lampiran/Hasil_Evaluasi_AI.md`.
 - **Keterbatasan**: MobileNet α0,25 adalah model umum ImageNet dengan probabilitas tersebar (Top-1 < 1%); untuk akurasi gaya outfit yang lebih tinggi diperlukan *fine-tuning* model khusus pakaian. Kontrak produksi: ganti `Engine.analyzeOutfit`/`Engine.analyzeMakeup` atau `AI.analyze` dengan API computer-vision backend.
 
 **Rekomendasi** (`Engine.recommend`) mengikuti PRD Bab 8: bobot per jenis analisis (Outfit 40% outfit; Makeup 40% makeup; Complete 25% + 25%; hair type, hair length, occasion, style preference), filter kelayakan hair type serta **aturan panjang rambut ketat** (bila Hair Length dipilih—Short/Medium/Long—hanya hairstyle dengan tag panjang tersebut yang boleh tampil, termasuk di mode Alternatif Terdekat; bila kosong semua panjang boleh), serta **aturan gender ketat** (prefs.gender Wanita/Pria—default Wanita—hanya hairstyle dengan gender tersebut yang boleh tampil, termasuk di mode Alternatif Terdekat; pria & wanita tidak pernah dicampur). Khusus hairstyle pria, tag makeup dikosongkan sehingga faktor makeup diabaikan: mode Match My Makeup dinonaktifkan untuk pengguna pria, sedangkan Match My Outfit dan Match My Complete Look tetap berjalan tanpa alasan makeup. Skor 0-100, ambang batas 60% (dapat diubah), tiga teratas, dan mode **Alternatif Terdekat** ketika kandidat layak < 3 atau skor tertinggi < ambang batas. Karena preferensi bersifat opsional, faktor yang tidak diisi (mis. occasion belum dipilih) diberi **skor netral 0,6**—tidak mengeliminasi gaya dan tidak mengarang alasan yang tidak sesuai.
@@ -154,7 +154,7 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 228 tes mesin -> "HASIL: 228 lulus, 0 gagal"
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 188 tes mesin -> "HASIL: 188 lulus, 0 gagal"
 powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 75 tes alur   -> "failed": 0
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> "failed": 0
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1   (server di http://localhost:8080)
@@ -168,6 +168,6 @@ Tes membutuhkan Chrome atau Edge terpasang (dijalankan headless). Tes kamera mem
 
 - Bahasa antarmuka: Indonesia dengan istilah alur sesuai PRD (Get Started, View Details, Save Style, dst.).
 - Tautan produk Dyson mengarah ke `https://www.dyson.co.id/` (ganti `productUrl` di `catalog.js` dengan URL halaman produk resmi bila tersedia).
-- Ikon produk Dyson adalah ilustrasi vektor generik, bukan foto produk resmi. Foto referensi hairstyle wanita berasal dari vocabineer.com dan 3 lembar referensi pengguna; foto hairstyle pria berasal dari lembar 30 Men Hairstyle Ideas (lihat bagian Kredit & lisensi gambar).
+- Ikon produk Dyson adalah ilustrasi vektor generik, bukan foto produk resmi. Foto referensi hairstyle wanita berasal dari vocabineer.com dan 3 lembar referensi pengguna; foto hairstyle pria (10 gaya terpilih) berasal dari lembar 30 Men Hairstyle Ideas (lihat bagian Kredit & lisensi gambar).
 - Checkout, akun pengguna, dan virtual try-on tidak termasuk (di luar lingkup MVP sesuai PRD).
 - Panel admin adalah demo: autentikasi hanya di sisi klien dan datanya tersimpan di browser.
