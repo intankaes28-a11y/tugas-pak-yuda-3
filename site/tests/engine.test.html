@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
@@ -39,14 +39,14 @@
       });
       ok('katalog: id unik', ids.size === C.hairstyles.length);
       ok('katalog: >= 12 hairstyle', C.hairstyles.length >= 12, C.hairstyles.length);
-      const expectedNames = ['Bob Cut', 'Pixie Cut', 'Lob', 'Layered Hair', 'Straight Hair', 'Wavy Hair', 'Curly Hair', 'Afro', 'Ponytail', 'High Ponytail', 'Low Ponytail', 'Bun', 'Messy Bun', 'Top Knot', 'French Braid', 'Fishtail Braid', 'Braided Pigtails', 'Half-Up Half-Down', 'Space Buns', 'Bangs'];
-      ok('katalog: 20 nama hairstyle sesuai daftar referensi', C.hairstyles.length === 20 && expectedNames.every((n) => C.hairstyles.some((h) => h.name === n)) && expectedNames.every((n) => C.hairstyles.find((h) => h.name === n).id), C.hairstyles.map((h) => h.name));
+      const expectedNames = ['Bob Cut', 'Pixie Cut', 'Lob', 'Layered Hair', 'Straight Hair', 'Wavy Hair', 'Ponytail', 'High Ponytail', 'Low Ponytail', 'Bun', 'Messy Bun', 'Top Knot', 'French Braid', 'Fishtail Braid', 'Braided Pigtails', 'Half-Up Half-Down', 'Space Buns', 'Bangs'];
+      ok('katalog: 18 nama hairstyle sesuai daftar referensi (tanpa Curly Hair & Afro)', C.hairstyles.length === 18 && !C.hairstyles.some((h) => ['curly-hair', 'afro'].includes(h.id) || ['Curly Hair', 'Afro'].includes(h.name)) && expectedNames.every((n) => C.hairstyles.some((h) => h.name === n)) && expectedNames.every((n) => C.hairstyles.find((h) => h.name === n).id), C.hairstyles.map((h) => h.name));
       ok('katalog: setiap hairstyle punya perangkat Dyson & minimal 3 langkah styling', C.hairstyles.every((h) => C.devices.some((d) => d.id === h.deviceId) && h.steps.length >= 3 && h.steps.length <= 6 && h.tips.length >= 2));
       const photoUris = C.hairstyles.map((h) => Art.hairURI(h.id));
       ok('art: setiap hairstyle punya foto referensi unik (assets/hairstyles/<id>.jpg)',
-        new Set(photoUris).size === 20 && C.hairstyles.every((h) => Art.hasPhoto(h.id) && Art.hairURI(h.id) === 'assets/hairstyles/' + h.id + '.jpg' && photoUris.indexOf('assets/hairstyles/' + h.id + '.jpg') !== -1), photoUris.slice(0, 3));
+        new Set(photoUris).size === 18 && C.hairstyles.every((h) => Art.hasPhoto(h.id) && Art.hairURI(h.id) === 'assets/hairstyles/' + h.id + '.jpg' && photoUris.indexOf('assets/hairstyles/' + h.id + '.jpg') !== -1), photoUris.slice(0, 3));
       const artUris = C.hairstyles.map((h) => Art.portraitURI(h.id));
-      ok('art: ilustrasi SVG cadangan tetap tersedia & unik (20 SVG berbeda)', new Set(artUris).size === 20 && artUris.every((u) => u.indexOf('data:image/svg+xml') === 0), new Set(artUris).size);
+      ok('art: ilustrasi SVG cadangan tetap tersedia & unik (18 SVG berbeda)', new Set(artUris).size === 18 && artUris.every((u) => u.indexOf('data:image/svg+xml') === 0), new Set(artUris).size);
       ok('art: produk Dyson memiliki ilustrasi', C.devices.every((d) => Art.deviceURI(d.id).indexOf('data:image/svg+xml') === 0));
       ok('katalog: semua produk Dyson dikenal', C.accessories.every((a) => !a.deviceId || C.devices.some((d) => d.id === a.deviceId)));
 
@@ -202,14 +202,14 @@
       });
       ok('closest: ambang batas 99% memicu closestMode', tricky.closestMode === true, tricky);
       // Katalog dikurangi + preferensi sulit â†’ kandidat layak < 3
-      const fewCatalog = C.hairstyles.filter((h) => ['straight-hair', 'curly-hair', 'pixie-cut'].includes(h.id));
+      const fewCatalog = C.hairstyles.filter((h) => ['straight-hair', 'pixie-cut', 'bob-cut'].includes(h.id));
       const tricky2 = E.recommend({
         analysisType: 'complete', analysis,
-        prefs: { hairType: 'straight', hairLength: 'short', occasion: 'wedding', stylePreference: 'glamorous' },
+        prefs: { hairType: 'straight', hairLength: 'long', occasion: 'wedding', stylePreference: 'glamorous' },
         catalog: { hairstyles: fewCatalog, labels }, config: C.defaultConfig
       });
-      ok('closest: kandidat layak < 3 (dari 3 gaya, defined-curls tidak layak untuk rambut lurus) memicu closestMode + label',
-        tricky2.closestMode === true && tricky2.items.length === 3 && tricky2.eligibleCount === 2 && tricky2.items.some((i) => i.closest && i.hairstyleId === 'curly-hair' && i.eligible === false), tricky2);
+      ok('closest: kandidat layak < 3 (dari 3 gaya, Pixie Cut tidak layak untuk rambut panjang) memicu closestMode + label',
+        tricky2.closestMode === true && tricky2.items.length === 3 && tricky2.eligibleCount === 2 && tricky2.items.some((i) => i.closest && i.hairstyleId === 'pixie-cut' && i.eligible === false), tricky2);
       ok('closest: ada item berlabel Alternatif Terdekat', tricky.items.some((i) => i.closest), tricky.items);
       ok('closest: penjelasan keterbatasan terisi', typeof tricky.note === 'string' && tricky.note.length > 20, tricky.note);
 

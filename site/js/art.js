@@ -58,25 +58,6 @@
       back: 'M200 74 C 128 74 106 136 112 186 C 118 226 88 250 98 292 C 108 330 142 340 154 314 C 164 292 142 280 144 252 C 146 224 158 214 154 182 C 148 138 170 104 200 104 Z',
       front: 'M200 68 C 142 68 114 116 122 166 C 134 132 158 114 200 114 C 242 114 266 132 278 166 C 286 116 258 68 200 68 Z'
     },
-    'curly-hair': {
-      bg: 'earthy', hair: ['#3a2418', '#1e120c'], skin: ['#e8b892', '#d69c74'],
-      backExtra:
-        '<circle cx="200" cy="86" r="44" fill="url(#hair)"/>' +
-        M('<circle cx="130" cy="122" r="34" fill="url(#hair)"/><circle cx="108" cy="168" r="34" fill="url(#hair)"/><circle cx="102" cy="216" r="36" fill="url(#hair)"/><circle cx="116" cy="262" r="34" fill="url(#hair)"/><circle cx="138" cy="300" r="30" fill="url(#hair)"/><circle cx="132" cy="338" r="22" fill="url(#hair)"/>'),
-      back: '',
-      front: '<circle cx="200" cy="100" r="26" fill="url(#hair)"/>' +
-        M('<circle cx="160" cy="112" r="22" fill="url(#hair)"/><circle cx="134" cy="144" r="22" fill="url(#hair)"/><circle cx="116" cy="184" r="18" fill="url(#hair)"/>')
-    },
-    'afro': {
-      bg: 'rose', hair: ['#2b1a12', '#120a07'], skin: ['#b97a52', '#9a5f3c'],
-      backExtra:
-        '<circle cx="200" cy="150" r="88" fill="url(#hair)"/>' +
-        M('<circle cx="126" cy="118" r="32" fill="url(#hair)"/><circle cx="108" cy="164" r="32" fill="url(#hair)"/><circle cx="110" cy="212" r="30" fill="url(#hair)"/><circle cx="134" cy="252" r="28" fill="url(#hair)"/><circle cx="160" cy="82" r="30" fill="url(#hair)"/>') +
-        '<circle cx="200" cy="72" r="34" fill="url(#hair)"/>' +
-        '<path d="M150 120 q 16 -14 32 0 M236 150 q 14 -16 28 -4 M124 196 q 14 -14 30 -4 M244 230 q 16 -10 26 4 M168 262 q 16 -12 32 0" fill="none" stroke="#6a4a38" stroke-width="4" opacity=".38" stroke-linecap="round"/>',
-      back: '',
-      front: '<ellipse cx="200" cy="112" rx="46" ry="20" fill="url(#hair)"/>' + M('<circle cx="158" cy="120" r="16" fill="url(#hair)"/>')
-    },
     'ponytail': {
       bg: 'mint', hair: ['#5a3a26', '#2b1a11'],
       backExtra: '<path d="M220 96 C 270 104 298 150 294 208 C 290 260 268 300 278 346 C 282 364 258 372 250 350 C 240 322 262 286 258 246 C 252 196 238 150 212 120 Z" fill="url(#hair)"/>',
@@ -173,7 +154,7 @@
     }
   };
 
-  /* Nilai back/front berupa data path ("M200 ...") atau markup SVG (untuk curly/afro). */
+  /* Nilai back/front berupa data path ("M200 ...") atau markup SVG. */
   const hairShape = (v) => {
     if (!v) return '';
     const t = v.trim();
@@ -300,7 +281,7 @@
   /* Foto referensi per hairstyle (file lokal di assets/hairstyles/).
      Bila foto tidak tersedia, website otomatis memakai ilustrasi SVG di atas. */
   const PHOTO_IDS = new Set([
-    'bob-cut', 'pixie-cut', 'lob', 'layered-hair', 'straight-hair', 'wavy-hair', 'curly-hair', 'afro',
+    'bob-cut', 'pixie-cut', 'lob', 'layered-hair', 'straight-hair', 'wavy-hair',
     'ponytail', 'high-ponytail', 'low-ponytail', 'bun', 'messy-bun', 'top-knot', 'french-braid',
     'fishtail-braid', 'braided-pigtails', 'half-up-half-down', 'space-buns', 'bangs'
   ]);

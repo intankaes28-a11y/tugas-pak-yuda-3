@@ -38,9 +38,9 @@ Penggunaan Coding Agent</a></li>
 <li><a href="#lampiran-b-tabel-pengujian-fungsional-black-box"
 id="toc-lampiran-b-tabel-pengujian-fungsional-black-box">Lampiran B —
 Tabel Pengujian Fungsional (Black-Box)</a></li>
-<li><a href="#lampiran-c-hasil-evaluasi-fitur-ai"
-id="toc-lampiran-c-hasil-evaluasi-fitur-ai">Lampiran C — Hasil Evaluasi
-Fitur AI</a></li>
+<li><a href="#lampiran-c---hasil-evaluasi-fitur-ai"
+id="toc-lampiran-c---hasil-evaluasi-fitur-ai">Lampiran C - Hasil
+Evaluasi Fitur AI</a></li>
 <li><a href="#daftar-pustaka" id="toc-daftar-pustaka">Daftar
 Pustaka</a></li>
 </ul>
@@ -112,8 +112,8 @@ agar konsisten dengan alur.</li>
 statis yang bisa dijalankan lokal: katalog, mesin rekomendasi,
 ilustrasi, halaman, favorit, admin.</li>
 <li><strong>Iterasi fitur berdasarkan umpan balik</strong> — kamera,
-analisis otomatis setelah foto, katalog 20 gaya + foto referensi,
-penghapusan FAQ, background hero.</li>
+analisis otomatis setelah foto, katalog 20 gaya (kemudian 18 gaya) +
+foto referensi, penghapusan FAQ, background hero.</li>
 <li><strong>Verifikasi</strong> — agen menulis tes otomatis (unit,
 end-to-end, kamera, AI) dan menjalankannya di Chrome headless; setiap
 kegagalan diperbaiki lalu diuji ulang.</li>
@@ -198,7 +198,8 @@ hasil</td>
 <td>7</td>
 <td>Gambar “Popular Hairstyle Names for Women” + “mana yang cocok dengan
 outfit atau makeup mereka”</td>
-<td>Katalog 20 gaya (Bob Cut … Bangs) dengan foto referensi per gaya,
+<td>Katalog 20 gaya awal (Bob Cut … Bangs; Curly Hair &amp; Afro
+kemudian dihapus sehingga 18 gaya) dengan foto referensi per gaya,
 halaman Katalog berisi filter acara &amp; label “Cocok dengan outfit /
 makeup”, bagian “Cocok untuk” di halaman detail</td>
 <td>Foto 300×300 diunduh dari sumber infografis (vocabineer.com) dan
@@ -241,6 +242,25 @@ solusinya</td>
 </tr>
 <tr>
 <td>12</td>
+<td>Gambar 17+ gaya makeup (Korean, Clean Girl, Latina, Igari, Y2K,
+Grunge, Doll, Vanilla, Douyin, Soft, Downtown, Latte, Coquette, Natural,
+Gyaru, Baddie, Dark Feminine) + “analisis rekomendasi hairstyle
+berdasarkan makeup dan buat akurat”</td>
+<td>Taksonomi makeup diperluas dari 4 → <strong>17 gaya</strong>;
+analyzer makeup ditulis ulang: 11 fitur per area wajah (lipRed, lipSat,
+lipLight, gloss, smoke, shimmer, blush, warmth, brow, brightness,
+contrast) memakai kotak wajah &amp; landmark BlazeFace; 17 profil gaya +
+aturan dominasi bibir; setiap gaya dipetakan ke hairstyle yang cocok; UI
+menampilkan chip ciri + 3 kandidat; 4 tes baru (profil ideal 17/17,
+noise ±0,08 = 99%, cakupan ≥ 4 hairstyle/gaya)</td>
+<td>Kanvas analisis dinaikkan 96 → 160 px; aturan dominasi bibir
+ditambahkan setelah uji sintetis menunjukkan bibir merah pekat sempat
+terbaca “natural”; hairstyle gyaru/downtown/latina ditambah agar tiap
+gaya punya ≥ 4 rekomendasi; e2e disesuaikan (pilih “baddie”); 96 unit ·
+73 e2e · 23 kamera · 13 AI lulus</td>
+</tr>
+<tr>
+<td>13</td>
 <td>Gambar jenis-jenis outfit (15 potongan bawahan: wide leg pants …
 cargo pants; 12 aesthetic: Stockholm, Streetwear, Vintage, Gothic,
 Cowgirl, Rich girl, Clean girl, Coquette, Baddie, Old money, Cottage
@@ -262,23 +282,21 @@ gaya baru; screenshot, laporan, slide, lampiran, README diperbarui; 104
 unit · 73 e2e · 23 kamera · 13 AI lulus</td>
 </tr>
 <tr>
-<td>13</td>
-<td>Gambar 17+ gaya makeup (Korean, Clean Girl, Latina, Igari, Y2K,
-Grunge, Doll, Vanilla, Douyin, Soft, Downtown, Latte, Coquette, Natural,
-Gyaru, Baddie, Dark Feminine) + “analisis rekomendasi hairstyle
-berdasarkan makeup dan buat akurat”</td>
-<td>Taksonomi makeup diperluas dari 4 → <strong>17 gaya</strong>;
-analyzer makeup ditulis ulang: 11 fitur per area wajah (lipRed, lipSat,
-lipLight, gloss, smoke, shimmer, blush, warmth, brow, brightness,
-contrast) memakai kotak wajah &amp; landmark BlazeFace; 17 profil gaya +
-aturan dominasi bibir; setiap gaya dipetakan ke hairstyle yang cocok; UI
-menampilkan chip ciri + 3 kandidat; 4 tes baru (profil ideal 17/17,
-noise ±0,08 = 99%, cakupan ≥ 4 hairstyle/gaya)</td>
-<td>Kanvas analisis dinaikkan 96 → 160 px; aturan dominasi bibir
-ditambahkan setelah uji sintetis menunjukkan bibir merah pekat sempat
-terbaca “natural”; hairstyle gyaru/downtown/latina ditambah agar tiap
-gaya punya ≥ 4 rekomendasi; e2e disesuaikan (pilih “baddie”); 96 unit ·
-73 e2e · 23 kamera · 13 AI lulus</td>
+<td>14</td>
+<td>“hilangkan afro dan curly hair”</td>
+<td>Hapus hairstyle <strong>Curly Hair</strong> dan
+<strong>Afro</strong> dari katalog (20 → 18 gaya), ilustrasi SVG
+cadangan, daftar foto, aksesori <code>afro-pick</code>, serta foto
+<code>curly-hair.jpg</code> &amp; <code>afro.jpg</code>; pemetaan
+<code>low-ponytail</code> ditambah gaya makeup <em>latina</em> &amp;
+outfit <em>cowgirl</em> agar tiap gaya tetap punya ≥ 4 hairstyle; tes
+unit (100 lulus; expected names 18, cek tidak ada curly-hair/afro,
+katalog 18 foto/SVG, closest memakai Pixie Cut), e2e (73 lulus; katalog
+18 kartu/foto/nama), kamera (23) &amp; AI e2e (13) lulus; evaluasi AI
+dijalankan ulang pada 18 foto (17/18 wajah = 94,4%, 0 deteksi palsu, 313
+ms; makeup 10 gaya, outfit 7 gaya, 10/18 memakai suara MobileNet);
+screenshot, laporan, slide, lampiran, README diperbarui</td>
+<td>18 hairstyle, 18 foto, 13 aksesori, total 209 pemeriksaan lulus</td>
 </tr>
 </tbody>
 </table>
@@ -413,7 +431,7 @@ memperbarui 73 pemeriksaan e2e.</p>
 <td>—</td>
 </tr>
 <tr>
-<td>Keputusan fitur (kamera, rekomendasi otomatis, 20 gaya, hero, hapus
+<td>Keputusan fitur (kamera, rekomendasi otomatis, 18 gaya, hero, hapus
 FAQ)</td>
 <td>✔</td>
 <td>—</td>
@@ -466,8 +484,8 @@ DevTools Protocol. Ringkasan suite:</p>
 <td>Tes unit mesin (katalog, warna, analisis piksel, 17 gaya makeup, 21
 gaya outfit + 21 potongan, rekomendasi, integrasi sinyal AI)</td>
 <td><code>site/tests/engine.test.html</code></td>
-<td>104</td>
-<td>104 lulus</td>
+<td>100</td>
+<td>100 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
@@ -490,10 +508,16 @@ model AI fallback)</td>
 <td>13 lulus</td>
 </tr>
 <tr>
-<td>Evaluasi model AI (20 foto referensi + kontrol negatif)</td>
+<td>Evaluasi model AI (18 foto referensi + kontrol negatif)</td>
 <td><code>site/tests/ai-eval.html</code></td>
 <td>—</td>
 <td>lihat Lampiran C</td>
+</tr>
+<tr>
+<td><strong>Total pemeriksaan otomatis</strong></td>
+<td>—</td>
+<td><strong>209</strong></td>
+<td><strong>209 lulus, 0 gagal</strong></td>
 </tr>
 </tbody>
 </table>
@@ -541,8 +565,9 @@ lead/FAQ; 3 kartu langkah &amp; 3 kartu mode</td>
 <td>TC-03</td>
 <td>Katalog Hairstyle</td>
 <td>Buka menu <strong>Katalog</strong></td>
-<td>20 gaya dengan foto referensi + label cocok outfit &amp; makeup</td>
-<td>20 kartu, 20 foto <code>.jpg</code> termuat, ≥ 20 tag outfit &amp;
+<td>18 gaya (tanpa Curly Hair &amp; Afro) dengan foto referensi + label
+cocok outfit &amp; makeup</td>
+<td>18 kartu, 18 foto <code>.jpg</code> termuat, ≥ 18 tag outfit &amp;
 makeup, nama sesuai daftar referensi</td>
 <td>Lulus (e2e #02a–02c)</td>
 </tr>
@@ -552,8 +577,8 @@ makeup, nama sesuai daftar referensi</td>
 <td>Klik filter <strong>Wedding</strong>, lalu
 <strong>Semua</strong></td>
 <td>Daftar tersaring lalu kembali lengkap</td>
-<td>Wedding &lt; 20 gaya dan semuanya memuat label Wedding; Semua =
-20</td>
+<td>Wedding &lt; 18 gaya dan semuanya memuat label Wedding; Semua = 18
+gaya</td>
 <td>Lulus (e2e #02d–02e)</td>
 </tr>
 <tr>
@@ -814,6 +839,47 @@ tegas</td>
 <td>Terpilih Douyin (kandidat: Douyin, Coquette, Y2K, …)</td>
 <td>Lulus (unit)</td>
 </tr>
+<tr>
+<td>TC-33</td>
+<td>Klasifikasi 21 gaya outfit</td>
+<td>Uji profil ideal tiap gaya + 40 variasi noise ±0,08 per gaya (840
+uji)</td>
+<td>Semua gaya dikenali; akurasi noise tinggi</td>
+<td>Profil ideal 21/21; noise ±0,08 = 821/840 (97,7%); tiap gaya punya ≥
+4 hairstyle</td>
+<td>Lulus (unit: 6 tes outfit)</td>
+</tr>
+<tr>
+<td>TC-34</td>
+<td>Potongan outfit</td>
+<td>Pilih potongan Cargo Pants vs tanpa potongan</td>
+<td>Hairstyle yang cocok (Space Buns) naik +8 poin; yang tidak cocok
+tetap</td>
+<td>Space Buns +8; Bob Cut &amp; Straight Hair tetap</td>
+<td>Lulus (unit)</td>
+</tr>
+<tr>
+<td>TC-35</td>
+<td>Review outfit (UI)</td>
+<td>Mode Match My Outfit → halaman Koreksi hasil analisis</td>
+<td>Tampil chip ciri outfit, 3 kandidat, dropdown 21 gaya outfit,
+dropdown 21 potongan, warna dominan</td>
+<td>Semua kontrol tampil; mengubah dropdown menghitung ulang
+rekomendasi</td>
+<td>Lulus (e2e + AI e2e)</td>
+</tr>
+<tr>
+<td>TC-36</td>
+<td>Penghapusan hairstyle</td>
+<td>Buka Katalog &amp; halaman admin setelah Curly Hair dan Afro
+dihapus</td>
+<td>Tidak ada kartu/foto/opsi Curly Hair &amp; Afro; katalog berisi 18
+gaya; hasil rekomendasi &amp; analisis 18 foto tetap benar</td>
+<td>18 kartu, 18 foto termuat, 18 nama sesuai; unit test memeriksa
+<code>curly-hair</code>/<code>afro</code> tidak ada di katalog; evaluasi
+AI 17/18 wajah (94,4%), 0 deteksi palsu</td>
+<td>Lulus (unit 100, e2e 73, kamera 23, AI 13)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="b.2-catatan-pengujian">B.2 Catatan Pengujian</h2>
@@ -831,13 +897,14 @@ sehingga model TensorFlow.js dimuat dari folder
 (Chrome headless tanpa GPU). Pada browser pengguna dengan WebGL,
 inferensi berjalan lebih cepat.</li>
 </ul>
-<h1 id="lampiran-c-hasil-evaluasi-fitur-ai">Lampiran C — Hasil Evaluasi
-Fitur AI</h1>
+<h1 id="lampiran-c---hasil-evaluasi-fitur-ai">Lampiran C - Hasil
+Evaluasi Fitur AI</h1>
 <p>Evaluasi dijalankan otomatis melalui
 <code>site/tests/ai-eval.html</code> di Chrome headless (backend CPU)
-terhadap <strong>20 foto referensi hairstyle</strong>
+terhadap <strong>18 foto referensi hairstyle</strong>
 (<code>site/assets/hairstyles/*.jpg</code>) dan 1 <strong>kontrol
-negatif</strong> (gambar sintetis tanpa wajah). Data mentah:
+negatif</strong> (gambar sintetis tanpa wajah). Katalog kini berisi 18
+hairstyle (Curly Hair dan Afro dihapus). Data mentah:
 <code>Hasil_Evaluasi_AI.json</code>.</p>
 <h2 id="c.1-ringkasan">C.1 Ringkasan</h2>
 <table>
@@ -861,8 +928,8 @@ negatif</strong> (gambar sintetis tanpa wajah). Data mentah:
 <td>True</td>
 </tr>
 <tr>
-<td>Deteksi wajah (BlazeFace) pada 20 foto</td>
-<td><strong>19/20 = 95%</strong></td>
+<td>Deteksi wajah (BlazeFace) pada 18 foto</td>
+<td><strong>17/18 = 94.4%</strong></td>
 </tr>
 <tr>
 <td>Kontrol negatif (gambar tanpa wajah)</td>
@@ -870,46 +937,49 @@ negatif</strong> (gambar sintetis tanpa wajah). Data mentah:
 </tr>
 <tr>
 <td>Rata-rata waktu inferensi per foto (BlazeFace + MobileNet, CPU)</td>
-<td><strong>355 ms</strong> (maks. 523 ms)</td>
+<td><strong>313 ms</strong> (maks. 391 ms)</td>
 </tr>
 <tr>
 <td>Foto yang dinyatakan ber-makeup (bukan natural)</td>
-<td>19/20</td>
+<td>17/18</td>
 </tr>
 <tr>
 <td>Rata-rata keyakinan analisis makeup</td>
 <td>0.7</td>
 </tr>
 <tr>
-<td>Gaya outfit diambil dari label MobileNet (vs heuristik piksel)</td>
-<td>0/20</td>
+<td>Gaya outfit memakai suara label pakaian MobileNet (vs profil warna
+saja)</td>
+<td>10/18</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Interpretasi.</strong> (1) BlazeFace mendeteksi wajah pada 19
-dari 20 foto referensi (95%); satu foto (<code>space-buns</code>) gagal
-karena wajah kecil dan tertutup bayangan rambut — sistem menandainya
-sebagai peringatan sehingga pengguna dapat mengunggah foto lain atau
-mengoreksi manual. Kontrol negatif tidak menghasilkan deteksi wajah (0),
-menunjukkan model tidak mengarang wajah pada gambar non-wajah. (2)
+<p><strong>Interpretasi.</strong> (1) BlazeFace mendeteksi wajah pada 17
+dari 18 foto referensi (94.4%); foto yang gagal: <code>Space Buns</code>
+(space-buns) - wajah kecil dan tertutup bayangan rambut, sehingga sistem
+menandainya sebagai peringatan dan pengguna dapat mengunggah foto lain
+atau mengoreksi manual. Kontrol negatif tidak menghasilkan deteksi wajah
+(0), menunjukkan model tidak mengarang wajah pada gambar non-wajah. (2)
 Analisis makeup berbasis 11 fitur per area wajah (warna bibir, gloss,
 smoky eye, shimmer, blush, nuansa, alis, kecerahan, kontras)
-mengklasifikasikan ke-20 foto referensi ke 10 gaya makeup berbeda (igari
-4, latte 4, korean 4, vanilla 2, downtown 1, gyaru 1, clean-girl 1, soft
-1, grunge 1, natural 1) — semuanya potret bergaya, sehingga sebaran ini
-menunjukkan diskriminasi antar-gaya; klasifikasi 17 gaya juga diuji
-dengan profil ideal (17/17 benar) dan noise fitur ±0,08 (99% benar,
-673/680). (3) MobileNet v1 α0.25 yang bersifat general-purpose
-(ImageNet) paling sering mengenali potret rambut sebagai
-<code>wig</code> (13) dan <code>hair slide</code> (3) — wajar karena
-objek dominan adalah rambut; label <code>wig</code> tidak lagi dipetakan
-ke gaya outfit, sehingga pada foto potret tidak ada suara label pakaian
-dan gaya outfit ditentukan dari profil warna (7 gaya berbeda pada 20
-potret: romantic-minimal 7, old-money 5, baddie 3, preppy 2, city-girl
-1, vintage 1, soft-casual 1). Untuk 21 gaya outfit, klasifikasi profil
-diuji terpisah: profil ideal 21/21 benar; noise fitur ±0,08 → 97,7%
-(821/840); noise ±0,10 → 95,8%. Keterbatasan ini dicatat sebagai saran
-pengembangan (fine-tuning model khusus pakaian).</p>
+mengklasifikasikan ke-18 foto referensi ke 10 gaya makeup berbeda
+(korean 4, latte 3, igari 3, vanilla 2, natural 1, soft 1, grunge 1,
+gyaru 1, downtown 1, clean-girl 1) - semuanya potret bergaya, sehingga
+sebaran ini menunjukkan diskriminasi antar-gaya; klasifikasi 17 gaya
+juga diuji dengan profil ideal (17/17 benar) dan noise fitur +-0,08 (99%
+benar, 673/680). (3) MobileNet v1 alpha 0.25 yang bersifat
+general-purpose (ImageNet) paling sering mengenali potret rambut sebagai
+<code>wig</code> (11) dan <code>hair slide</code> (3) - wajar karena
+objek dominan adalah rambut; label <code>wig</code> tidak dipetakan ke
+gaya outfit; label pakaian/aksesori yang muncul di 5 peringkat teratas
+tetap memberi suara pada 10 dari 18 foto (sumber profile+mobilenet),
+sisanya 8 foto memakai profil warna saja. Hasil akhir: 7 gaya outfit
+berbeda pada 18 potret (romantic-minimal 7, old-money 3, baddie 3,
+preppy 2, soft-casual 1, city-girl 1, vintage 1). Untuk 21 gaya outfit,
+klasifikasi profil diuji terpisah: profil ideal 21/21 benar; noise fitur
++-0,08 -&gt; 97,7% (821/840); noise +-0,10 -&gt; 95,8%. Keterbatasan ini
+dicatat sebagai saran pengembangan (fine-tuning model khusus
+pakaian).</p>
 <h2 id="c.2-hasil-per-foto">C.2 Hasil per Foto</h2>
 <table>
 <colgroup>
@@ -943,7 +1013,7 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>downtown</td>
 <td>Merah bata</td>
 <td>city-girl (profile+mobilenet)</td>
-<td>423 ms</td>
+<td>391 ms</td>
 </tr>
 <tr>
 <td>2</td>
@@ -953,7 +1023,7 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>igari</td>
 <td>Merah bata</td>
 <td>romantic-minimal (profile)</td>
-<td>277 ms</td>
+<td>300 ms</td>
 </tr>
 <tr>
 <td>3</td>
@@ -963,7 +1033,7 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>latte</td>
 <td>Merah bata</td>
 <td>romantic-minimal (profile)</td>
-<td>260 ms</td>
+<td>267 ms</td>
 </tr>
 <tr>
 <td>4</td>
@@ -973,7 +1043,7 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>igari</td>
 <td>Merah bata</td>
 <td>baddie (profile+mobilenet)</td>
-<td>243 ms</td>
+<td>256 ms</td>
 </tr>
 <tr>
 <td>5</td>
@@ -983,7 +1053,7 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>gyaru</td>
 <td>Merah bata</td>
 <td>vintage (profile+mobilenet)</td>
-<td>243 ms</td>
+<td>261 ms</td>
 </tr>
 <tr>
 <td>6</td>
@@ -993,147 +1063,127 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>latte</td>
 <td>Merah bata</td>
 <td>preppy (profile)</td>
-<td>269 ms</td>
+<td>246 ms</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Curly Hair</td>
-<td>1</td>
-<td>wig 0% / feather boa 0% / chain mail 0%</td>
-<td>igari</td>
-<td>Cokelat</td>
-<td>old-money (profile+mobilenet)</td>
-<td>323 ms</td>
-</tr>
-<tr>
-<td>8</td>
-<td>Afro</td>
-<td>1</td>
-<td>wig 0% / fur coat 0% / bearskin 0%</td>
-<td>latte</td>
-<td>Cokelat</td>
-<td>old-money (profile+mobilenet)</td>
-<td>296 ms</td>
-</tr>
-<tr>
-<td>9</td>
 <td>Ponytail</td>
 <td>1</td>
 <td>lab coat 0% / wig 0% / brassiere 0%</td>
 <td>korean</td>
 <td>Merah bata</td>
 <td>old-money (profile+mobilenet)</td>
-<td>523 ms</td>
+<td>249 ms</td>
 </tr>
 <tr>
-<td>10</td>
+<td>8</td>
 <td>High Ponytail</td>
 <td>1</td>
 <td>hand blower 0% / wig 0% / lipstick 0%</td>
 <td>korean</td>
 <td>Merah bata</td>
 <td>preppy (profile)</td>
-<td>432 ms</td>
+<td>261 ms</td>
 </tr>
 <tr>
-<td>11</td>
+<td>9</td>
 <td>Low Ponytail</td>
 <td>1</td>
 <td>wig 0% / hair slide 0% / chambered nautilus 0%</td>
 <td>latte</td>
 <td>Kuning muda</td>
 <td>romantic-minimal (profile)</td>
-<td>461 ms</td>
+<td>375 ms</td>
 </tr>
 <tr>
-<td>12</td>
+<td>10</td>
 <td>Bun</td>
 <td>1</td>
 <td>suit 0% / bow tie 0% / sunglass 0%</td>
 <td>korean</td>
 <td>Merah bata</td>
 <td>old-money (profile+mobilenet)</td>
-<td>409 ms</td>
+<td>349 ms</td>
 </tr>
 <tr>
-<td>13</td>
+<td>11</td>
 <td>Messy Bun</td>
 <td>1</td>
 <td>hair slide 0% / wig 0% / silky terrier 0%</td>
 <td>igari</td>
 <td>Kuning muda</td>
 <td>baddie (profile+mobilenet)</td>
-<td>368 ms</td>
+<td>342 ms</td>
 </tr>
 <tr>
-<td>14</td>
+<td>12</td>
 <td>Top Knot</td>
 <td>1</td>
 <td>hair slide 0% / Band Aid 0% / wig 0%</td>
 <td>clean-girl</td>
 <td>Terakota</td>
 <td>romantic-minimal (profile)</td>
-<td>360 ms</td>
+<td>340 ms</td>
 </tr>
 <tr>
-<td>15</td>
+<td>13</td>
 <td>French Braid</td>
 <td>1</td>
 <td>wig 0% / bonnet 0% / shower cap 0%</td>
 <td>vanilla</td>
 <td>Cokelat</td>
 <td>romantic-minimal (profile+mobilenet)</td>
-<td>350 ms</td>
+<td>333 ms</td>
 </tr>
 <tr>
-<td>16</td>
+<td>14</td>
 <td>Fishtail Braid</td>
 <td>1</td>
 <td>wig 0% / brassiere 0% / shower cap 0%</td>
 <td>korean</td>
 <td>Merah bata</td>
 <td>soft-casual (profile+mobilenet)</td>
-<td>378 ms</td>
+<td>332 ms</td>
 </tr>
 <tr>
-<td>17</td>
+<td>15</td>
 <td>Braided Pigtails</td>
 <td>1</td>
 <td>hair slide 0% / necklace 0% / bonnet 0%</td>
 <td>soft</td>
 <td>Merah bata</td>
 <td>old-money (profile+mobilenet)</td>
-<td>376 ms</td>
+<td>340 ms</td>
 </tr>
 <tr>
-<td>18</td>
+<td>16</td>
 <td>Half-Up Half-Down</td>
 <td>1</td>
 <td>wig 0% / hair slide 0% / fur coat 0%</td>
 <td>vanilla</td>
 <td>Merah bata</td>
 <td>baddie (profile+mobilenet)</td>
-<td>363 ms</td>
+<td>337 ms</td>
 </tr>
 <tr>
-<td>19</td>
+<td>17</td>
 <td>Space Buns</td>
 <td>0</td>
 <td>trilobite 0% / hair slide 0% / shopping basket 0%</td>
 <td>grunge</td>
 <td>Cokelat</td>
 <td>romantic-minimal (profile)</td>
-<td>377 ms</td>
+<td>332 ms</td>
 </tr>
 <tr>
-<td>20</td>
+<td>18</td>
 <td>Bangs</td>
 <td>1</td>
 <td>wig 0% / hair slide 0% / Blenheim spaniel 0%</td>
 <td>natural</td>
 <td>Cokelat</td>
 <td>romantic-minimal (profile)</td>
-<td>374 ms</td>
+<td>329 ms</td>
 </tr>
 </tbody>
 </table>
@@ -1152,19 +1202,18 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <tbody>
 <tr>
 <td>Top-1 MobileNet</td>
-<td>wig: 13, lab coat: 1, hand blower: 1, suit: 1, hair slide: 3,
+<td>wig: 11, lab coat: 1, hand blower: 1, suit: 1, hair slide: 3,
 trilobite: 1</td>
 </tr>
 <tr>
 <td>Gaya makeup (heuristik + deteksi wajah)</td>
-<td>downtown: 1, igari: 4, latte: 4, gyaru: 1, korean: 4, clean-girl: 1,
+<td>downtown: 1, igari: 3, latte: 3, gyaru: 1, korean: 4, clean-girl: 1,
 vanilla: 2, soft: 1, grunge: 1, natural: 1</td>
 </tr>
 <tr>
-<td>Gaya outfit (heuristik piksel karena tidak ada label pakaian di
-top-3)</td>
+<td>Gaya outfit (profil warna; tidak ada label pakaian di top-3)</td>
 <td>city-girl: 1, romantic-minimal: 7, baddie: 3, vintage: 1, preppy: 2,
-old-money: 5, soft-casual: 1</td>
+old-money: 3, soft-casual: 1</td>
 </tr>
 </tbody>
 </table>

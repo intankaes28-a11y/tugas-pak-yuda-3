@@ -4,11 +4,12 @@ Pengujian dijalankan otomatis di Chrome 124+ headless melalui Chrome DevTools Pr
 
 | Suite | Berkas | Jumlah | Hasil |
 |---|---|---|---|
-| Tes unit mesin (katalog, warna, analisis piksel, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, integrasi sinyal AI) | `site/tests/engine.test.html` | 104 | 104 lulus |
+| Tes unit mesin (katalog, warna, analisis piksel, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, integrasi sinyal AI) | `site/tests/engine.test.html` | 100 | 100 lulus |
 | Tes end-to-end alur web (klik nyata di DOM, `file://`, model AI fallback) | `site/tests/e2e.js` | 73 | 73 lulus |
 | Tes end-to-end kamera (kamera palsu Chrome) | `site/tests/e2e-camera.js` | 23 | 23 lulus |
 | Tes end-to-end fitur AI dengan model TensorFlow.js nyata (`http://localhost`) | `site/tests/e2e-ai.js` | 13 | 13 lulus |
-| Evaluasi model AI (20 foto referensi + kontrol negatif) | `site/tests/ai-eval.html` | — | lihat Lampiran C |
+| Evaluasi model AI (18 foto referensi + kontrol negatif) | `site/tests/ai-eval.html` | — | lihat Lampiran C |
+| **Total pemeriksaan otomatis** | — | **209** | **209 lulus, 0 gagal** |
 
 ## B.1 Tabel Pengujian per Fitur
 
@@ -16,8 +17,8 @@ Pengujian dijalankan otomatis di Chrome 124+ headless melalui Chrome DevTools Pr
 |---|---|---|---|---|---|
 | TC-01 | Homepage | Buka `index.html` | Hero dengan background `hero-bg.jpg`, 3 langkah cara kerja, 3 pilihan mode, 3 contoh rekomendasi, CTA | Hero memuat `assets/hero-bg.jpg`; tidak ada paragraf lead/FAQ; 3 kartu langkah & 3 kartu mode | Lulus (e2e #01–02x) |
 | TC-02 | Navigasi | Klik **Get Started** | Pindah ke layar Choose Your Style (`#/style`) | Hash berubah ke `#/style`, 3 pilihan analisis tampil | Lulus (e2e #03–04) |
-| TC-03 | Katalog Hairstyle | Buka menu **Katalog** | 20 gaya dengan foto referensi + label cocok outfit & makeup | 20 kartu, 20 foto `.jpg` termuat, ≥ 20 tag outfit & makeup, nama sesuai daftar referensi | Lulus (e2e #02a–02c) |
-| TC-04 | Filter katalog | Klik filter **Wedding**, lalu **Semua** | Daftar tersaring lalu kembali lengkap | Wedding < 20 gaya dan semuanya memuat label Wedding; Semua = 20 | Lulus (e2e #02d–02e) |
+| TC-03 | Katalog Hairstyle | Buka menu **Katalog** | 18 gaya (tanpa Curly Hair & Afro) dengan foto referensi + label cocok outfit & makeup | 18 kartu, 18 foto `.jpg` termuat, ≥ 18 tag outfit & makeup, nama sesuai daftar referensi | Lulus (e2e #02a–02c) |
+| TC-04 | Filter katalog | Klik filter **Wedding**, lalu **Semua** | Daftar tersaring lalu kembali lengkap | Wedding < 18 gaya dan semuanya memuat label Wedding; Semua = 18 gaya | Lulus (e2e #02d–02e) |
 | TC-05 | Detail dari katalog | Klik gambar gaya di katalog | Halaman detail dengan bagian "Cocok untuk" | Hash `#/hairstyle/:id`, tag outfit & makeup ada | Lulus (e2e #02f) |
 | TC-06 | Pilih mode | Klik **Match My Complete Look** | Masuk ke layar unggah mode complete | `#/upload`, 1 dropzone, tombol Unggah & Ambil Foto tersedia | Lulus (e2e #05–07) |
 | TC-07 | Validasi berkas | Unggah `catatan.txt` | Ditolak dengan pesan format | Pesan "Format file tidak didukung…" | Lulus (e2e #08) |
@@ -46,6 +47,10 @@ Pengujian dijalankan otomatis di Chrome 124+ headless melalui Chrome DevTools Pr
 | TC-30 | Regresi & error | Seluruh suite dijalankan ulang | Tidak ada error JavaScript | 0 error di semua suite | Lulus |
 | TC-31 | Klasifikasi 17 gaya makeup | Uji profil ideal tiap gaya + 40 variasi noise ±0,08 per gaya (680 uji) | Semua gaya dikenali; akurasi noise tinggi | Profil ideal 17/17; noise ±0,08 = 673/680 (99%); setiap gaya punya ≥ 4 hairstyle | Lulus (unit: 4 tes makeup) |
 | TC-32 | Dominasi bibir | Foto sintetis bibir merah pekat tanpa riasan mata | Tidak boleh disebut "natural"; dipilih gaya yang mengutamakan bibir tegas | Terpilih Douyin (kandidat: Douyin, Coquette, Y2K, …) | Lulus (unit) |
+| TC-33 | Klasifikasi 21 gaya outfit | Uji profil ideal tiap gaya + 40 variasi noise ±0,08 per gaya (840 uji) | Semua gaya dikenali; akurasi noise tinggi | Profil ideal 21/21; noise ±0,08 = 821/840 (97,7%); tiap gaya punya ≥ 4 hairstyle | Lulus (unit: 6 tes outfit) |
+| TC-34 | Potongan outfit | Pilih potongan Cargo Pants vs tanpa potongan | Hairstyle yang cocok (Space Buns) naik +8 poin; yang tidak cocok tetap | Space Buns +8; Bob Cut & Straight Hair tetap | Lulus (unit) |
+| TC-35 | Review outfit (UI) | Mode Match My Outfit → halaman Koreksi hasil analisis | Tampil chip ciri outfit, 3 kandidat, dropdown 21 gaya outfit, dropdown 21 potongan, warna dominan | Semua kontrol tampil; mengubah dropdown menghitung ulang rekomendasi | Lulus (e2e + AI e2e) |
+| TC-36 | Penghapusan hairstyle | Buka Katalog & halaman admin setelah Curly Hair dan Afro dihapus | Tidak ada kartu/foto/opsi Curly Hair & Afro; katalog berisi 18 gaya; hasil rekomendasi & analisis 18 foto tetap benar | 18 kartu, 18 foto termuat, 18 nama sesuai; unit test memeriksa `curly-hair`/`afro` tidak ada di katalog; evaluasi AI 17/18 wajah (94,4%), 0 deteksi palsu | Lulus (unit 100, e2e 73, kamera 23, AI 13) |
 
 ## B.2 Catatan Pengujian
 

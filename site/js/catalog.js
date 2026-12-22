@@ -28,7 +28,7 @@
       description: 'Pengering rambut dengan kontrol panas cerdas dan aliran udara terkendali untuk hasil cepat tanpa panas yang merusak.',
       functions: [
         'Mengeringkan rambut cepat dengan panas terkendali',
-        'Diffuser menyebarkan udara untuk menjaga definisi curl',
+        'Diffuser menyebarkan udara untuk menjaga tekstur dan volume rambut',
         'Concentrator nozzle mengarahkan udara untuk styling presisi'
       ],
       productUrl: 'https://www.dyson.co.id/'
@@ -67,10 +67,9 @@
     { id: 'round-brush', name: 'Round volumizing brush', note: 'Memberi volume di akar dan ujung rambut melengkung.', deviceId: 'dyson-airwrap' },
     { id: 'smoothing-dryer', name: 'Coanda smoothing dryer', note: 'Mengeringkan sekaligus menghaluskan rambut.', deviceId: 'dyson-airwrap' },
     { id: 'soft-brush', name: 'Soft smoothing brush', note: 'Untuk rambut halus dan hasil blowout natural.', deviceId: 'dyson-airwrap' },
-    { id: 'diffuser', name: 'Diffuser', note: 'Menyebarkan udara untuk menjaga definisi curl dan volume afro.', deviceId: 'dyson-supersonic' },
+    { id: 'diffuser', name: 'Diffuser', note: 'Menyebarkan udara untuk menjaga tekstur dan volume rambut bergelombang.', deviceId: 'dyson-supersonic' },
     { id: 'concentrator', name: 'Concentrator nozzle', note: 'Mengarahkan udara ke satu titik untuk styling presisi.', deviceId: 'dyson-supersonic' },
-    { id: 'wide-tooth-comb', name: 'Sisir bergigi jarang', note: 'Merapikan rambut keriting tanpa merusak pola curl.' },
-    { id: 'afro-pick', name: 'Afro pick / sisir pengembang', note: 'Mengangkat akar dan membentuk volume bulat rambut afro.' },
+    { id: 'wide-tooth-comb', name: 'Sisir bergigi jarang', note: 'Merapikan rambut bergelombang tanpa merusak tekstur.' },
     { id: 'tail-comb', name: 'Sisir ekor', note: 'Membelah rambut dan merapikan garis parting.' },
     { id: 'flat-brush', name: 'Sisir rata', note: 'Membantu meratakan rambut saat styling.' },
     { id: 'bobby-pins', name: 'Bobby pins / jepit rambut', note: 'Mengunci gaya updo, half-up, dan sanggul.' },
@@ -284,56 +283,6 @@
       ]
     },
     {
-      id: 'curly-hair',
-      name: 'Curly Hair',
-      tagline: 'Curl terdefinisi, bervolume, dan bebas frizz',
-      description: 'Rambut keriting dengan pola curl yang jelas, kenyal, dan bervolume. Kunci tampilan natural yang tetap terawat untuk sehari-hari maupun acara istimewa.',
-      difficulty: 'Sedang', durationMinutes: 15,
-      palettes: ['bold', 'warm', 'earthy', 'cool'],
-      outfitStyles: ['baddie', 'vintage', 'cowgirl', 'cottage-girl', 'dreamy-dress', 'streetwear', 'gothic', 'casual-cool'],
-      makeupStyles: ['baddie', 'dark-feminine', 'grunge', 'vanilla', 'soft', 'natural', 'latina'],
-      outfitItems: ['wide-leg-jeans', 'flare-jeans', 'loose-fit-pants', 'cargo-pants', 'mini-shorts', 'maxi-dress'],
-      hairTypes: ['curly'], hairLengths: ['short', 'medium', 'long'],
-      occasions: ['daily', 'party', 'wedding', 'work'], stylePrefs: ['natural', 'glamorous', 'casual'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['diffuser', 'wide-tooth-comb'],
-      highlight: 'Pola curl yang terdefinisi memperkuat karakter dan warna makeup Anda.',
-      steps: [
-        'Setelah keramas, aplikasikan curl cream pada rambut basah dan ratakan dengan sisir bergigi jarang.',
-        'Tundukkan kepala, lalu keringkan rambut menggunakan diffuser dengan panas rendah dan aliran udara sedang.',
-        'Angkat rambut secara perlahan selama 10–15 menit hingga 80% kering tanpa memegang curl berlebihan.',
-        'Kunci dengan curl defining serum atau hair oil pada ujung rambut.'
-      ],
-      tips: [
-        'Gunakan gerakan memutar (scrunchie) saat mengeringkan untuk membantu curl mengembang.',
-        'Hindari mengeringkan rambut dengan handuk kasar — gunakan kain microfiber atau kaos katun.'
-      ]
-    },
-    {
-      id: 'afro',
-      name: 'Afro',
-      tagline: 'Volume penuh curl alami yang bercahaya',
-      description: 'Rambut keriting alami dengan volume bulat penuh dan tekstur kenyal. Bentuknya yang ikonik memperlihatkan karakter sekaligus memberi bingkai dramatis pada wajah.',
-      difficulty: 'Sedang', durationMinutes: 18,
-      palettes: ['bold', 'warm', 'earthy', 'cool'],
-      outfitStyles: ['streetwear', 'vintage', 'urban-edge', 'baddie', 'cottage-girl', 'dreamy-dress', 'sporty-luxe', 'cowgirl'],
-      makeupStyles: ['baddie', 'grunge', 'dark-feminine', 'vanilla', 'natural', 'latina'],
-      outfitItems: ['cargo-pants', 'wide-leg-pants', 'mini-dress', 'hot-pants'],
-      hairTypes: ['curly'], hairLengths: ['short', 'medium'],
-      occasions: ['daily', 'party', 'wedding', 'dinner'], stylePrefs: ['natural', 'glamorous', 'casual'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['diffuser', 'afro-pick', 'wide-tooth-comb'],
-      highlight: 'Volume bulat alami membuat wajah tampak lebih ekspresif dan penampilan langsung menonjol.',
-      steps: [
-        'Setelah keramas, aplikasikan leave-in conditioner lalu curl cream secara merata pada rambut basah.',
-        'Keringkan dengan diffuser bertekanan rendah sambil menundukkan kepala hingga 80% kering.',
-        'Gunakan afro pick untuk mengangkat akar dan membentuk siluet bulat yang diinginkan.',
-        'Kunci dengan hair oil ringan agar rambut tampak berkilau dan tidak kering.'
-      ],
-      tips: [
-        'Gunakan satin bonnet atau sarung bantal satin saat tidur untuk menjaga bentuk dan kelembapan rambut.',
-        'Bentuk afro saat rambut 80% kering—jangan terlalu basah atau terlalu kering agar volume mudah diatur.'
-      ]
-    },
-    {
       id: 'ponytail',
       name: 'Ponytail',
       tagline: 'Rambut diikat ke belakang, rapi dan praktis',
@@ -390,8 +339,8 @@
       description: 'Rambut diikat rendah di tengah tengkuk dengan siluet lurus dan lembut. Terlihat elegan untuk acara formal, namun tetap praktis untuk sehari-hari.',
       difficulty: 'Mudah', durationMinutes: 8,
       palettes: ['neutral', 'cool', 'earthy'],
-      outfitStyles: ['clean-girl', 'old-money', 'romantic-minimal', 'city-girl', 'rich-girl', 'preppy', 'soft-casual'],
-      makeupStyles: ['clean-girl', 'korean', 'soft', 'natural', 'douyin', 'dark-feminine'],
+      outfitStyles: ['clean-girl', 'old-money', 'romantic-minimal', 'city-girl', 'rich-girl', 'preppy', 'soft-casual', 'cowgirl'],
+      makeupStyles: ['clean-girl', 'korean', 'soft', 'natural', 'douyin', 'dark-feminine', 'latina'],
       outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'pleated-midi-skirt', 'maxi-skirt'],
       hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
       occasions: ['work', 'daily', 'dinner', 'wedding'], stylePrefs: ['natural', 'elegant'],

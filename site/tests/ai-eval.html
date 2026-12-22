@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
@@ -60,7 +60,7 @@
         result.multiFace = rows.filter((r) => r.faces > 1).length;
         result.avgLatencyMs = Math.round(rows.reduce((a, r) => a + r.latencyMs, 0) / rows.length);
         result.maxLatencyMs = Math.max.apply(null, rows.map((r) => r.latencyMs));
-        result.mobilenetStyleUsed = rows.filter((r) => r.outfitSrc === 'mobilenet').length;
+        result.mobilenetStyleUsed = rows.filter((r) => String(r.outfitSrc || '').indexOf('mobilenet') !== -1).length;
         result.makeupNonNatural = rows.filter((r) => r.makeupStyle !== 'natural').length;
         result.makeupConfidenceAvg = Math.round(rows.reduce((a, r) => a + r.makeupConf, 0) / rows.length * 100) / 100;
 
