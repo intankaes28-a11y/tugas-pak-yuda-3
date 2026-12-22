@@ -47,19 +47,27 @@
     check('02 home: hero memakai background foto hero-bg.jpg, tanpa paragraf lead & tanpa kolase lama', !$('.hero .lead') && !$('.hero-art') && /hero-bg\.jpg/.test(getComputedStyle($('.hero')).backgroundImage), getComputedStyle($('.hero')).backgroundImage.slice(0, 140));
     check('02x home: teks hero yang dihapus tidak muncul lagi', !/Unggah foto outfit atau makeup Anda/i.test($('.hero').textContent) && !!$('.hero-actions a.btn-primary') && $$('.hero-points li').length === 3);
 
-    /* ===== 1b. Katalog 40 hairstyle ===== */
+    /* ===== 1b. Katalog 70 hairstyle ===== */
     location.hash = '#/catalog'; await sleep(350);
-    check('02a katalog: 40 gaya tampil dengan gambar & label cocok outfit/makeup', $$('.catalog-card').length === 40 && $$('.catalog-card .catalog-media img').length === 40 && $$('.catalog-card .tag-outfit').length >= 40 && $$('.catalog-card .tag-makeup').length >= 40, { cards: $$('.catalog-card').length, outfitTags: $$('.catalog-card .tag-outfit').length, makeupTags: $$('.catalog-card .tag-makeup').length });
-    const catImgsLoaded = await waitFor(() => $$('.catalog-media img').length === 40 && $$('.catalog-media img').every((i) => i.complete && i.naturalWidth > 0), 6000);
+    check('02a katalog: 70 gaya tampil dengan gambar & label cocok outfit/makeup', $$('.catalog-card').length === 70 && $$('.catalog-card .catalog-media img').length === 70 && $$('.catalog-card .tag-outfit').length >= 70 && $$('.catalog-card .tag-makeup').length >= 70, { cards: $$('.catalog-card').length, outfitTags: $$('.catalog-card .tag-outfit').length, makeupTags: $$('.catalog-card .tag-makeup').length });
+    const catImgsLoaded = await waitFor(() => $$('.catalog-media img').length === 70 && $$('.catalog-media img').every((i) => i.complete && i.naturalWidth > 0), 6000);
     check('02b katalog: setiap gaya punya foto referensi .jpg dan semuanya termuat', !!catImgsLoaded && $$('.catalog-media img').every((i) => /^assets\/hairstyles\/[a-z-]+\.jpg$/.test(i.getAttribute('src') || '')), $$('.catalog-media img').map((i) => i.getAttribute('src')).slice(0, 4));
-    const names20 = ['Bob Cut', 'Pixie Cut', 'Lob', 'Layered Hair', 'Straight Hair', 'Wavy Hair', 'Ponytail', 'High Ponytail', 'Low Ponytail', 'Bun', 'Messy Bun', 'Top Knot', 'French Braid', 'Fishtail Braid', 'Braided Pigtails', 'Half-Up Half-Down', 'Space Buns', 'Bangs', 'Soft Curtain Bangs', 'Long Layered Waves', 'Glass Hair Straight', 'Korean Low Ponytail', 'Messy Luxury Bun', 'Half-Up Claw Clip', 'Butterfly Haircut', 'Face Framing Layers', 'Loose Curls', 'Silk Ribbon Ponytail', 'Natural Black Glossy Hair', 'Minimal Rich-Girl Hairstyle', 'Soft Curls', 'Braided Style', 'Beach Waves', 'Side Braid', 'Volume Open Hair', 'Natural Straight', 'Claw Clip', 'Short Side Braid', 'Soft Waves', 'Wet Look Bob'];
+    const names20 = ['Bob Cut', 'Pixie Cut', 'Lob', 'Layered Hair', 'Straight Hair', 'Wavy Hair', 'Ponytail', 'High Ponytail', 'Low Ponytail', 'Bun', 'Messy Bun', 'Top Knot', 'French Braid', 'Fishtail Braid', 'Braided Pigtails', 'Half-Up Half-Down', 'Space Buns', 'Bangs', 'Soft Curtain Bangs', 'Long Layered Waves', 'Glass Hair Straight', 'Korean Low Ponytail', 'Messy Luxury Bun', 'Half-Up Claw Clip', 'Butterfly Haircut', 'Face Framing Layers', 'Loose Curls', 'Silk Ribbon Ponytail', 'Natural Black Glossy Hair', 'Minimal Rich-Girl Hairstyle', 'Soft Curls', 'Braided Style', 'Beach Waves', 'Side Braid', 'Volume Open Hair', 'Natural Straight', 'Claw Clip', 'Short Side Braid', 'Soft Waves', 'Wet Look Bob', 'Buzz Cut', 'Crew Cut', 'Caesar Cut', 'High Fade', 'Low Fade', 'Textured Crop', 'Quiff', 'Pompadour', 'Side Part', 'Faux Hawk', 'Curly Top Fade', 'Broccoli Cut', 'Shag', 'Wolf Cut', 'Middle Part', 'Man Bun', 'Mullet', 'Undercut', 'Taper Fade', 'French Crop', 'Burst Fade', 'Edgar Cut', 'Curtain Mullet', 'Ivy League', 'Drop Fade', 'Slick Back', 'Spiky Hair', 'Long Layers', 'Comb Over', 'Angular Fringe'];
     const shownNames = $$('.catalog-card h3').map((h) => h.textContent.trim());
-    check('02c katalog: 40 nama gaya (18 lama + 22 baru) & tanpa Curly Hair/Afro', names20.length === 40 && shownNames.length === 40 && names20.every((n) => shownNames.indexOf(n) !== -1) && shownNames.indexOf('Curly Hair') === -1 && shownNames.indexOf('Afro') === -1, shownNames);
+    check('02c katalog: 70 nama gaya (40 wanita + 30 pria) & tanpa Curly Hair/Afro', names20.length === 70 && shownNames.length === 70 && names20.every((n) => shownNames.indexOf(n) !== -1) && shownNames.indexOf('Curly Hair') === -1 && shownNames.indexOf('Afro') === -1, shownNames);
+    await click('[data-action="filter-gender"][data-filter="male"]'); await sleep(200);
+    const maleCount = $$('.catalog-card').length;
+    const maleAllTagged = maleCount > 0 && $$('.catalog-card .tag-gender').length === maleCount && $$('.catalog-card .tag-gender').every((x) => /Pria/.test(x.textContent));
+    await click('[data-action="filter-gender"][data-filter="female"]'); await sleep(200);
+    const femaleCount = $$('.catalog-card').length;
+    const femaleAllTagged = femaleCount > 0 && $$('.catalog-card .tag-gender').length === femaleCount && $$('.catalog-card .tag-gender').every((x) => /Wanita/.test(x.textContent));
+    await click('[data-action="filter-gender"][data-filter=""]'); await sleep(200);
+    check('02e1 katalog: filter gender ketat - Pria hanya 30 gaya pria, Wanita hanya 40 gaya wanita, Semua 70', maleCount === 30 && maleAllTagged && femaleCount === 40 && femaleAllTagged && $$('.catalog-card').length === 70, { maleCount, femaleCount, all: $$('.catalog-card').length });
     await click('[data-action="filter-catalog"][data-filter="wedding"]');
     const wedCount = $$('.catalog-card').length;
-    check('02d katalog: filter acara Wedding menyaring daftar', wedCount > 0 && wedCount < 40 && $$('.catalog-card').every((c) => /Wedding/.test(c.textContent)), wedCount);
+    check('02d katalog: filter acara Wedding menyaring daftar', wedCount > 0 && wedCount < 70 && $$('.catalog-card').every((c) => /Wedding/.test(c.textContent)), wedCount);
     await click('[data-action="filter-catalog"][data-filter=""]');
-    check('02e katalog: filter Semua mengembalikan 40 gaya', $$('.catalog-card').length === 40, $$('.catalog-card').length);
+    check('02e katalog: filter Semua mengembalikan 70 gaya', $$('.catalog-card').length === 70, $$('.catalog-card').length);
     await click('.catalog-card .catalog-media');
     await sleep(300);
     check('02f katalog: klik gambar membuka Hairstyle Details dengan bagian "Cocok untuk"', hash().indexOf('#/hairstyle/') === 0 && /Cocok untuk/.test($('.detail-main').textContent) && !!$('.detail-main .tag-outfit') && !!$('.detail-main .tag-makeup'), hash());
@@ -70,7 +78,7 @@
     check('03 Get Started -> #/style', hash() === '#/style', hash());
 
     /* ===== 2. Choose Your Style ===== */
-    check('04 style: 3 pilihan analisis', $$('.choice-card').length === 3);
+    check('04 style: 3 pilihan analisis + pemilih gender Wanita/Pria (default Wanita)', $$('.choice-card').length === 3 && $$('[data-action="pick-gender"]').length === 2 && /Wanita/.test((($('[data-action="pick-gender"].selected') || {}).textContent) || ''));
     await click('[data-action="choose-mode"][data-mode="complete"]');
     await sleep(150);
     check('05 pilih Complete Look -> #/upload', hash() === '#/upload', hash());
@@ -138,16 +146,16 @@
     /* ===== 8. Preferensi opsional ===== */
     await click('a[href="#/personalize"].btn');
     await sleep(200);
-    check('25 Ubah preferensi -> #/personalize (opsional, tidak ada yang terpilih)', hash() === '#/personalize' && $$('.opt-group').length === 4 && $$('.opt.selected').length === 0, { hash: hash(), sel: $$('.opt.selected').length });
+    check('25 Ubah preferensi -> #/personalize (opsional; gender Wanita terpilih default, preferensi lain kosong)', hash() === '#/personalize' && $$('.opt-group').length === 5 && $$('.opt.selected').length === 1 && !!$('.opt-group[data-group="gender"] .opt.selected') && /Wanita/.test($('.opt-group[data-group="gender"] .opt.selected').textContent), { hash: hash(), sel: $$('.opt.selected').length });
     check('26 personalize: label opsional & tombol simpan tampil', /opsional/i.test($('.flow-head').textContent) && !!$('[data-action="save-prefs"]'));
     for (const [k, v] of [['hairType', 'wavy'], ['hairLength', 'long'], ['occasion', 'wedding'], ['stylePreference', 'elegant']]) {
       await click('[data-action="pick-pref"][data-key="' + k + '"][data-value="' + v + '"]');
     }
-    check('27 personalize: 4 pilihan tersimpan', $$('.opt.selected').length === 4, $$('.opt.selected').length);
+    check('27 personalize: 4 pilihan + gender Wanita tersimpan (5 terpilih)', $$('.opt.selected').length === 5, $$('.opt.selected').length);
     await click('[data-action="pick-pref"][data-key="hairType"][data-value="wavy"]');
     const afterDeselect = $$('.opt.selected').length;
     await click('[data-action="pick-pref"][data-key="hairType"][data-value="wavy"]');
-    check('28 personalize: klik ulang membatalkan pilihan (toggle)', afterDeselect === 3 && $$('.opt.selected').length === 4, { afterDeselect, now: $$('.opt.selected').length });
+    check('28 personalize: klik ulang membatalkan pilihan (toggle), gender tetap terpilih', afterDeselect === 4 && $$('.opt.selected').length === 5, { afterDeselect, now: $$('.opt.selected').length });
     await click('[data-action="save-prefs"]');
     await sleep(250);
     const chips2 = $$('.summary-chips .badge').map((b) => b.textContent.trim());

@@ -39,14 +39,14 @@
       });
       ok('katalog: id unik', ids.size === C.hairstyles.length);
       ok('katalog: >= 12 hairstyle', C.hairstyles.length >= 12, C.hairstyles.length);
-      const expectedNames = ['Bob Cut', 'Pixie Cut', 'Lob', 'Layered Hair', 'Straight Hair', 'Wavy Hair', 'Ponytail', 'High Ponytail', 'Low Ponytail', 'Bun', 'Messy Bun', 'Top Knot', 'French Braid', 'Fishtail Braid', 'Braided Pigtails', 'Half-Up Half-Down', 'Space Buns', 'Bangs', 'Soft Curtain Bangs', 'Long Layered Waves', 'Glass Hair Straight', 'Korean Low Ponytail', 'Messy Luxury Bun', 'Half-Up Claw Clip', 'Butterfly Haircut', 'Face Framing Layers', 'Loose Curls', 'Silk Ribbon Ponytail', 'Natural Black Glossy Hair', 'Minimal Rich-Girl Hairstyle', 'Soft Curls', 'Braided Style', 'Beach Waves', 'Side Braid', 'Volume Open Hair', 'Natural Straight', 'Claw Clip', 'Short Side Braid', 'Soft Waves', 'Wet Look Bob'];
-      ok('katalog: 40 nama hairstyle (18 lama + 22 baru, tanpa Curly Hair & Afro)', C.hairstyles.length === 40 && !C.hairstyles.some((h) => ['curly-hair', 'afro'].includes(h.id) || ['Curly Hair', 'Afro'].includes(h.name)) && expectedNames.every((n) => C.hairstyles.some((h) => h.name === n)) && expectedNames.every((n) => C.hairstyles.find((h) => h.name === n).id), C.hairstyles.map((h) => h.name));
+      const expectedNames = ['Bob Cut', 'Pixie Cut', 'Lob', 'Layered Hair', 'Straight Hair', 'Wavy Hair', 'Ponytail', 'High Ponytail', 'Low Ponytail', 'Bun', 'Messy Bun', 'Top Knot', 'French Braid', 'Fishtail Braid', 'Braided Pigtails', 'Half-Up Half-Down', 'Space Buns', 'Bangs', 'Soft Curtain Bangs', 'Long Layered Waves', 'Glass Hair Straight', 'Korean Low Ponytail', 'Messy Luxury Bun', 'Half-Up Claw Clip', 'Butterfly Haircut', 'Face Framing Layers', 'Loose Curls', 'Silk Ribbon Ponytail', 'Natural Black Glossy Hair', 'Minimal Rich-Girl Hairstyle', 'Soft Curls', 'Braided Style', 'Beach Waves', 'Side Braid', 'Volume Open Hair', 'Natural Straight', 'Claw Clip', 'Short Side Braid', 'Soft Waves', 'Wet Look Bob', 'Buzz Cut', 'Crew Cut', 'Caesar Cut', 'High Fade', 'Low Fade', 'Textured Crop', 'Quiff', 'Pompadour', 'Side Part', 'Faux Hawk', 'Curly Top Fade', 'Broccoli Cut', 'Shag', 'Wolf Cut', 'Middle Part', 'Man Bun', 'Mullet', 'Undercut', 'Taper Fade', 'French Crop', 'Burst Fade', 'Edgar Cut', 'Curtain Mullet', 'Ivy League', 'Drop Fade', 'Slick Back', 'Spiky Hair', 'Long Layers', 'Comb Over', 'Angular Fringe'];
+      ok('katalog: 70 nama hairstyle (40 wanita + 30 pria, tanpa Curly Hair & Afro)', C.hairstyles.length === 70 && !C.hairstyles.some((h) => ['curly-hair', 'afro'].includes(h.id) || ['Curly Hair', 'Afro'].includes(h.name)) && expectedNames.every((n) => C.hairstyles.some((h) => h.name === n)) && expectedNames.every((n) => C.hairstyles.find((h) => h.name === n).id), C.hairstyles.map((h) => h.name));
       ok('katalog: setiap hairstyle punya perangkat Dyson & minimal 3 langkah styling', C.hairstyles.every((h) => C.devices.some((d) => d.id === h.deviceId) && h.steps.length >= 3 && h.steps.length <= 6 && h.tips.length >= 2));
       const photoUris = C.hairstyles.map((h) => Art.hairURI(h.id));
       ok('art: setiap hairstyle punya foto referensi unik (assets/hairstyles/<id>.jpg)',
-        new Set(photoUris).size === 40 && C.hairstyles.every((h) => Art.hasPhoto(h.id) && Art.hairURI(h.id) === 'assets/hairstyles/' + h.id + '.jpg' && photoUris.indexOf('assets/hairstyles/' + h.id + '.jpg') !== -1), photoUris.slice(0, 3));
+        new Set(photoUris).size === 70 && C.hairstyles.every((h) => Art.hasPhoto(h.id) && Art.hairURI(h.id) === 'assets/hairstyles/' + h.id + '.jpg' && photoUris.indexOf('assets/hairstyles/' + h.id + '.jpg') !== -1), photoUris.slice(0, 3));
       const artUris = C.hairstyles.map((h) => Art.portraitURI(h.id));
-      ok('art: ilustrasi SVG cadangan tetap tersedia & unik (40 SVG berbeda)', new Set(artUris).size === 40 && artUris.every((u) => u.indexOf('data:image/svg+xml') === 0), new Set(artUris).size);
+      ok('art: ilustrasi SVG cadangan tetap tersedia & unik (70 SVG berbeda)', new Set(artUris).size === 70 && artUris.every((u) => u.indexOf('data:image/svg+xml') === 0), new Set(artUris).size);
       ok('art: produk Dyson memiliki ilustrasi', C.devices.every((d) => Art.deviceURI(d.id).indexOf('data:image/svg+xml') === 0));
       ok('katalog: semua produk Dyson dikenal', C.accessories.every((a) => !a.deviceId || C.devices.some((d) => d.id === a.deviceId)));
 
@@ -263,12 +263,38 @@
         neutral.items.length === 3 && neutral.items.every((i) => i.score >= 0 && i.score <= 100 && i.reasons.length >= 2 && i.reasons.every((r) => r && !/\{name\}|\{colors\}|undefined/.test(r))), neutral.items);
       ok('prefs kosong: alasan tidak mengarang preferensi yang belum dipilih',
         neutral.items.every((i) => i.reasons.every((r) => !/(Rambut lurus Anda|Tekstur rambut|Pola curl alami|Panjang rambut|Untuk acara|Untuk aktivitas harian|preferensi gaya|Preferensi gaya)/i.test(r))), neutral.items.map((i) => i.reasons));
-      ok('prefs kosong: tidak ada gaya yang tereliminasi (semua kandidat layak)',
+      ok('prefs kosong: semua kandidat layak untuk gender masing-masing (tanpa eliminasi)',
         C.hairstyles.every((h) => E.recommend({
           analysisType: 'outfit', analysis: { outfit: analysis.outfit, makeup: null },
-          prefs: { hairType: '', hairLength: '', occasion: '', stylePreference: '' },
+          prefs: { gender: h.gender, hairType: '', hairLength: '', occasion: '', stylePreference: '' },
           catalog: { hairstyles: [h], labels }, config: C.defaultConfig
         }).eligibleCount === 1));
+      /* ---------- 9c. Pemisahan gender ketat (pria vs wanita) ---------- */
+      ok('gender: katalog berisi 40 hairstyle wanita + 30 hairstyle pria',
+        C.hairstyles.filter((h) => h.gender === 'female').length === 40 && C.hairstyles.filter((h) => h.gender === 'male').length === 30 && labels.gender.female === 'Wanita' && labels.gender.male === 'Pria',
+        { female: C.hairstyles.filter((h) => h.gender === 'female').length, male: C.hairstyles.filter((h) => h.gender === 'male').length });
+      let genderBad = []; let genderChecks = 0;
+      ['female', 'male'].forEach((gender) => ['outfit', 'makeup', 'complete'].forEach((type) => {
+        const a = { outfit: type === 'makeup' ? null : analysis.outfit, makeup: type === 'outfit' ? null : analysis.makeup };
+        Object.keys(labels.hairType).forEach((hairType) => Object.keys(labels.hairLength).forEach((hairLength) => {
+          genderChecks++;
+          const rec = E.recommend({ analysisType: type, analysis: a, prefs: { gender, hairType, hairLength, occasion: '', stylePreference: '' }, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+          if (!rec.items.length || rec.items.length > 3) genderBad.push({ gender, type, hairType, hairLength, n: rec.items.length });
+          rec.items.forEach((it) => { const hh = byId.get(it.hairstyleId); if (!hh || hh.gender !== gender) genderBad.push({ gender, type, got: it.hairstyleId, g: hh && hh.gender }); if (hh && !hh.hairLengths.includes(hairLength)) genderBad.push({ gender, type, id: it.hairstyleId, len: hh.hairLengths }); });
+        }));
+      }));
+      ok('gender ketat: ' + genderChecks + ' kombinasi (2 gender × 3 mode × 3 jenis rambut × 3 panjang) tidak pernah mencampur pria & wanita',
+        genderBad.length === 0, genderBad.slice(0, 4));
+      const noGender = E.recommend({ analysisType: 'outfit', analysis: { outfit: analysis.outfit, makeup: null }, prefs: { hairType: '', hairLength: '', occasion: '', stylePreference: '' }, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      ok('gender default: tanpa memilih gender, rekomendasi hanya berisi hairstyle wanita (tidak tercampur pria)',
+        noGender.items.length === 3 && noGender.items.every((i) => byId.get(i.hairstyleId).gender === 'female'), noGender.items.map((i) => i.hairstyleId));
+      const maleTricky = E.recommend({ analysisType: 'complete', analysis, prefs: { gender: 'male', hairType: 'curly', hairLength: 'short', occasion: 'party', stylePreference: 'glamorous' }, catalog: { hairstyles: C.hairstyles, labels }, config: E.cloneConfig(C.defaultConfig) });
+      ok('gender ketat di mode Alternatif Terdekat: pengguna pria tetap hanya menerima hairstyle pria (30 pria, 0 wanita)',
+        maleTricky.items.length > 0 && maleTricky.items.every((i) => byId.get(i.hairstyleId).gender === 'male'), maleTricky.items.map((i) => i.hairstyleId));
+      const femaleOnlyCatalog = C.hairstyles.filter((h) => h.gender === 'female').slice(0, 5);
+      const maleWithFemaleCatalog = E.recommend({ analysisType: 'outfit', analysis: { outfit: analysis.outfit, makeup: null }, prefs: { gender: 'male', hairType: '', hairLength: '', occasion: '', stylePreference: '' }, catalog: { hairstyles: femaleOnlyCatalog, labels }, config: C.defaultConfig });
+      ok('gender ketat: bila katalog hanya berisi gaya wanita, pengguna pria tidak diberi gaya wanita (0 item + catatan)',
+        maleWithFemaleCatalog.items.length === 0 && typeof maleWithFemaleCatalog.note === 'string' && maleWithFemaleCatalog.note.length > 20, maleWithFemaleCatalog);
 
       /* ---------- 9c. Integrasi sinyal model AI (MobileNet + BlazeFace) ---------- */
       const aiHint = { available: true, engine: 'test', faces: 1, labels: [{ className: 'suit, suit of clothes', probability: 0.3 }], styleVotes: { 'old-money': 0.6, 'stockholm': 0.3, 'preppy': 0.15, 'city-girl': 0.12 }, suggestedStyle: 'old-money', suggestedLabel: 'suit', styleScore: 0.08, styleRank: 1, latencyMs: 100 };

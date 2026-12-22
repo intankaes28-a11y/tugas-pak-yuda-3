@@ -131,14 +131,16 @@
   const freshState = () => ({
     analysisType: null,
     completeMode: 'single',
-    prefs: { hairType: '', hairLength: '', occasion: '', stylePreference: '' },
+    prefs: { gender: 'female', hairType: '', hairLength: '', occasion: '', stylePreference: '' },
     analysis: null, rawAnalysis: null, recommendations: null,
-    currentHairstyle: null, feedback: {}, edited: false, analyzingError: null, catalogFilter: ''
+    currentHairstyle: null, feedback: {}, edited: false, analyzingError: null, catalogFilter: '', catalogGender: ''
   });
   let state = freshState();
   (function restoreSession() {
     const s = readSession(KEYS.sess, null);
     if (s && typeof s === 'object') state = Object.assign(freshState(), s);
+    state.prefs = Object.assign({ gender: 'female', hairType: '', hairLength: '', occasion: '', stylePreference: '' }, state.prefs || {});
+    if (state.prefs.gender !== 'male') state.prefs.gender = 'female';
   })();
   function persist() { writeSession(KEYS.sess, state); }
 
@@ -675,6 +677,7 @@
 
   function optsFor(key) {
     const emoji = {
+      female: '👩', male: '👨',
       straight: '📏', wavy: '🌊', curly: '🌀',
       short: '✂️', medium: '💇', long: '👱',
       daily: '☀️', work: '💼', party: '🎉', wedding: '💍', dinner: '🍽️',
@@ -823,6 +826,16 @@
         </div>
       </div>
       ${stepsBar(0)}
+      <div class="panel card" style="margin-bottom:18px">
+        <div class="field-group opt-group" data-group="gender" style="margin:0">
+          <div class="field-label"><span class="num">${state.prefs.gender === 'male' ? '1' : '2'}</span>Anda<small>rekomendasi hanya untuk gender yang dipilih — pria &amp; wanita tidak dicampur · bisa diubah kapan saja</small></div>
+          <div class="opt-grid">
+            ${optsFor('gender').map((o) => `<button type="button" class="opt ${state.prefs.gender === o.value ? 'selected' : ''}" data-action="pick-gender" data-value="${o.value}" aria-pressed="${state.prefs.gender === o.value}">
+              <span class="opt-emoji" aria-hidden="true">${o.emoji}</span><span>${esc(o.label)}</span><span class="tick">${I.check}</span>
+            </button>`).join('')}
+          </div>
+        </div>
+      </div>
       <div class="choice-grid">
         ${modes.map((m) => `<button class="choice-card" data-action="choose-mode" data-mode="${m.key}">
           <span class="mode-ico ${m.ico}">${m.icon}</span>
@@ -923,6 +936,7 @@
   /* ================= View: Personalize (opsional) ================= */
   function viewPersonalize() {
     const groups = [
+      { key: 'gender', label: 'Untuk', hint: 'Wajib dipilih — rekomendasi pria & wanita tidak dicampur' },
       { key: 'hairType', label: 'Hair Type', hint: 'Jenis tekstur rambut Anda' },
       { key: 'hairLength', label: 'Hair Length', hint: 'Panjang rambut saat ini — rekomendasi hanya untuk panjang ini' },
       { key: 'occasion', label: 'Occasion', hint: 'Acara yang akan Anda hadiri' },
@@ -944,7 +958,7 @@
         ${groups.map((g, gi) => {
           const cur = state.prefs[g.key];
           return `<div class="field-group opt-group" data-group="${g.key}">
-            <div class="field-label"><span class="num">${gi + 1}</span>${g.label}<small>${g.hint} · opsional</small></div>
+            <div class="field-label"><span class="num">${gi + 1}</span>${g.label}<small>${g.hint}${g.key === 'gender' ? '' : ' · opsional'}</small></div>
             <div class="opt-grid">
               ${optsFor(g.key).map((o) => `<button type="button" class="opt ${cur === o.value ? 'selected' : ''}" data-action="pick-pref" data-key="${g.key}" data-value="${o.value}" aria-pressed="${cur === o.value}">
                 <span class="opt-emoji" aria-hidden="true">${o.emoji}</span><span>${esc(o.label)}</span><span class="tick">${I.check}</span>
@@ -954,7 +968,7 @@
         }).join('')}
         <div class="tips-box" style="margin-top:6px">
           <strong>${I.info} Cara kerja preferensi</strong>
-          Preferensi dipakai sebagai bobot tambahan pada skor kecocokan: <em>Hair Type</em> &amp; <em>Hair Length</em> menyaring gaya yang tidak realistis, sedangkan <em>Occasion</em> &amp; <em>Style Preference</em> menyesuaikan suasana. Khusus <em>Hair Length</em> berlaku <strong>ketat</strong>: bila Anda memilih <strong>Short</strong>, <strong>Medium</strong>, atau <strong>Long</strong>, rekomendasi hanya berisi hairstyle untuk panjang tersebut (termasuk saat alternatif terdekat); kosongkan pilihan untuk melihat semua panjang. Anda dapat mengubahnya kapan saja—rekomendasi langsung dihitung ulang tanpa perlu mengunggah ulang foto.
+          Preferensi dipakai sebagai bobot tambahan pada skor kecocokan: <em>Hair Type</em> &amp; <em>Hair Length</em> menyaring gaya yang tidak realistis, sedangkan <em>Occasion</em> &amp; <em>Style Preference</em> menyesuaikan suasana. <b>Untuk (Wanita/Pria) bersifat ketat:</b> pengguna pria hanya menerima hairstyle pria dan pengguna wanita hanya menerima hairstyle wanita—tidak pernah tercampur, bahkan di mode Alternatif Terdekat. Khusus <em>Hair Length</em> juga berlaku <b>ketat</b>: bila Anda memilih <b>Short</b>, <b>Medium</b>, atau <b>Long</b>, rekomendasi hanya berisi hairstyle untuk panjang tersebut (termasuk saat alternatif terdekat); kosongkan pilihan untuk melihat semua panjang. Anda dapat mengubahnya kapan saja—rekomendasi langsung dihitung ulang tanpa perlu mengunggah ulang foto.
         </div>
         <div class="action-bar">
           <a class="link-back" href="${hasResult ? '#/results' : '#/upload'}">${I.arrowLeft} ${hasResult ? 'Kembali ke rekomendasi' : 'Kembali ke unggah foto'}</a>
@@ -1227,6 +1241,7 @@
   /* ================= View: Katalog Hairstyle ================= */
   function suitTags(h) {
     return `<div class="suit-grid">
+      <div><span class="suit-label">Untuk</span><div class="suit-tags"><span class="tag tag-gender">${esc((L.gender && L.gender[h.gender]) || 'Wanita')}</span></div></div>
       <div><span class="suit-label">Cocok dengan outfit</span><div class="suit-tags">${h.outfitStyles.map((k) => `<span class="tag tag-outfit">${esc(L.outfitStyle[k])}</span>`).join('')}</div></div>
       <div><span class="suit-label">Cocok dengan makeup</span><div class="suit-tags">${h.makeupStyles.map((k) => `<span class="tag tag-makeup">${esc(L.makeupStyle[k])}</span>`).join('')}</div></div>
       <div><span class="suit-label">Acara</span><div class="suit-tags">${h.occasions.map((k) => `<span class="tag tag-occ">${esc(L.occasion[k])}</span>`).join('')}</div></div>
@@ -1237,8 +1252,10 @@
 
   function viewCatalog() {
     const f = state.catalogFilter || '';
-    const list = HS.filter((h) => !f || h.occasions.includes(f));
+    const g = state.catalogGender || '';
+    const list = HS.filter((h) => (!g || (h.gender || 'female') === g) && (!f || h.occasions.includes(f)));
     const occChips = [['', 'Semua']].concat(Object.keys(L.occasion).map((k) => [k, L.occasion[k]]));
+    const genderChips = [['', 'Semua'], ['female', 'Wanita'], ['male', 'Pria']];
     return `<div class="container view">
       <div class="flow-head">
         <div>
@@ -1248,9 +1265,12 @@
         </div>
         <a class="btn btn-primary" href="#/style" data-track="get_started">Coba dengan foto Anda ${I.arrowRight}</a>
       </div>
+      <div class="filter-row" role="group" aria-label="Filter katalog berdasarkan gender">
+        ${genderChips.map(([k, label]) => `<button type="button" class="filter-chip ${g === k ? 'active' : ''}" data-action="filter-gender" data-filter="${k}" aria-pressed="${g === k}">${esc(label)}</button>`).join('')}
+        <span class="filter-count" style="margin-left:auto">${list.length} gaya</span>
+      </div>
       <div class="filter-row" role="group" aria-label="Filter katalog berdasarkan acara">
         ${occChips.map(([k, label]) => `<button type="button" class="filter-chip ${f === k ? 'active' : ''}" data-action="filter-catalog" data-filter="${k}" aria-pressed="${f === k}">${esc(label)}</button>`).join('')}
-        <span class="filter-count">${list.length} gaya</span>
       </div>
       <div class="catalog-grid">
         ${list.map((h) => {
@@ -1269,7 +1289,7 @@
           </article>`;
         }).join('') || '<p>Belum ada gaya untuk filter ini.</p>'}
       </div>
-      <p class="rec-footnote">Label "Cocok dengan outfit / makeup" menunjukkan suasana gaya yang paling sesuai menurut katalog. Untuk foto Anda, rekomendasi dihitung dari hasil analisis outfit/makeup dan preferensi opsional. Foto referensi hairstyle: vocabineer.com.</p>
+      <p class="rec-footnote">Label "Cocok dengan outfit / makeup" menunjukkan suasana gaya yang paling sesuai menurut katalog. Untuk foto Anda, rekomendasi dihitung dari hasil analisis outfit/makeup dan preferensi opsional. Gaya <b>Pria</b> dan <b>Wanita</b> tidak pernah dicampur: pilih gender Anda di halaman Choose Your Style atau Ubah preferensi. Foto referensi hairstyle wanita: vocabineer.com &amp; 3 lembar referensi pengguna; foto hairstyle pria: 30 Men's Hairstyle Ideas (referensi pengguna).</p>
     </div>`;
   }
 
@@ -1641,6 +1661,20 @@
       track('catalog_filter', { filter: state.catalogFilter || 'all' });
       persist(); render({ scroll: false });
     },
+    'filter-gender': (el) => {
+      state.catalogGender = el.dataset.filter || '';
+      track('catalog_filter', { gender: state.catalogGender || 'all' });
+      persist(); render({ scroll: false });
+    },
+    'pick-gender': (el) => {
+      const g = el.dataset.value === 'male' ? 'male' : 'female';
+      if (state.prefs.gender === g) return;
+      state.prefs.gender = g;
+      persist();
+      if (state.analysis) recompute();
+      track('gender_pick', { gender: g });
+      render({ scroll: false });
+    },
     'choose-mode': (el) => {
       const mode = el.dataset.mode;
       if (!L.analysis[mode]) return;
@@ -1671,6 +1705,7 @@
     },
     'pick-pref': (el) => {
       const k = el.dataset.key;
+      if (k === 'gender') { state.prefs.gender = el.dataset.value === 'male' ? 'male' : 'female'; persist(); render({ scroll: false }); return; }
       state.prefs[k] = state.prefs[k] === el.dataset.value ? '' : el.dataset.value; // klik lagi = batalkan
       persist(); render({ scroll: false });
     },
@@ -1860,7 +1895,7 @@
       colors: [Object.assign(Engine.hexMeta('#a61e3f'), { role: 'lip', share: 1 }), Object.assign(Engine.hexMeta('#d9a08a'), { role: 'umum', share: 0.45 }), Object.assign(Engine.hexMeta('#b98a6e'), { role: 'umum', share: 0.3 })],
       style: 'soft', lipColor: Engine.hexMeta('#a61e3f'), confidence: 0.82
     };
-    const basePrefs = { hairType: 'wavy', hairLength: 'long', occasion: 'wedding', stylePreference: 'elegant' };
+    const basePrefs = { gender: 'female', hairType: 'wavy', hairLength: 'long', occasion: 'wedding', stylePreference: 'elegant' };
     state = freshState();
     uploads = {}; lastErrors = {}; showPrefErrors = false; busyAnalyzing = false;
     state.analysisType = 'complete';

@@ -633,7 +633,11 @@
     const { analysisType, analysis, prefs, catalog, config } = params;
     const weights = (config && config.weights && config.weights[analysisType]) || {};
     const threshold = config && typeof config.threshold === 'number' ? config.threshold : 60;
-    const active = catalog.hairstyles.filter((h) => h.active !== false);
+    const allActive = catalog.hairstyles.filter((h) => h.active !== false);
+    // ATURAN GENDER KETAT: pria hanya menerima hairstyle pria, wanita hanya menerima hairstyle wanita.
+    // Bila prefs.gender kosong, default 'female' (tidak pernah mencampur pria & wanita).
+    const genderPref = (prefs && prefs.gender) || 'female';
+    const active = allActive.filter((h) => (h.gender || 'female') === genderPref);
     const labels = catalog.labels;
     // ATURAN PANJANG RAMBUT KETAT: bila pengguna memilih panjang rambut (Short/Medium/Long),
     // hanya hairstyle yang tag panjangnya memuat pilihan tersebut yang boleh direkomendasikan
@@ -730,6 +734,7 @@
     let note = '';
     if (closestMode) {
       const parts = [];
+      if (labels.gender && labels.gender[genderPref]) parts.push('untuk ' + labels.gender[genderPref]);
       if (prefs.hairType && labels.hairType[prefs.hairType]) parts.push(labels.hairType[prefs.hairType] + ' hair');
       if (prefs.hairLength && labels.hairLength[prefs.hairLength]) parts.push('panjang ' + labels.hairLength[prefs.hairLength].toLowerCase());
       if (prefs.occasion && labels.occasion[prefs.occasion]) parts.push('acara ' + labels.occasion[prefs.occasion]);

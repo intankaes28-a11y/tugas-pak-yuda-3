@@ -112,7 +112,7 @@ td b { color: #0b1f3a; }
       <div class="flow"><span class="ok">Pilih mode: Outfit / Makeup / Complete Look</span><i>&rarr;</i><span class="ok">Unggah foto atau ambil dengan kamera</span><i>&rarr;</i><span class="hl">Model AI menganalisis otomatis (&plusmn;0,5 dtk inferensi)</span><i>&rarr;</i><span class="ok">3 gaya rambut + alasan</span><i>&rarr;</i><span class="ok">Detail, produk Dyson, tutorial</span><i>&rarr;</i><span class="ok">Simpan favorit / klik View Dyson Product</span></div>
       <ul>
         <li><b>Tanpa hambatan:</b> rekomendasi muncul otomatis segera setelah foto siap; tidak ada formulir wajib.</li>
-        <li><b>Personalisasi opsional:</b> Ubah preferensi (hair type, hair length, occasion, style preference) menghitung ulang skor. <b>Hair Length ketat:</b> rambut panjang hanya merekomendasikan gaya panjang, rambut pendek hanya gaya pendek (termasuk alternatif terdekat).</li>
+        <li><b>Personalisasi opsional:</b> Ubah preferensi (hair type, hair length, occasion, style preference) menghitung ulang skor. <b>Hair Length ketat:</b> rambut panjang hanya merekomendasikan gaya panjang, rambut pendek hanya gaya pendek (termasuk alternatif terdekat). <b>Gender ketat:</b> pengguna pria hanya menerima hairstyle pria (30 gaya), pengguna wanita hanya hairstyle wanita (40 gaya)—tidak pernah tercampur.</li>
         <li><b>Transparan &amp; dapat dikoreksi:</b> warna dominan, gaya, keyakinan, metadata model AI ditampilkan dan bisa diperbaiki pengguna.</li>
         <li><b>Dua role:</b> konsumen (tanpa akun) dan admin (bobot, ambang batas, katalog, funnel).</li>
       </ul>
@@ -130,12 +130,12 @@ td b { color: #0b1f3a; }
 <!-- 4 FITUR -->
 <div class="slide">
   <div class="k">3 &middot; Fitur Utama (alur end-to-end)</div>
-  <h1>12 fitur, 40 gaya rambut, 4 produk Dyson, 13 aksesori</h1>
+  <h1>12 fitur, 70 gaya rambut (40 wanita + 30 pria), 4 produk Dyson, 13 aksesori</h1>
   <div class="cols">
     <div>
       <table>
         <tr><th>Fitur</th><th>Ringkasan</th></tr>
-        <tr><td>Homepage &amp; Katalog</td><td>Hero foto Dyson, 3 langkah, katalog 40 gaya + foto referensi, filter acara, label &ldquo;Cocok dengan outfit/makeup&rdquo;</td></tr>
+        <tr><td>Homepage &amp; Katalog</td><td>Hero foto Dyson, 3 langkah, katalog 70 gaya + foto referensi, filter acara, label &ldquo;Cocok dengan outfit/makeup&rdquo;</td></tr>
         <tr><td>Pilih jenis analisis</td><td>Match My Outfit / Makeup / Complete Look (1 atau 2 foto)</td></tr>
         <tr><td>Unggah &amp; Kamera</td><td>Drag &amp; drop, file picker, kamera <i>getUserMedia</i> (jepret, ganti kamera, Esc); validasi format/ukuran/resolusi/kualitas</td></tr>
         <tr><td>Analisis AI otomatis</td><td>Langsung ke halaman hasil; gagal &rarr; pesan + <i>Try Again</i></td></tr>
@@ -148,7 +148,7 @@ td b { color: #0b1f3a; }
     </div>
     <div style="flex:.82">
       <img class="shot" src="../laporan/img/03-katalog.png" alt="Katalog" style="max-height:118mm; width:auto; display:block; margin:0 auto">
-      <div class="cap">Katalog Hairstyle: 40 gaya (18 lama + 22 baru dari 3 lembar referensi 2026 Viral, Top 10, 20 Peinados) + label cocok outfit/makeup.</div>
+      <div class="cap">Katalog Hairstyle: 70 gaya (40 wanita + 30 pria: 18 lama + 22 wanita dari 3 lembar referensi 2026 Viral, Top 10, 20 Peinados + 30 pria dari 30 Men Hairstyle Ideas) + label cocok outfit/makeup.</div>
     </div>
   </div>
   <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>4 / 12</span></div>
@@ -180,21 +180,21 @@ td b { color: #0b1f3a; }
 <!-- 6 EVALUASI AI -->
 <div class="slide">
   <div class="k">5 &middot; Evaluasi Fitur AI</div>
-  <h1>Model diuji pada 40 foto referensi + kontrol negatif</h1>
+  <h1>Model diuji pada 70 foto referensi + kontrol negatif</h1>
   <div class="stat">
-    <div><span>37/40</span><small>wajah terdeteksi BlazeFace (92.5%)</small></div>
+    <div><span>67/70</span><small>wajah terdeteksi BlazeFace (95.7%)</small></div>
     <div><span>0</span><small>wajah pada kontrol negatif (gambar tanpa wajah)</small></div>
-    <div><span>453 ms</span><small>rata-rata inferensi/foto (CPU; maks. 589 ms)</small></div>
+    <div><span>515 ms</span><small>rata-rata inferensi/foto (CPU; maks. 751 ms)</small></div>
     <div><span>17/17 &middot; 21/21</span><small>profil makeup &amp; outfit dikenali benar; noise ±0,08: 99% (makeup) &amp; 97,7% (outfit)</small></div>
   </div>
   <div class="cols">
     <div>
       <table>
         <tr><th>Aspek</th><th>Hasil &amp; interpretasi</th></tr>
-        <tr><td>Deteksi wajah</td><td>37/40 lulus; 4 foto (termasuk <i>space-buns</i>) gagal karena wajah kecil/terbayang &rarr; ditandai sebagai peringatan, pengguna dapat mengunggah ulang atau mengoreksi manual.</td></tr>
+        <tr><td>Deteksi wajah</td><td>67/70 lulus; 3 foto (<i>space-buns</i>, <i>korean-low-ponytail</i>, <i>claw-clip</i>) gagal karena wajah kecil/terbayang &rarr; ditandai sebagai peringatan, pengguna dapat mengunggah ulang atau mengoreksi manual.</td></tr>
         <tr><td>Kontrol negatif</td><td>0 wajah &rarr; model tidak mengarang wajah pada gambar non-wajah.</td></tr>
-        <tr><td>Klasifikasi 17 gaya makeup</td><td>Profil ideal <b>17/17</b> benar; noise fitur ±0,08 &rarr; <b>99%</b> (673/680). 40 foto referensi terklasifikasi ke 11 gaya berbeda (igari 13, latte 9, natural 5, vanilla 4, korean 4, lainnya 5).</td></tr>
-        <tr><td>Klasifikasi 21 gaya outfit + 21 potongan</td><td>Profil ideal <b>21/21</b> benar; noise fitur ±0,08 &rarr; <b>97,7%</b> (821/840). 40 potret terklasifikasi ke 11 gaya (romantic-minimal 8, old-money 8, baddie 7, y2k 4, stockholm 3, city-girl 3, preppy 3, lainnya 4); 30/40 memakai suara label pakaian MobileNet. Potongan outfit memberi bonus +8 poin pada gaya yang cocok (diuji).</td></tr>
+        <tr><td>Klasifikasi 17 gaya makeup</td><td>Profil ideal <b>17/17</b> benar; noise fitur ±0,08 &rarr; <b>99%</b> (673/680). 70 foto referensi terklasifikasi ke 11 gaya berbeda (igari 28, latte 21, natural 8, vanilla 4, korean 4, lainnya 5).</td></tr>
+        <tr><td>Klasifikasi 21 gaya outfit + 21 potongan</td><td>Profil ideal <b>21/21</b> benar; noise fitur ±0,08 &rarr; <b>97,7%</b> (821/840). 40 potret terklasifikasi ke 11 gaya (stockholm 22, baddie 11, old-money 10, romantic-minimal 8, sporty-luxe 6, y2k 4, city-girl 3, preppy 3, lainnya 3); 56/70 memakai suara label pakaian MobileNet. Potongan outfit memberi bonus +8 poin pada gaya yang cocok (diuji).</td></tr>
       </table>
     </div>
     <div style="flex:.72">
@@ -208,12 +208,12 @@ td b { color: #0b1f3a; }
 <!-- 7 PENGUJIAN -->
 <div class="slide">
   <div class="k">6 &middot; Pengujian &amp; Kualitas</div>
-  <h1>278 pemeriksaan otomatis lulus, tanpa error JavaScript</h1>
+  <h1>324 pemeriksaan otomatis lulus, tanpa error JavaScript</h1>
   <div class="cols">
     <div>
       <table>
         <tr><th>Suite</th><th>Fokus</th><th>Jumlah</th><th>Hasil</th></tr>
-        <tr><td>Unit mesin</td><td>Katalog 40 gaya, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi 540 kombinasi (termasuk aturan panjang rambut ketat), preferensi kosong, sinyal AI</td><td>169</td><td><b>169 lulus</b></td></tr>
+        <tr><td>Unit mesin</td><td>Katalog 70 gaya, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi 540 kombinasi (termasuk aturan panjang rambut ketat & pemisahan gender), preferensi kosong, sinyal AI</td><td>214</td><td><b>214 lulus</b></td></tr>
         <tr><td>E2E alur web</td><td>Homepage &rarr; katalog &rarr; pilih mode &rarr; upload &rarr; otomatis &rarr; koreksi &rarr; preferensi &rarr; favorit &rarr; tutorial &rarr; finish &rarr; admin &rarr; guard</td><td>73</td><td><b>73 lulus</b></td></tr>
         <tr><td>E2E kamera</td><td>Izin, pratinjau, batal/Esc, jepret, ambil ulang, analisis otomatis (kamera palsu Chrome)</td><td>23</td><td><b>23 lulus</b></td></tr>
         <tr><td>E2E fitur AI</td><td>Model nyata via <code>http://localhost</code>: wajah terdeteksi, metadata model, outfit, hasil</td><td>13</td><td><b>13 lulus</b></td></tr>
@@ -276,7 +276,7 @@ td b { color: #0b1f3a; }
         <tr><td>&ldquo;buatkan saya websitenya&rdquo;</td><td>Aplikasi web statis lengkap + 126 tes awal</td></tr>
         <tr><td>&ldquo;buat agar dapat mengakses kamera&hellip;&rdquo;</td><td>Modal kamera getUserMedia + 23 tes kamera</td></tr>
         <tr><td>&ldquo;setelah mengunggah foto atau berfoto langsung muncul rekomendasi&rdquo;</td><td>Analisis otomatis &rarr; langsung halaman hasil; preferensi opsional</td></tr>
-        <tr><td>Gambar 20 gaya + &ldquo;mana yang cocok&rdquo;</td><td>Katalog 40 gaya (18 lama + 22 baru) + foto + label outfit/makeup</td></tr>
+        <tr><td>Gambar 20 gaya + &ldquo;mana yang cocok&rdquo;</td><td>Katalog 70 gaya (40 wanita + 30 pria) + foto + label outfit/makeup</td></tr>
         <tr><td>&ldquo;lanjutkan sesuai soal UAS&rdquo;</td><td>MobileNet + BlazeFace, evaluasi AI, laporan, slide, log, git</td></tr>
       </table>
     </div>
@@ -305,9 +305,9 @@ td b { color: #0b1f3a; }
     <div>
       <ul>
         <li><b>Masalah bisnis terjawab:</b> Dyson AI StyleMatch mengubah foto outfit/makeup menjadi 3 rekomendasi gaya rambut beralasan + produk Dyson + tutorial &mdash; menutup celah <i>product discovery</i>.</li>
-        <li><b>Opsi A terpenuhi:</b> fitur AI berjalan nyata (TensorFlow.js MobileNet + BlazeFace + 17 gaya makeup + 21 gaya outfit + mesin aturan), dievaluasi kuantitatif (92.5% deteksi wajah, 0 deteksi palsu, 17/17 profil makeup, 21/21 profil outfit, 97,7&ndash;99% noise ±0,08, 453 ms).</li>
+        <li><b>Opsi A terpenuhi:</b> fitur AI berjalan nyata (TensorFlow.js MobileNet + BlazeFace + 17 gaya makeup + 21 gaya outfit + mesin aturan), dievaluasi kuantitatif (95.7% deteksi wajah, 0 deteksi palsu, 17/17 profil makeup, 21/21 profil outfit, 97,7&ndash;99% noise ±0,08, 515 ms).</li>
         <li><b>Kelengkapan sistem:</b> 12 fitur, dua role (pengguna &amp; admin), dashboard funnel, favorit, penanganan error, privasi.</li>
-        <li><b>Kualitas:</b> 278 pemeriksaan otomatis lulus (169 unit, 73 e2e, 23 kamera, 13 AI), tanpa error JavaScript.</li>
+        <li><b>Kualitas:</b> 324 pemeriksaan otomatis lulus (214 unit, 74 e2e, 23 kamera, 13 AI), tanpa error JavaScript.</li>
         <li><b>Dampak terukur:</b> target K1 4%&rarr;9&ndash;10%, K2 12&rarr;&le;3 menit, K3 58%&rarr;&le;42%, K4 &ge;20%, K5 &minus;30% tiket CS.</li>
       </ul>
     </div>
