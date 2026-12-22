@@ -532,11 +532,15 @@
       const styleHit = analysis.outfit.style && h.outfitStyles.includes(analysis.outfit.style) ? 1 : 0.2;
       out.outfit = { score: 0.45 * colorScore + 0.55 * styleHit, colorScore, styleHit };
     }
-    if (useMakeup) {
+    // Kecocokan makeup hanya untuk hairstyle yang punya tag makeup (gaya wanita).
+    // Hairstyle pria (makeupStyles kosong) tidak dinilai/dicocokkan dengan makeup sama sekali.
+    if (useMakeup && Array.isArray(h.makeupStyles) && h.makeupStyles.length > 0) {
       const styleHit = analysis.makeup.style && h.makeupStyles.includes(analysis.makeup.style) ? 1 : 0.2;
       let lipHit = 0.5;
       if (analysis.makeup.lipColor) lipHit = h.palettes.includes(analysis.makeup.lipColor.palette) ? 1 : 0.3;
       out.makeup = { score: 0.6 * styleHit + 0.4 * lipHit, styleHit, lipHit };
+    } else {
+      out.makeup = null;
     }
 
     // Preferensi bersifat opsional: bila tidak diisi, faktor dinilai netral (0.6)

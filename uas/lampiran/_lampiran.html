@@ -627,7 +627,7 @@ makeup, 21 gaya outfit + 21 potongan, rekomendasi, aturan panjang rambut
 ketat, integrasi sinyal AI)</td>
 <td><code>site/tests/engine.test.html</code></td>
 <td>169</td>
-<td>214 lulus</td>
+<td>219 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
@@ -658,8 +658,8 @@ model AI fallback)</td>
 <tr>
 <td><strong>Total pemeriksaan otomatis</strong></td>
 <td>—</td>
-<td><strong>324</strong></td>
-<td><strong>324 lulus, 0 gagal</strong></td>
+<td><strong>329</strong></td>
+<td><strong>329 lulus, 0 gagal</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1020,7 +1020,7 @@ gaya; hasil rekomendasi &amp; analisis tetap benar</td>
 <td>70 kartu, 70 foto termuat, 70 nama sesuai; unit test memeriksa
 <code>curly-hair</code>/<code>afro</code> tidak ada di katalog; evaluasi
 AI 67/70 wajah (95.7%), 0 deteksi palsu</td>
-<td>Lulus (unit 214, e2e 74, kamera 23, AI 13)</td>
+<td>Lulus (unit 219, e2e 74, kamera 23, AI 13)</td>
 </tr>
 <tr>
 <td>TC-37</td>
@@ -1078,7 +1078,7 @@ utuh, metadata lengkap seperti gaya wanita (deskripsi, 21 gaya outfit,
 preferensi, Dyson, langkah, tips)</td>
 <td>30 kartu pria, 30 foto pria termuat, nama unik, cakupan gaya
 makeup/outfit tetap ≥ 4; rekomendasi pria selalu 3 kartu</td>
-<td>Lulus (unit 214 + e2e 74)</td>
+<td>Lulus (unit 219 + e2e 74)</td>
 </tr>
 <tr>
 <td>TC-41</td>
@@ -1104,6 +1104,21 @@ wanita, Semua 70</td>
 grup (gender + 4 preferensi), filter katalog Pria 30 / Wanita 40 / Semua
 70, setiap kartu berlabel Pria/Wanita</td>
 <td>Lulus (e2e #02e1, #04, #25–28)</td>
+</tr>
+<tr>
+<td>TC-43</td>
+<td>Hairstyle pria tanpa kecocokan makeup</td>
+<td>Periksa 30 hairstyle pria di katalog/detail; jalankan mode Makeup
+&amp; Complete Look dengan gender Pria; coba pilih Match My Makeup saat
+gender Pria</td>
+<td>Hairstyle pria tidak punya tag makeup; faktor makeup diabaikan (skor
+identik untuk makeup natural/gyaru/baddie); rekomendasi pria tidak
+memuat alasan makeup; Match My Makeup tidak tersedia untuk pria; wanita
+tetap memakai kecocokan makeup</td>
+<td>30/30 pria makeupStyles kosong; 40/40 wanita punya tag makeup; 3 tes
+baru lulus (mode makeup pria identik, alasan tanpa makeup, wanita tetap
+memakai makeup); tombol Match My Makeup nonaktif untuk pria</td>
+<td>Lulus (unit 219 + e2e 74)</td>
 </tr>
 </tbody>
 </table>

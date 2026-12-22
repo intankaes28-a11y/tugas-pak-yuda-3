@@ -837,13 +837,16 @@
         </div>
       </div>
       <div class="choice-grid">
-        ${modes.map((m) => `<button class="choice-card" data-action="choose-mode" data-mode="${m.key}">
+        ${modes.map((m) => {
+          const disabled = m.key === 'makeup' && state.prefs.gender === 'male';
+          return `<button class="choice-card" ${disabled ? 'disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"' : `data-action="choose-mode" data-mode="${m.key}"`}>
           <span class="mode-ico ${m.ico}">${m.icon}</span>
           <h3>${L.analysis[m.key].title}</h3>
           <p>${L.analysis[m.key].desc}</p>
           <span class="need">${m.need.map((n) => `<span>${I.check} ${n}</span>`).join('')}</span>
-          <span class="go">Pilih &amp; unggah foto ${I.arrowRight}</span>
-        </button>`).join('')}
+          <span class="go">${disabled ? 'Tidak tersedia untuk gaya pria — hairstyle pria tidak dicocokkan dengan makeup' : `Pilih &amp; unggah foto ${I.arrowRight}`}</span>
+        </button>`;
+        }).join('')}
       </div>
       <div class="action-bar"><a class="link-back" href="#/home">${I.arrowLeft} Kembali ke Homepage</a></div>
     </div>`;
@@ -1109,7 +1112,7 @@
         </div>
       </div>`;
     }
-    if (a.makeup) {
+    if (a.makeup && state.prefs.gender !== 'male') {
       const m = a.makeup;
       cards += `<div class="card attr-card">
         <div class="attr-head"><h3>${I.brush} Analisis Makeup</h3>${conf(m.confidence)}</div>
@@ -1243,7 +1246,7 @@
     return `<div class="suit-grid">
       <div><span class="suit-label">Untuk</span><div class="suit-tags"><span class="tag tag-gender">${esc((L.gender && L.gender[h.gender]) || 'Wanita')}</span></div></div>
       <div><span class="suit-label">Cocok dengan outfit</span><div class="suit-tags">${h.outfitStyles.map((k) => `<span class="tag tag-outfit">${esc(L.outfitStyle[k])}</span>`).join('')}</div></div>
-      <div><span class="suit-label">Cocok dengan makeup</span><div class="suit-tags">${h.makeupStyles.map((k) => `<span class="tag tag-makeup">${esc(L.makeupStyle[k])}</span>`).join('')}</div></div>
+      ${(h.makeupStyles && h.makeupStyles.length) ? `<div><span class="suit-label">Cocok dengan makeup</span><div class="suit-tags">${h.makeupStyles.map((k) => `<span class="tag tag-makeup">${esc(L.makeupStyle[k])}</span>`).join('')}</div></div>` : ''}
       <div><span class="suit-label">Acara</span><div class="suit-tags">${h.occasions.map((k) => `<span class="tag tag-occ">${esc(L.occasion[k])}</span>`).join('')}</div></div>
       <div><span class="suit-label">Jenis &amp; panjang rambut</span><div class="suit-tags">${h.hairTypes.map((k) => `<span class="tag">${esc(L.hairType[k])}</span>`).join('')}${h.hairLengths.map((k) => `<span class="tag">${esc(L.hairLength[k])}</span>`).join('')}</div></div>
       <div><span class="suit-label">Preferensi gaya</span><div class="suit-tags">${h.stylePrefs.map((k) => `<span class="tag">${esc(L.stylePreference[k])}</span>`).join('')}</div></div>
@@ -1670,14 +1673,19 @@
       const g = el.dataset.value === 'male' ? 'male' : 'female';
       if (state.prefs.gender === g) return;
       state.prefs.gender = g;
+      // Mode makeup tidak berlaku untuk pria: bila sedang di mode itu, mulai ulang pilihan mode.
+      if (g === 'male' && state.analysisType === 'makeup') {
+        state.analysisType = null; state.analysis = null; state.rawAnalysis = null; state.recommendations = null; state.analyzingError = null;
+        cancelAutoAnalysis(); uploads = {}; lastErrors = {};
+      } else if (state.analysis) { recompute(); }
       persist();
-      if (state.analysis) recompute();
       track('gender_pick', { gender: g });
       render({ scroll: false });
     },
     'choose-mode': (el) => {
       const mode = el.dataset.mode;
       if (!L.analysis[mode]) return;
+      if (mode === 'makeup' && state.prefs.gender === 'male') { toast('Match My Makeup tidak tersedia untuk gaya pria — hairstyle pria tidak dicocokkan dengan makeup. Pilih Match My Outfit atau Match My Complete Look.', 'warn'); return; }
       cancelAutoAnalysis();
       if (state.analysisType !== mode) { uploads = {}; lastErrors = {}; }
       state.analysisType = mode;

@@ -29,7 +29,7 @@
         const accOk = (h.accessoryIds || []).every((a) => C.accessories.some((x) => x.id === a));
         ok('katalog ' + h.id + ': field lengkap',
           h.name && h.description && h.highlight && h.deviceId && C.devices.some((d) => d.id === h.deviceId) && accOk &&
-          h.palettes.length && h.outfitStyles.length && h.makeupStyles.length && h.hairTypes.length && h.hairLengths.length &&
+          h.palettes.length && h.outfitStyles.length && (h.gender === 'male' ? (Array.isArray(h.makeupStyles) && h.makeupStyles.length === 0) : h.makeupStyles.length >= 1) && h.hairTypes.length && h.hairLengths.length &&
           h.occasions.length && h.stylePrefs.length && h.steps.length >= 3 && h.steps.length <= 6 && h.tips.length >= 2);
         ok('katalog ' + h.id + ': tag valid',
           h.palettes.every((p) => labels.palette[p]) && h.outfitStyles.every((p) => labels.outfitStyle[p]) &&
@@ -291,6 +291,27 @@
       const maleTricky = E.recommend({ analysisType: 'complete', analysis, prefs: { gender: 'male', hairType: 'curly', hairLength: 'short', occasion: 'party', stylePreference: 'glamorous' }, catalog: { hairstyles: C.hairstyles, labels }, config: E.cloneConfig(C.defaultConfig) });
       ok('gender ketat di mode Alternatif Terdekat: pengguna pria tetap hanya menerima hairstyle pria (30 pria, 0 wanita)',
         maleTricky.items.length > 0 && maleTricky.items.every((i) => byId.get(i.hairstyleId).gender === 'male'), maleTricky.items.map((i) => i.hairstyleId));
+      /* ---------- 9d. Hairstyle pria tanpa kecocokan makeup ---------- */
+      ok('pria tanpa makeup: semua 30 hairstyle pria ber-tag makeup kosong; 40 hairstyle wanita tetap punya tag makeup',
+        C.hairstyles.filter((h) => h.gender === 'male').every((h) => Array.isArray(h.makeupStyles) && h.makeupStyles.length === 0) &&
+        C.hairstyles.filter((h) => h.gender === 'female').every((h) => Array.isArray(h.makeupStyles) && h.makeupStyles.length >= 1));
+      const maleBasePrefs = { gender: 'male', hairType: '', hairLength: '', occasion: '', stylePreference: '' };
+      const maleMakeupNatural = E.recommend({ analysisType: 'makeup', analysis: { outfit: null, makeup: Object.assign({}, analysis.makeup, { style: 'natural' }) }, prefs: maleBasePrefs, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      const maleMakeupGyaru = E.recommend({ analysisType: 'makeup', analysis: { outfit: null, makeup: Object.assign({}, analysis.makeup, { style: 'gyaru' }) }, prefs: maleBasePrefs, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      const maleMakeupBaddie = E.recommend({ analysisType: 'makeup', analysis: { outfit: null, makeup: Object.assign({}, analysis.makeup, { style: 'baddie' }) }, prefs: maleBasePrefs, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      ok('pria: mode Makeup memakai 3 hairstyle pria dan hasilnya identik apa pun gaya makeup (faktor makeup diabaikan)',
+        maleMakeupNatural.items.length === 3 && maleMakeupNatural.items.every((i) => byId.get(i.hairstyleId).gender === 'male') &&
+        JSON.stringify(maleMakeupNatural.items.map((i) => [i.hairstyleId, i.score])) === JSON.stringify(maleMakeupGyaru.items.map((i) => [i.hairstyleId, i.score])) &&
+        JSON.stringify(maleMakeupNatural.items.map((i) => [i.hairstyleId, i.score])) === JSON.stringify(maleMakeupBaddie.items.map((i) => [i.hairstyleId, i.score])),
+        { natural: maleMakeupNatural.items.map((i) => [i.hairstyleId, i.score]), gyaru: maleMakeupGyaru.items.map((i) => [i.hairstyleId, i.score]) });
+      ok('pria: alasan rekomendasi tidak pernah menyebut makeup/riasan/bibir',
+        maleMakeupNatural.items.every((i) => i.reasons.every((r) => !/(makeup|riasan|bibir|lipstik|lipstik|gloss|blush|smoky|shimmer)/i.test(r))),
+        maleMakeupNatural.items.map((i) => i.reasons));
+      const maleComplete = E.recommend({ analysisType: 'complete', analysis, prefs: maleBasePrefs, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      ok('pria: mode Complete Look tetap 3 hairstyle pria tanpa alasan makeup', maleComplete.items.length === 3 && maleComplete.items.every((i) => byId.get(i.hairstyleId).gender === 'male' && i.reasons.every((r) => !/(makeup|riasan|bibir|lipstik|gloss|blush|smoky|shimmer)/i.test(r))), maleComplete.items.map((i) => i.reasons));
+      const femaleMakeup = E.recommend({ analysisType: 'makeup', analysis: { outfit: null, makeup: analysis.makeup }, prefs: { gender: 'female', hairType: '', hairLength: '', occasion: '', stylePreference: '' }, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      ok('wanita: kecocokan makeup tetap dipakai (rekomendasi wanita memuat alasan makeup)',
+        femaleMakeup.items.length === 3 && femaleMakeup.items.some((i) => i.reasons.some((r) => /(makeup|riasan|bibir|lipstik)/i.test(r))), femaleMakeup.items.map((i) => i.reasons));
       const femaleOnlyCatalog = C.hairstyles.filter((h) => h.gender === 'female').slice(0, 5);
       const maleWithFemaleCatalog = E.recommend({ analysisType: 'outfit', analysis: { outfit: analysis.outfit, makeup: null }, prefs: { gender: 'male', hairType: '', hairLength: '', occasion: '', stylePreference: '' }, catalog: { hairstyles: femaleOnlyCatalog, labels }, config: C.defaultConfig });
       ok('gender ketat: bila katalog hanya berisi gaya wanita, pengguna pria tidak diberi gaya wanita (0 item + catatan)',
