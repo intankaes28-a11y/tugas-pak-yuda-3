@@ -22,12 +22,12 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 
 ## 2. Ringkasan Aplikasi
 
-**Dyson AI StyleMatch** mengubah foto outfit/makeup konsumen menjadi **3 rekomendasi gaya rambut** (dari 50 gaya populer) beserta alasan, **produk Dyson** + aksesori, dan **panduan styling**.
+**Dyson AI StyleMatch** mengubah foto outfit/makeup konsumen menjadi **3 rekomendasi gaya rambut** (dari 40 gaya populer) beserta alasan, **produk Dyson** + aksesori, dan **panduan styling**.
 
 - **Alur:** pilih mode (Outfit / Makeup / Complete Look) → unggah foto atau **ambil foto dengan kamera** → analisis berjalan **otomatis** → 3 rekomendasi langsung tampil → detail → tutorial → simpan favorit / klik *View Dyson Product*.
 - **Opsi opsional:** *Ubah preferensi* (hair type, hair length, occasion, style preference) dan *Koreksi hasil analisis AI* (warna, gaya outfit/makeup, lipstik).
 - **Role:** Pengguna (tanpa akun, favorit di `localStorage`) dan **Admin** (`#/admin`, sandi demo `admin123`: bobot 6 faktor per jenis analisis, ambang batas, status katalog, statistik funnel).
-- **Halaman:** Homepage (hero foto Dyson), Katalog 50 gaya, Choose Your Style, Upload/Kamera, Analisis, Hasil, Detail, Tutorial, Favorites, Finish, Preferensi, Kebijakan Privasi, Admin.
+- **Halaman:** Homepage (hero foto Dyson), Katalog 40 gaya, Choose Your Style, Upload/Kamera, Analisis, Hasil, Detail, Tutorial, Favorites, Finish, Preferensi, Kebijakan Privasi, Admin.
 
 ### Fitur AI (Opsi A — nyata, di browser)
 
@@ -42,7 +42,7 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 
 Library & model di-host lokal di `site/vendor/` (tanpa CDN): `tf.min.js` 4.20, `models/mobilenet` (1,8 MB), `models/blazeface` (0,45 MB). Inferensi 100% di browser; **foto tidak diunggah ke server**.
 
-**Hasil evaluasi AI** (50 foto referensi + kontrol negatif): wajah terdeteksi **46/50 (92%)**; kontrol negatif **0 wajah**; rata-rata inferensi **478 ms** (CPU, maks. 594 ms); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680); klasifikasi 21 gaya outfit: profil ideal **21/21** benar, noise ±0,08 → **97,7%** (821/840); 50 foto referensi terklasifikasi ke 11 gaya makeup & 11 gaya outfit berbeda (38/50 foto memakai suara label pakaian MobileNet, 12/50 profil warna saja). Detail: `uas/lampiran/Hasil_Evaluasi_AI.md`.
+**Hasil evaluasi AI** (40 foto referensi + kontrol negatif): wajah terdeteksi **37/40 (92.5%)**; kontrol negatif **0 wajah**; rata-rata inferensi **453 ms** (CPU, maks. 589 ms); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680); klasifikasi 21 gaya outfit: profil ideal **21/21** benar, noise ±0,08 → **97,7%** (821/840); 40 foto referensi terklasifikasi ke 10 gaya makeup & 11 gaya outfit berbeda (38/40 foto memakai suara label pakaian MobileNet, 10/40 profil warna saja). Detail: `uas/lampiran/Hasil_Evaluasi_AI.md`.
 
 ## 3. Menjalankan Aplikasi
 
@@ -155,7 +155,7 @@ Catatan: Vercel **tidak memerlukan SSH key** untuk deploy dari GitHub — koneks
 
 ## 8. Kredit & Lisensi Aset
 
-- **Foto referensi 50 hairstyle** (`site/assets/hairstyles/*.jpg`): 18 foto lama dari vocabineer.com - infografis *Popular Hairstyle Names for Women*; 32 foto gaya baru diambil dari tile utuh 3 lembar referensi pengguna (2026 Viral Hairstyle Ideas, Top 10 Hairstyles, 20 Peinados para cabello corto lacio), di-upscale 4× dengan Real-ESRGAN, lalu ditempatkan utuh di kanvas 300×300 berlatar blur agar tidak ada rambut yang terpotong. Kredit tercantum di footer & katalog; untuk komersial ganti dengan aset berlisensi sendiri.
+- **Foto referensi 40 hairstyle** (`site/assets/hairstyles/*.jpg`): 18 foto lama dari vocabineer.com - infografis *Popular Hairstyle Names for Women*; 22 foto gaya baru diambil dari tile utuh 3 lembar referensi pengguna (2026 Viral Hairstyle Ideas, Top 10 Hairstyles, 20 Peinados para cabello corto lacio), di-upscale 4× dengan Real-ESRGAN, lalu ditempatkan utuh di kanvas 300×300 berlatar blur agar tidak ada rambut yang terpotong. Kredit tercantum di footer & katalog; untuk komersial ganti dengan aset berlisensi sendiri.
 - **Background hero** (`site/assets/hero-bg.jpg`): disusun dari foto kampanye Dyson Corrale (diedit/diperluas menjadi 1920×700) untuk keperluan demo edukasi; bukan situs resmi Dyson.
 - **Model AI**: MobileNet (Google, Apache-2.0) & BlazeFace (Google, Apache-2.0) via TensorFlow.js Hub.
 - **Ikon produk Dyson**: ilustrasi SVG generik buatan sendiri, bukan foto produk resmi.

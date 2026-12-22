@@ -52,7 +52,7 @@
   </table>
 
   <h2>1.4 Tujuan aplikasi</h2>
-  <p><b>Dyson AI StyleMatch</b> adalah aplikasi web yang mengubah foto outfit/makeup konsumen menjadi <b>tiga rekomendasi gaya rambut</b> (dari 50 gaya populer) beserta alasan kecocokan, <b>produk Dyson</b> yang direkomendasikan, dan <b>panduan styling</b> langkah demi langkah. Tujuan spesifiknya:</p>
+  <p><b>Dyson AI StyleMatch</b> adalah aplikasi web yang mengubah foto outfit/makeup konsumen menjadi <b>tiga rekomendasi gaya rambut</b> (dari 40 gaya populer) beserta alasan kecocokan, <b>produk Dyson</b> yang direkomendasikan, dan <b>panduan styling</b> langkah demi langkah. Tujuan spesifiknya:</p>
   <ul>
     <li><b>Tujuan 1 &mdash; Relevansi:</b> memberi rekomendasi yang merujuk data pengguna (warna outfit, gaya makeup, preferensi rambut/acara) sehingga konsumen merasa dikenali kebutuhannya.</li>
     <li><b>Tujuan 2 &mdash; Kecepatan:</b> rekomendasi muncul otomatis segera setelah foto diunggah atau diambil dengan kamera (&lt; 10 detik, tanpa formulir wajib).</li>
@@ -90,7 +90,7 @@
   <h2>2.4 Daftar fitur (kebutuhan fungsional utama)</h2>
   <table>
     <tr><th style="width:6%">No</th><th style="width:30%">Fitur</th><th>Ringkasan kebutuhan</th></tr>
-    <tr><td>F1</td><td>Homepage &amp; Katalog</td><td>Hero, 3 langkah cara kerja, pemilih mode, contoh hasil; katalog 50 gaya (18 gaya lama + 32 gaya baru dari 3 lembar referensi pengguna; tanpa Curly Hair &amp; Afro) dengan foto referensi, filter acara, dan label &ldquo;Cocok dengan outfit/makeup&rdquo;.</td></tr>
+    <tr><td>F1</td><td>Homepage &amp; Katalog</td><td>Hero, 3 langkah cara kerja, pemilih mode, contoh hasil; katalog 40 gaya (18 gaya lama + 22 gaya baru dari 3 lembar referensi pengguna; tanpa Curly Hair &amp; Afro) dengan foto referensi, filter acara, dan label &ldquo;Cocok dengan outfit/makeup&rdquo;.</td></tr>
     <tr><td>F2</td><td>Pilih jenis analisis</td><td>Match My Outfit, Match My Makeup, Match My Complete Look (1 foto atau 2 foto terpisah).</td></tr>
     <tr><td>F3</td><td>Unggah / Kamera</td><td>Drag &amp; drop / file picker / kamera (getUserMedia, jepret, ganti kamera, Esc); validasi format, ukuran &le;10 MB, resolusi; deteksi kualitas (gelap, kontras rendah).</td></tr>
     <tr><td>F4</td><td>Analisis AI otomatis</td><td>Setelah foto siap, model berjalan otomatis dan rekomendasi langsung tampil; kegagalan &rarr; pesan + <i>Try Again</i>.</td></tr>
@@ -115,7 +115,7 @@
   </table>
 
   <h2>2.6 Kebutuhan data</h2>
-  <p><b>Data katalog (dummy/dikurasi):</b> 50 hairstyle (nama, deskripsi, tag gaya outfit, gaya makeup, jenis &amp; panjang rambut, acara, preferensi gaya, perangkat Dyson, aksesori, langkah, tips), 4 produk Dyson (nama, model, deskripsi, fungsi, URL), 13 aksesori. <b>Data pengguna:</b> foto (diproses di memori, tidak disimpan), preferensi &amp; hasil analisis (sessionStorage), favorit &amp; event analytics (localStorage). <b>Sumber:</b> katalog gaya disusun dari daftar gaya rambut populer (vocabineer.com, foto referensi 300&times;300) dan pengetahuan penataan rambut; produk &amp; fitur dari situs resmi Dyson Indonesia; model AI dari TensorFlow.js Hub (MobileNet, BlazeFace).</p>
+  <p><b>Data katalog (dummy/dikurasi):</b> 40 hairstyle (nama, deskripsi, tag gaya outfit, gaya makeup, jenis &amp; panjang rambut, acara, preferensi gaya, perangkat Dyson, aksesori, langkah, tips), 4 produk Dyson (nama, model, deskripsi, fungsi, URL), 13 aksesori. <b>Data pengguna:</b> foto (diproses di memori, tidak disimpan), preferensi &amp; hasil analisis (sessionStorage), favorit &amp; event analytics (localStorage). <b>Sumber:</b> katalog gaya disusun dari daftar gaya rambut populer (vocabineer.com, foto referensi 300&times;300) dan pengetahuan penataan rambut; produk &amp; fitur dari situs resmi Dyson Indonesia; model AI dari TensorFlow.js Hub (MobileNet, BlazeFace).</p>
   <div class="page-foot"><span>Laporan Proyek UAS &middot; <b>Dyson AI StyleMatch</b></span><span>Halaman 2</span></div>
 </div>
 
@@ -127,9 +127,9 @@
   <h2>3.1 Arsitektur sistem</h2>
   <div class="box blue"><b class="t">Arsitektur aplikasi (Opsi A &mdash; inferensi AI di sisi klien)</b>
   <div class="flow" style="margin-bottom:0.8mm">
-    <span class="hl">Browser pengguna</span><span>UI SPA: index.html, app.js (router hash, state, view, kamera getUserMedia), styles.css</span><span>engine.js: warna dominan, analisis makeup, mesin skoring &amp; aturan rekomendasi</span><span>ai.js + TensorFlow.js 4.20 (vendor lokal): MobileNet v1 &alpha;0,25 (1.000 kelas ImageNet) + BlazeFace (deteksi wajah)</span><span>catalog.js: 50 hairstyle, 4 produk, 13 aksesori</span><span>localStorage: favorit, konfigurasi admin, event &middot; sessionStorage: preferensi, hasil analisis</span>
+    <span class="hl">Browser pengguna</span><span>UI SPA: index.html, app.js (router hash, state, view, kamera getUserMedia), styles.css</span><span>engine.js: warna dominan, analisis makeup, mesin skoring &amp; aturan rekomendasi</span><span>ai.js + TensorFlow.js 4.20 (vendor lokal): MobileNet v1 &alpha;0,25 (1.000 kelas ImageNet) + BlazeFace (deteksi wajah)</span><span>catalog.js: 40 hairstyle, 4 produk, 13 aksesori</span><span>localStorage: favorit, konfigurasi admin, event &middot; sessionStorage: preferensi, hasil analisis</span>
   </div>
-  <div class="flow" style="margin-bottom:0"><span>Aset statis</span><span>assets/hairstyles/ (50 foto) &middot; vendor/ (tf.min.js 1,4 MB; MobileNet 1,8 MB; BlazeFace 0,45 MB) &middot; serve.ps1 / server.js (server statis lokal)</span></div>
+  <div class="flow" style="margin-bottom:0"><span>Aset statis</span><span>assets/hairstyles/ (40 foto) &middot; vendor/ (tf.min.js 1,4 MB; MobileNet 1,8 MB; BlazeFace 0,45 MB) &middot; serve.ps1 / server.js (server statis lokal)</span></div>
   </div>
   <p>Versi produksi: <code>engine.js</code> dan <code>ai.js</code> dapat dipindahkan ke backend tanpa mengubah UI karena kontrak keluarannya terpisah: <code>{colors[], style, confidence}</code> dan <code>{items[{hairstyleId, score, reasons[], closest}]}</code>.</p>
 
@@ -180,7 +180,7 @@
     <div><table>
       <tr><th>Artefak</th><th>Jumlah</th></tr>
       <tr><td>Berkas aplikasi (HTML/CSS/JS)</td><td>8 berkas inti, &plusmn;4.900 baris</td></tr>
-      <tr><td>Katalog</td><td>50 hairstyle (18 lama + 32 baru), 4 produk Dyson, 13 aksesori</td></tr>
+      <tr><td>Katalog</td><td>40 hairstyle (18 lama + 22 baru), 4 produk Dyson, 13 aksesori</td></tr>
       <tr><td>Model AI (vendor lokal)</td><td>tf.min.js 1,4 MB; MobileNet 1,8 MB (56 berkas); BlazeFace 0,45 MB; daftar kelas 34 KB</td></tr>
       <tr><td>Pengujian otomatis</td><td>169 unit &middot; 73 e2e &middot; 23 e2e kamera &middot; 13 e2e AI &middot; 1 skrip evaluasi model</td></tr>
       <tr><td>Riwayat git</td><td>6+ commit di branch <code>main</code></td></tr>
@@ -189,7 +189,7 @@
 
   <h2>4.2 Alur kerja bersama agent</h2>
   <div class="flow">
-    <span>1. Baca soal UAS (pdftotext) &amp; petakan luaran</span><i>&rarr;</i><span>2. Tulis PRD + PDF</span><i>&rarr;</i><span>3. Revisi alur sistem &amp; PRD v2</span><i>&rarr;</i><span class="hl">4. Bangun aplikasi web</span><i>&rarr;</i><span>5. Iterasi fitur (kamera, otomatis, katalog 50 gaya, foto, hero, hapus FAQ)</span><i>&rarr;</i><span>6. Tulis &amp; jalankan tes otomatis, perbaiki bug</span><i>&rarr;</i><span class="hl">7. Ganti heuristik dengan model TensorFlow.js + evaluasi</span><i>&rarr;</i><span>8. Laporan, slide, log, git</span>
+    <span>1. Baca soal UAS (pdftotext) &amp; petakan luaran</span><i>&rarr;</i><span>2. Tulis PRD + PDF</span><i>&rarr;</i><span>3. Revisi alur sistem &amp; PRD v2</span><i>&rarr;</i><span class="hl">4. Bangun aplikasi web</span><i>&rarr;</i><span>5. Iterasi fitur (kamera, otomatis, katalog 40 gaya, foto, hero, hapus FAQ)</span><i>&rarr;</i><span>6. Tulis &amp; jalankan tes otomatis, perbaiki bug</span><i>&rarr;</i><span class="hl">7. Ganti heuristik dengan model TensorFlow.js + evaluasi</span><i>&rarr;</i><span>8. Laporan, slide, log, git</span>
   </div>
 
   <h2>4.3 Contoh prompt penting</h2>
@@ -198,7 +198,7 @@
     <tr><td>&ldquo;buatkan saya websitenya&rdquo;</td><td>Aplikasi web statis lengkap: katalog, mesin skoring, upload, hasil, detail, tutorial, favorit, admin</td><td>Ilustrasi SVG tidak tampil (path tanpa <code>&lt;path&gt;</code>) diperbaiki; ikon raksasa dirapikan; 64/64 unit, 62/62 e2e</td></tr>
     <tr><td>&ldquo;buat agar dapat mengakses kamera&hellip;&rdquo;</td><td>Modal kamera <code>getUserMedia</code>: pratinjau, jepret, ganti kamera, Esc/Batal, pesan izin ditolak; 23 tes e2e kamera</td><td>Batas resolusi hasil kamera mengikuti perangkat; stream dihentikan saat modal ditutup</td></tr>
     <tr><td>&ldquo;setelah mengunggah foto atau berfoto langsung muncul rekomendasi&rdquo;</td><td>Analisis otomatis 0,7 dtk setelah foto valid &rarr; langsung halaman hasil; preferensi opsional (skor netral 0,6)</td><td>E2E diperluas (73); toggle preferensi; guard rute diperbarui</td></tr>
-    <tr><td>Gambar 50 gaya (18 lama + 32 baru) + &ldquo;mana yang cocok dengan outfit atau makeup mereka&rdquo;</td><td>Katalog 50 gaya + foto referensi + label &ldquo;Cocok dengan outfit/makeup&rdquo; + filter acara</td><td>Foto ke <code>assets/hairstyles/</code>; kredit sumber; lazy-load katalog dilepas</td></tr>
+    <tr><td>Gambar 40 gaya (18 lama + 22 baru) + &ldquo;mana yang cocok dengan outfit atau makeup mereka&rdquo;</td><td>Katalog 40 gaya + foto referensi + label &ldquo;Cocok dengan outfit/makeup&rdquo; + filter acara</td><td>Foto ke <code>assets/hairstyles/</code>; kredit sumber; lazy-load katalog dilepas</td></tr>
     <tr><td>&ldquo;lanjutkan sesuai soal UAS&rdquo;</td><td>Fitur AI nyata (TensorFlow.js MobileNet + BlazeFace), evaluasi, laporan, slide, log, git</td><td>MobileNet graph model macet di headless &rarr; MobileNet v1 &alpha;0,25 Layers + deteksi backend software &rarr; CPU; 13/13 e2e AI</td></tr>
   </table>
 
@@ -213,7 +213,7 @@
   </table>
 
   <h2>4.5 Peran mahasiswa dan agent</h2>
-  <p><b>Mahasiswa</b> menentukan perusahaan &amp; masalah bisnis, mengambil keputusan fitur (kamera, rekomendasi otomatis, 50 gaya, hero, hapus FAQ), mengarahkan agent, memverifikasi kesesuaian dengan soal UAS, dan memahami kode untuk presentasi. <b>Agent</b> menuliskan PRD, kode, tes, dan dokumen di bawah arahan tersebut. Log lengkap: <b>Lampiran A</b> (berkas terpisah).</p>
+  <p><b>Mahasiswa</b> menentukan perusahaan &amp; masalah bisnis, mengambil keputusan fitur (kamera, rekomendasi otomatis, 40 gaya, hero, hapus FAQ), mengarahkan agent, memverifikasi kesesuaian dengan soal UAS, dan memahami kode untuk presentasi. <b>Agent</b> menuliskan PRD, kode, tes, dan dokumen di bawah arahan tersebut. Log lengkap: <b>Lampiran A</b> (berkas terpisah).</p>
   <div class="page-foot"><span>Laporan Proyek UAS &middot; <b>Dyson AI StyleMatch</b></span><span>Halaman 4</span></div>
 </div>
 
@@ -236,17 +236,17 @@
   <h2>5.2 Hasil evaluasi fitur AI (ringkas; rincian di Lampiran C)</h2>
   <table>
     <tr><th>Metrik evaluasi</th><th>Hasil</th><th>Makna</th></tr>
-    <tr><td>Deteksi wajah BlazeFace pada 50 foto referensi / kontrol negatif</td><td><b>46/50 (92%)</b> / <b>0 wajah</b> pada gambar tanpa wajah</td><td>Model andal; 10 foto sulit (umumnya foto manekin produk) ditandai peringatan; tidak ada deteksi palsu</td></tr>
-    <tr><td>Waktu inferensi rata-rata per foto (BlazeFace + MobileNet, CPU)</td><td><b>478 ms</b> (maks. 594 ms)</td><td>Memadai untuk pengalaman langsung; lebih cepat dengan GPU/WebGL pengguna</td></tr>
-    <tr><td>Klasifikasi 17 gaya makeup</td><td>Profil ideal <b>17/17</b>; noise fitur ±0,08 <b>99%</b> (673/680). 50 foto referensi terklasifikasi ke 11 gaya (igari 19, latte 11, natural 6, korean 4, vanilla 4, lainnya 6)</td><td>Classifier membedakan gaya makeup berdasarkan 11 fitur terukur; foto pengguna dapat dikoreksi manual pada dropdown 17 gaya</td></tr>
-    <tr><td>Klasifikasi 21 gaya outfit + 21 potongan</td><td>Profil ideal <b>21/21</b>; noise fitur ±0,08 <b>97,7%</b> (821/840). 50 potret &rarr; 11 gaya (old-money 10, romantic-minimal 8, baddie 7, y2k 6, preppy 5, city-girl 4, vintage 4, stockholm 3, lainnya 3); 38/50 memakai suara label pakaian MobileNet</td><td>Membedakan gaya outfit dari 13 fitur warna; label pakaian MobileNet (mis. <i>suit</i>, <i>jean</i>, <i>cowboy boot</i>) menjadi sinyal penguat 35%; tiap gaya &amp; potongan terpetakan ke hairstyle yang cocok</td></tr>
+    <tr><td>Deteksi wajah BlazeFace pada 40 foto referensi / kontrol negatif</td><td><b>37/40 (92.5%)</b> / <b>0 wajah</b> pada gambar tanpa wajah</td><td>Model andal; 10 foto sulit (umumnya foto manekin produk) ditandai peringatan; tidak ada deteksi palsu</td></tr>
+    <tr><td>Waktu inferensi rata-rata per foto (BlazeFace + MobileNet, CPU)</td><td><b>453 ms</b> (maks. 589 ms)</td><td>Memadai untuk pengalaman langsung; lebih cepat dengan GPU/WebGL pengguna</td></tr>
+    <tr><td>Klasifikasi 17 gaya makeup</td><td>Profil ideal <b>17/17</b>; noise fitur ±0,08 <b>99%</b> (673/680). 40 foto referensi terklasifikasi ke 11 gaya (igari 13, latte 9, natural 5, vanilla 4, korean 4, lainnya 5)</td><td>Classifier membedakan gaya makeup berdasarkan 11 fitur terukur; foto pengguna dapat dikoreksi manual pada dropdown 17 gaya</td></tr>
+    <tr><td>Klasifikasi 21 gaya outfit + 21 potongan</td><td>Profil ideal <b>21/21</b>; noise fitur ±0,08 <b>97,7%</b> (821/840). 40 potret &rarr; 11 gaya (romantic-minimal 8, old-money 8, baddie 7, y2k 4, stockholm 3, city-girl 3, preppy 3, lainnya 4); 30/40 memakai suara label pakaian MobileNet</td><td>Membedakan gaya outfit dari 13 fitur warna; label pakaian MobileNet (mis. <i>suit</i>, <i>jean</i>, <i>cowboy boot</i>) menjadi sinyal penguat 35%; tiap gaya &amp; potongan terpetakan ke hairstyle yang cocok</td></tr>
   </table>
 
   <h2>5.3 Risiko dan etika</h2>
   <table>
     <tr><th style="width:22%">Risiko</th><th style="width:37%">Dampak</th><th>Mitigasi yang diterapkan / disarankan</th></tr>
     <tr><td>Privasi foto pengguna</td><td>Foto wajah &amp; tubuh adalah data pribadi (UU PDP No. 27/2022)</td><td>Inferensi di browser, foto tidak diunggah ke server dan tidak disimpan di favorit; Kebijakan Privasi; persetujuan sebelum unggah (versi produksi)</td></tr>
-    <tr><td>Bias &amp; akurasi model</td><td>Model ImageNet kurang akurat untuk sebagian foto; 4/50 wajah gagal terdeteksi</td><td>Keyakinan &amp; label &ldquo;Alternatif Terdekat&rdquo;, koreksi manual, fallback heuristik; disarankan fine-tuning model pakaian &amp; uji lintas kelompok</td></tr>
+    <tr><td>Bias &amp; akurasi model</td><td>Model ImageNet kurang akurat untuk sebagian foto; 3/40 wajah gagal terdeteksi</td><td>Keyakinan &amp; label &ldquo;Alternatif Terdekat&rdquo;, koreksi manual, fallback heuristik; disarankan fine-tuning model pakaian &amp; uji lintas kelompok</td></tr>
     <tr><td>Kekecewaan rekomendasi</td><td>Rekomendasi dianggap tidak cocok</td><td>Alasan transparan, umpan balik Cocok/Tidak Cocok, preferensi opsional untuk mempersempit hasil</td></tr>
     <tr><td>Lisensi gambar &amp; merek; keamanan admin demo</td><td>Foto referensi (vocabineer.com) &amp; foto kampanye Dyson untuk demo edukasi; autentikasi sisi klien</td><td>Kredit di footer/katalog/README dan ganti aset berlisensi untuk komersial; disclaimer bukan situs resmi Dyson; produksi memakai autentikasi server</td></tr>
   </table>
@@ -358,7 +358,7 @@
 <!-- Halaman 12: Katalog + Favorites -->
 <div class="page shot-page">
   <div class="shot-title"><h1>Katalog Hairstyle &amp; My Favorites</h1><span>Bagian 2 &middot; Halaman 12 dari 15</span></div>
-  <figure class="img-big"><img src="img/03-katalog.png" alt="Halaman Katalog Hairstyle"><figcaption>Gambar 9 &mdash; Katalog Hairstyle: 50 gaya dengan foto referensi, filter acara (Semua, Daily, Work, Party, Wedding, Dinner), label &ldquo;Cocok dengan outfit&rdquo; &amp; &ldquo;Cocok dengan makeup&rdquo;, acara, jenis/panjang rambut, dan preferensi gaya.</figcaption></figure>
+  <figure class="img-big"><img src="img/03-katalog.png" alt="Halaman Katalog Hairstyle"><figcaption>Gambar 9 &mdash; Katalog Hairstyle: 40 gaya dengan foto referensi, filter acara (Semua, Daily, Work, Party, Wedding, Dinner), label &ldquo;Cocok dengan outfit&rdquo; &amp; &ldquo;Cocok dengan makeup&rdquo;, acara, jenis/panjang rambut, dan preferensi gaya.</figcaption></figure>
   <figure class="img-big"><img src="img/12-favorites.png" alt="Halaman My Favorites"><figcaption>Gambar 10 &mdash; My Favorites: dua gaya tersimpan di localStorage (foto, produk Dyson, tanggal simpan) dengan aksi buka detail, buka tutorial, hapus, dan hapus semua.</figcaption></figure>
   <div class="shot-explain">
     <div class="exp-grid">
