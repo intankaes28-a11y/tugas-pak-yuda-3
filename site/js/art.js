@@ -292,13 +292,11 @@
   const PHOTO_IDS = new Set([
     'bob-cut', 'pixie-cut', 'lob', 'layered-hair', 'straight-hair', 'wavy-hair', 'ponytail', 'high-ponytail',
     'low-ponytail', 'bun', 'messy-bun', 'top-knot', 'french-braid', 'fishtail-braid', 'braided-pigtails', 'half-up-half-down',
-    'space-buns', 'bangs', 'textured-bob', 'layered-short-cut', 'soft-pixie', 'blunt-bob', 'side-part-bob', 'tucked-bob',
-    'hair-clip-style', 'headband-style', 'twist-back', 'mini-ponytail', 'pinned-back', 'loose-waves', 'side-swept', 'feathered-cut',
-    'curled-ends', 'choppy-layers', 'retro-style', 'half-tuck', 'boho-braided-headband', 'high-tousled-updo', 'long-straight-hair', 'bow-half-up',
-    'swept-side-braid', 'double-braided-headband', 'wavy-high-ponytail', 'long-wavy-half-up', 'curtain-bangs-waves', 'voluminous-side-waves', 'crown-braid-waves', 'floral-half-up',
-    'double-french-braids', 'curly-high-updo', 'claw-clip-bun', 'braided-half-up', 'star-pin-waves', 'bow-braided-pigtails', 'boho-headband-waves', 'pearl-headband-updo',
-    'braided-halo-half-up', 'twisted-front-braids', 'floral-braided-updo', 'high-half-up-bun', 'half-up-side-braid', 'over-shoulder-braid', 'soft-waves-half-up', 'long-loose-waves',
-    'star-pin-low-updo', 'boho-side-braid', 'twisted-half-up-waves', 'sleek-front-braids', 'long-side-swept-layers', 'accent-braid-waves', 'beaded-double-braids', 'side-braid'
+    'space-buns', 'bangs', 'soft-curtain-bangs', 'long-layered-waves', 'glass-hair-straight', 'korean-low-ponytail', 'messy-luxury-bun', 'half-up-claw-clip',
+    'butterfly-haircut', 'face-framing-layers', 'loose-curls', 'silk-ribbon-ponytail', 'natural-black-glossy-hair', 'minimal-rich-girl-hairstyle', 'soft-curls', 'braided-style',
+    'beach-waves', 'side-braid', 'volume-open-hair', 'natural-straight', 'half-ponytail', 'claw-clip', 'high-half-ponytail', 'low-pigtails',
+    'short-side-braid', 'soft-waves', 'side-clip', 'crown-braid', 'headscarf-style', 'knotted-half-ponytail', 'wet-look-bob', 'decorative-clip',
+    'mini-braid', 'side-part-bob'
   ]);
 
   const Art = {
