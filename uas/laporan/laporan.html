@@ -236,17 +236,17 @@
   <h2>5.2 Hasil evaluasi fitur AI (ringkas; rincian di Lampiran C)</h2>
   <table>
     <tr><th>Metrik evaluasi</th><th>Hasil</th><th>Makna</th></tr>
-    <tr><td>Deteksi wajah BlazeFace pada 72 foto referensi / kontrol negatif</td><td><b>60/72 (83,3%)</b> / <b>0 wajah</b> pada gambar tanpa wajah</td><td>Model andal; 1 foto sulit (wajah kecil/terbayang) ditandai peringatan; tidak ada deteksi palsu</td></tr>
-    <tr><td>Waktu inferensi rata-rata per foto (BlazeFace + MobileNet, CPU)</td><td><b>328 ms</b> (maks. 374 ms)</td><td>Memadai untuk pengalaman langsung; lebih cepat dengan GPU/WebGL pengguna</td></tr>
-    <tr><td>Klasifikasi 17 gaya makeup</td><td>Profil ideal <b>17/17</b>; noise fitur ±0,08 <b>99%</b> (673/680). 72 foto referensi terklasifikasi ke 11 gaya (natural 43, latte 6, korean 5, clean-girl 4, lainnya 14)</td><td>Classifier membedakan gaya makeup berdasarkan 11 fitur terukur; foto pengguna dapat dikoreksi manual pada dropdown 17 gaya</td></tr>
-    <tr><td>Klasifikasi 21 gaya outfit + 21 potongan</td><td>Profil ideal <b>21/21</b>; noise fitur ±0,08 <b>97,7%</b> (821/840). 72 potret &rarr; 14 gaya (romantic-minimal 17, vintage 11, old-money 10, baddie 8, cowgirl 6, dreamy-dress 6, lainnya 14); 42/72 memakai suara label pakaian MobileNet</td><td>Membedakan gaya outfit dari 13 fitur warna; label pakaian MobileNet (mis. <i>suit</i>, <i>jean</i>, <i>cowboy boot</i>) menjadi sinyal penguat 35%; tiap gaya &amp; potongan terpetakan ke hairstyle yang cocok</td></tr>
+    <tr><td>Deteksi wajah BlazeFace pada 72 foto referensi / kontrol negatif</td><td><b>62/72 (86,1%)</b> / <b>0 wajah</b> pada gambar tanpa wajah</td><td>Model andal; 10 foto sulit (umumnya foto manekin produk) ditandai peringatan; tidak ada deteksi palsu</td></tr>
+    <tr><td>Waktu inferensi rata-rata per foto (BlazeFace + MobileNet, CPU)</td><td><b>530 ms</b> (maks. 846 ms)</td><td>Memadai untuk pengalaman langsung; lebih cepat dengan GPU/WebGL pengguna</td></tr>
+    <tr><td>Klasifikasi 17 gaya makeup</td><td>Profil ideal <b>17/17</b>; noise fitur ±0,08 <b>99%</b> (673/680). 72 foto referensi terklasifikasi ke 11 gaya (natural 44, latte 5, korean 4, igari 4, lainnya 15)</td><td>Classifier membedakan gaya makeup berdasarkan 11 fitur terukur; foto pengguna dapat dikoreksi manual pada dropdown 17 gaya</td></tr>
+    <tr><td>Klasifikasi 21 gaya outfit + 21 potongan</td><td>Profil ideal <b>21/21</b>; noise fitur ±0,08 <b>97,7%</b> (821/840). 72 potret &rarr; 13 gaya (baddie 22, old-money 12, romantic-minimal 9, urban-edge 6, y2k 5, city-girl 4, lainnya 14); 48/72 memakai suara label pakaian MobileNet</td><td>Membedakan gaya outfit dari 13 fitur warna; label pakaian MobileNet (mis. <i>suit</i>, <i>jean</i>, <i>cowboy boot</i>) menjadi sinyal penguat 35%; tiap gaya &amp; potongan terpetakan ke hairstyle yang cocok</td></tr>
   </table>
 
   <h2>5.3 Risiko dan etika</h2>
   <table>
     <tr><th style="width:22%">Risiko</th><th style="width:37%">Dampak</th><th>Mitigasi yang diterapkan / disarankan</th></tr>
     <tr><td>Privasi foto pengguna</td><td>Foto wajah &amp; tubuh adalah data pribadi (UU PDP No. 27/2022)</td><td>Inferensi di browser, foto tidak diunggah ke server dan tidak disimpan di favorit; Kebijakan Privasi; persetujuan sebelum unggah (versi produksi)</td></tr>
-    <tr><td>Bias &amp; akurasi model</td><td>Model ImageNet kurang akurat untuk sebagian foto; 12/72 wajah gagal terdeteksi</td><td>Keyakinan &amp; label &ldquo;Alternatif Terdekat&rdquo;, koreksi manual, fallback heuristik; disarankan fine-tuning model pakaian &amp; uji lintas kelompok</td></tr>
+    <tr><td>Bias &amp; akurasi model</td><td>Model ImageNet kurang akurat untuk sebagian foto; 10/72 wajah gagal terdeteksi</td><td>Keyakinan &amp; label &ldquo;Alternatif Terdekat&rdquo;, koreksi manual, fallback heuristik; disarankan fine-tuning model pakaian &amp; uji lintas kelompok</td></tr>
     <tr><td>Kekecewaan rekomendasi</td><td>Rekomendasi dianggap tidak cocok</td><td>Alasan transparan, umpan balik Cocok/Tidak Cocok, preferensi opsional untuk mempersempit hasil</td></tr>
     <tr><td>Lisensi gambar &amp; merek; keamanan admin demo</td><td>Foto referensi (vocabineer.com) &amp; foto kampanye Dyson untuk demo edukasi; autentikasi sisi klien</td><td>Kredit di footer/katalog/README dan ganti aset berlisensi untuk komersial; disclaimer bukan situs resmi Dyson; produksi memakai autentikasi server</td></tr>
   </table>

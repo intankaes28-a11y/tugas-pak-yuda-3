@@ -42,7 +42,7 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 
 Library & model di-host lokal di `site/vendor/` (tanpa CDN): `tf.min.js` 4.20, `models/mobilenet` (1,8 MB), `models/blazeface` (0,45 MB). Inferensi 100% di browser; **foto tidak diunggah ke server**.
 
-**Hasil evaluasi AI** (72 foto referensi + kontrol negatif): wajah terdeteksi **60/72 (83,3%)**; kontrol negatif **0 wajah**; rata-rata inferensi **328 ms** (CPU, maks. 374 ms); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680); klasifikasi 21 gaya outfit: profil ideal **21/21** benar, noise ±0,08 → **97,7%** (821/840); 72 foto referensi terklasifikasi ke 11 gaya makeup & 14 gaya outfit berbeda (42/72 foto memakai suara label pakaian MobileNet, 30/72 profil warna saja). Detail: `uas/lampiran/Hasil_Evaluasi_AI.md`.
+**Hasil evaluasi AI** (72 foto referensi + kontrol negatif): wajah terdeteksi **62/72 (86,1%)**; kontrol negatif **0 wajah**; rata-rata inferensi **530 ms** (CPU, maks. 846 ms); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680); klasifikasi 21 gaya outfit: profil ideal **21/21** benar, noise ±0,08 → **97,7%** (821/840); 72 foto referensi terklasifikasi ke 11 gaya makeup & 13 gaya outfit berbeda (48/72 foto memakai suara label pakaian MobileNet, 24/72 profil warna saja). Detail: `uas/lampiran/Hasil_Evaluasi_AI.md`.
 
 ## 3. Menjalankan Aplikasi
 
@@ -155,7 +155,7 @@ Catatan: Vercel **tidak memerlukan SSH key** untuk deploy dari GitHub — koneks
 
 ## 8. Kredit & Lisensi Aset
 
-- **Foto referensi 72 hairstyle** (`site/assets/hairstyles/*.jpg`): 18 foto lama dari vocabineer.com - infografis *Popular Hairstyle Names for Women*; 54 foto gaya baru dipotong dari 3 lembar referensi pengguna (25 Styling Short Hair, Velora Beauty, referensi long/updo). Kredit tercantum di footer & katalog; untuk komersial ganti dengan aset berlisensi sendiri.
+- **Foto referensi 72 hairstyle** (`site/assets/hairstyles/*.jpg`): 18 foto lama dari vocabineer.com - infografis *Popular Hairstyle Names for Women*; 54 foto gaya baru dipotong dari 3 lembar referensi pengguna (25 Styling Short Hair, Velora Beauty, referensi long/updo), lalu di-upscale 4× dengan Real-ESRGAN (HD) dan diproses ke 300×300. Kredit tercantum di footer & katalog; untuk komersial ganti dengan aset berlisensi sendiri.
 - **Background hero** (`site/assets/hero-bg.jpg`): disusun dari foto kampanye Dyson Corrale (diedit/diperluas menjadi 1920×700) untuk keperluan demo edukasi; bukan situs resmi Dyson.
 - **Model AI**: MobileNet (Google, Apache-2.0) & BlazeFace (Google, Apache-2.0) via TensorFlow.js Hub.
 - **Ikon produk Dyson**: ilustrasi SVG generik buatan sendiri, bukan foto produk resmi.

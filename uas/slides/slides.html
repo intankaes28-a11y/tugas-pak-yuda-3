@@ -182,19 +182,19 @@ td b { color: #0b1f3a; }
   <div class="k">5 &middot; Evaluasi Fitur AI</div>
   <h1>Model diuji pada 72 foto referensi + kontrol negatif</h1>
   <div class="stat">
-    <div><span>60/72</span><small>wajah terdeteksi BlazeFace (83,3%)</small></div>
+    <div><span>62/72</span><small>wajah terdeteksi BlazeFace (86,1%)</small></div>
     <div><span>0</span><small>wajah pada kontrol negatif (gambar tanpa wajah)</small></div>
-    <div><span>328 ms</span><small>rata-rata inferensi/foto (CPU; maks. 374 ms)</small></div>
+    <div><span>530 ms</span><small>rata-rata inferensi/foto (CPU; maks. 846 ms)</small></div>
     <div><span>17/17 &middot; 21/21</span><small>profil makeup &amp; outfit dikenali benar; noise ±0,08: 99% (makeup) &amp; 97,7% (outfit)</small></div>
   </div>
   <div class="cols">
     <div>
       <table>
         <tr><th>Aspek</th><th>Hasil &amp; interpretasi</th></tr>
-        <tr><td>Deteksi wajah</td><td>60/72 lulus; 12 foto (umumnya foto manekin produk, termasuk <i>space-buns</i>) gagal karena wajah kecil/terbayang &rarr; ditandai sebagai peringatan, pengguna dapat mengunggah ulang atau mengoreksi manual.</td></tr>
+        <tr><td>Deteksi wajah</td><td>62/72 lulus; 10 foto (umumnya foto manekin produk, termasuk <i>space-buns</i>) gagal karena wajah kecil/terbayang &rarr; ditandai sebagai peringatan, pengguna dapat mengunggah ulang atau mengoreksi manual.</td></tr>
         <tr><td>Kontrol negatif</td><td>0 wajah &rarr; model tidak mengarang wajah pada gambar non-wajah.</td></tr>
-        <tr><td>Klasifikasi 17 gaya makeup</td><td>Profil ideal <b>17/17</b> benar; noise fitur ±0,08 &rarr; <b>99%</b> (673/680). 72 foto referensi terklasifikasi ke 11 gaya berbeda (natural 43, latte 6, korean 5, clean-girl 4, lainnya 14).</td></tr>
-        <tr><td>Klasifikasi 21 gaya outfit + 21 potongan</td><td>Profil ideal <b>21/21</b> benar; noise fitur ±0,08 &rarr; <b>97,7%</b> (821/840). 72 potret terklasifikasi ke 14 gaya (romantic-minimal 17, vintage 11, old-money 10, baddie 8, cowgirl 6, dreamy-dress 6, lainnya 14); 42/72 memakai suara label pakaian MobileNet. Potongan outfit memberi bonus +8 poin pada gaya yang cocok (diuji).</td></tr>
+        <tr><td>Klasifikasi 17 gaya makeup</td><td>Profil ideal <b>17/17</b> benar; noise fitur ±0,08 &rarr; <b>99%</b> (673/680). 72 foto referensi terklasifikasi ke 11 gaya berbeda (natural 44, latte 5, korean 4, igari 4, lainnya 15).</td></tr>
+        <tr><td>Klasifikasi 21 gaya outfit + 21 potongan</td><td>Profil ideal <b>21/21</b> benar; noise fitur ±0,08 &rarr; <b>97,7%</b> (821/840). 72 potret terklasifikasi ke 13 gaya (baddie 22, old-money 12, romantic-minimal 9, urban-edge 6, y2k 5, city-girl 4, lainnya 14); 48/72 memakai suara label pakaian MobileNet. Potongan outfit memberi bonus +8 poin pada gaya yang cocok (diuji).</td></tr>
       </table>
     </div>
     <div style="flex:.72">
@@ -305,7 +305,7 @@ td b { color: #0b1f3a; }
     <div>
       <ul>
         <li><b>Masalah bisnis terjawab:</b> Dyson AI StyleMatch mengubah foto outfit/makeup menjadi 3 rekomendasi gaya rambut beralasan + produk Dyson + tutorial &mdash; menutup celah <i>product discovery</i>.</li>
-        <li><b>Opsi A terpenuhi:</b> fitur AI berjalan nyata (TensorFlow.js MobileNet + BlazeFace + 17 gaya makeup + 21 gaya outfit + mesin aturan), dievaluasi kuantitatif (83,3% deteksi wajah, 0 deteksi palsu, 17/17 profil makeup, 21/21 profil outfit, 97,7&ndash;99% noise ±0,08, 328 ms).</li>
+        <li><b>Opsi A terpenuhi:</b> fitur AI berjalan nyata (TensorFlow.js MobileNet + BlazeFace + 17 gaya makeup + 21 gaya outfit + mesin aturan), dievaluasi kuantitatif (86,1% deteksi wajah, 0 deteksi palsu, 17/17 profil makeup, 21/21 profil outfit, 97,7&ndash;99% noise ±0,08, 530 ms).</li>
         <li><b>Kelengkapan sistem:</b> 12 fitur, dua role (pengguna &amp; admin), dashboard funnel, favorit, penanganan error, privasi.</li>
         <li><b>Kualitas:</b> 317 pemeriksaan otomatis lulus (208 unit, 73 e2e, 23 kamera, 13 AI), tanpa error JavaScript.</li>
         <li><b>Dampak terukur:</b> target K1 4%&rarr;9&ndash;10%, K2 12&rarr;&le;3 menit, K3 58%&rarr;&le;42%, K4 &ge;20%, K5 &minus;30% tiket CS.</li>

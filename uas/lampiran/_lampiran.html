@@ -313,10 +313,24 @@ preferensi, perangkat Dyson, aksesori, langkah, tips); 54 foto referensi
 dipotong dari gambar pengguna (300×300, JPG) dan ditambahkan ke
 <code>PHOTO_IDS</code>; ilustrasi SVG cadangan dibuat bervariasi &amp;
 unik per id; tes diperbarui (208 unit, 73 e2e, 23 kamera, 13 AI);
-evaluasi AI diulang pada 72 foto (60/72 wajah = 83,3%, 0 deteksi palsu,
-328 ms; makeup 11 gaya, outfit 14 gaya, 42/72 memakai suara MobileNet);
+evaluasi AI diulang pada 72 foto (62/72 wajah = 86,1%, 0 deteksi palsu,
+530 ms; makeup 11 gaya, outfit 13 gaya, 48/72 memakai suara MobileNet);
 screenshot, laporan, slide, lampiran, README diperbarui</td>
 <td>72 hairstyle, 72 foto, 13 aksesori, 317 pemeriksaan lulus</td>
+</tr>
+<tr>
+<td>16</td>
+<td>“perbaiki segala foto foto hasil rekomendasi menjadi HD … seperti
+foto foto pada katalog awal yang nampak jelas, HD, dan bagus”</td>
+<td>54 foto gaya baru dipotong ulang dari sumber asli pada resolusi
+native, di-upscale <strong>4× dengan Real-ESRGAN x4plus</strong> (ncnn
+Vulkan, GPU AMD Radeon), lalu diturunkan ke 300×300 JPEG kualitas 92; 14
+kotak crop dirapatkan agar tidak ada sisa tepi petak tetangga; foto lama
+18 gaya tidak diubah; e2e 73 lulus; evaluasi AI diulang pada foto HD
+(62/72 wajah = 86,1%, 0 deteksi palsu, 530 ms; makeup 11 gaya, outfit 13
+gaya, 48/72 memakai suara MobileNet — naik dari 60/72 dan 42/72);
+laporan, slide, lampiran, README diperbarui</td>
+<td>54 foto HD 300×300, 317 pemeriksaan lulus</td>
 </tr>
 </tbody>
 </table>
@@ -898,8 +912,21 @@ dihapus</td>
 gaya; hasil rekomendasi &amp; analisis tetap benar</td>
 <td>72 kartu, 72 foto termuat, 72 nama sesuai; unit test memeriksa
 <code>curly-hair</code>/<code>afro</code> tidak ada di katalog; evaluasi
-AI 60/72 wajah (83,3%), 0 deteksi palsu</td>
+AI 62/72 wajah (86,1%), 0 deteksi palsu</td>
 <td>Lulus (unit 208, e2e 73, kamera 23, AI 13)</td>
+</tr>
+<tr>
+<td>TC-37</td>
+<td>54 hairstyle baru + foto HD</td>
+<td>Buka Katalog setelah menambahkan 54 gaya dari 3 lembar referensi (25
+short, 25 long, 16 updo/braid) dan memproses fotonya dengan Real-ESRGAN
+4×</td>
+<td>Semua gaya baru tampil dengan foto tajam 300×300, label
+outfit/makeup, langkah &amp; tips; tidak ada duplikat; rekomendasi tetap
+3 kartu valid untuk 540 kombinasi</td>
+<td>72 kartu &amp; 72 foto termuat; 72 nama unik; 540 kombinasi
+rekomendasi valid; evaluasi AI pada 72 foto (62/72 wajah, 86,1%)</td>
+<td>Lulus (unit 208 + e2e 73)</td>
 </tr>
 </tbody>
 </table>
@@ -951,7 +978,7 @@ Hair dan Afro tidak termasuk). Data mentah:
 </tr>
 <tr>
 <td>Deteksi wajah (BlazeFace) pada 72 foto</td>
-<td><strong>60/72 = 83.3%</strong></td>
+<td><strong>62/72 = 86.1%</strong></td>
 </tr>
 <tr>
 <td>Kontrol negatif (gambar tanpa wajah)</td>
@@ -959,56 +986,55 @@ Hair dan Afro tidak termasuk). Data mentah:
 </tr>
 <tr>
 <td>Rata-rata waktu inferensi per foto (BlazeFace + MobileNet, CPU)</td>
-<td><strong>328 ms</strong> (maks. 374 ms)</td>
+<td><strong>530 ms</strong> (maks. 846 ms)</td>
 </tr>
 <tr>
 <td>Foto yang dinyatakan ber-makeup (bukan natural)</td>
-<td>29/72</td>
+<td>28/72</td>
 </tr>
 <tr>
 <td>Rata-rata keyakinan analisis makeup</td>
-<td>0.69</td>
+<td>0.7</td>
 </tr>
 <tr>
 <td>Gaya outfit memakai suara label pakaian MobileNet (vs profil warna
 saja)</td>
-<td>42/72</td>
+<td>48/72</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Interpretasi.</strong> (1) BlazeFace mendeteksi wajah pada 60
-dari 72 foto referensi (83.3%); foto yang gagal: <code>Space Buns</code>
+<p><strong>Interpretasi.</strong> (1) BlazeFace mendeteksi wajah pada 62
+dari 72 foto referensi (86.1%); foto yang gagal: <code>Space Buns</code>
 (space-buns), <code>Mini Ponytail</code> (mini-ponytail),
-<code>Retro Style</code> (retro-style), <code>Bow Half-Up</code>
-(bow-half-up), <code>Swept Side Braid</code> (swept-side-braid),
-<code>Wavy High Ponytail</code> (wavy-high-ponytail),
-<code>Star Pin Waves</code> (star-pin-waves),
-<code>Braided Halo Half-Up</code> (braided-halo-half-up),
-<code>Star Pin Low Updo</code> (star-pin-low-updo),
-<code>Twisted Half-Up Waves</code> (twisted-half-up-waves),
-<code>Long Side-Swept Layers</code> (long-side-swept-layers),
-<code>Side Braid</code> (side-braid) - wajah kecil dan tertutup bayangan
-rambut, sehingga sistem menandainya sebagai peringatan dan pengguna
-dapat mengunggah foto lain atau mengoreksi manual. Kontrol negatif tidak
+<code>Retro Style</code> (retro-style), <code>Swept Side Braid</code>
+(swept-side-braid), <code>Wavy High Ponytail</code>
+(wavy-high-ponytail), <code>Long Wavy Half-Up</code>
+(long-wavy-half-up), <code>Braided Halo Half-Up</code>
+(braided-halo-half-up), <code>Over-Shoulder Braid</code>
+(over-shoulder-braid), <code>Star Pin Low Updo</code>
+(star-pin-low-updo), <code>Twisted Half-Up Waves</code>
+(twisted-half-up-waves) - wajah kecil dan tertutup bayangan rambut,
+sehingga sistem menandainya sebagai peringatan dan pengguna dapat
+mengunggah foto lain atau mengoreksi manual. Kontrol negatif tidak
 menghasilkan deteksi wajah (0), menunjukkan model tidak mengarang wajah
 pada gambar non-wajah. (2) Analisis makeup berbasis 11 fitur per area
 wajah (warna bibir, gloss, smoky eye, shimmer, blush, nuansa, alis,
 kecerahan, kontras) mengklasifikasikan ke-72 foto referensi ke 11 gaya
-makeup berbeda (natural 43, latte 6, korean 5, clean-girl 4, grunge 3,
-igari 3, vanilla 2, gyaru 2, y2k 2, downtown 1, soft 1) - semuanya
+makeup berbeda (natural 44, latte 5, korean 4, igari 4, vanilla 3,
+downtown 3, grunge 3, y2k 2, clean-girl 2, gyaru 1, soft 1) - semuanya
 potret bergaya, sehingga sebaran ini menunjukkan diskriminasi
 antar-gaya; klasifikasi 17 gaya juga diuji dengan profil ideal (17/17
 benar) dan noise fitur +-0,08 (99% benar, 673/680). (3) MobileNet v1
 alpha 0.25 yang bersifat general-purpose (ImageNet) paling sering
-mengenali potret rambut sebagai <code>wig</code> (38) dan
-<code>hair slide</code> (10) - wajar karena objek dominan adalah rambut;
+mengenali potret rambut sebagai <code>wig</code> (40) dan
+<code>hair slide</code> (14) - wajar karena objek dominan adalah rambut;
 label <code>wig</code> tidak dipetakan ke gaya outfit; label
 pakaian/aksesori yang muncul di 5 peringkat teratas tetap memberi suara
-pada 42 dari 72 foto (sumber profile+mobilenet), sisanya 30 foto memakai
-profil warna saja. Hasil akhir: 14 gaya outfit berbeda pada 72 potret
-(romantic-minimal 17, vintage 11, old-money 10, baddie 8, cowgirl 6,
-dreamy-dress 6, y2k 4, city-girl 2, preppy 2, soft-casual 2, stockholm
-1, rich-girl 1, coquette 1, cottage-girl 1). Untuk 21 gaya outfit,
+pada 48 dari 72 foto (sumber profile+mobilenet), sisanya 24 foto memakai
+profil warna saja. Hasil akhir: 13 gaya outfit berbeda pada 72 potret
+(baddie 22, old-money 12, romantic-minimal 9, urban-edge 6, y2k 5,
+city-girl 4, preppy 3, cottage-girl 2, dreamy-dress 2, vintage 2,
+soft-casual 2, cowgirl 2, stockholm 1). Untuk 21 gaya outfit,
 klasifikasi profil diuji terpisah: profil ideal 21/21 benar; noise fitur
 +-0,08 -&gt; 97,7% (821/840); noise +-0,10 -&gt; 95,8%. Keterbatasan ini
 dicatat sebagai saran pengembangan (fine-tuning model khusus
@@ -1046,7 +1072,7 @@ pakaian).</p>
 <td>downtown</td>
 <td>Merah bata</td>
 <td>city-girl (profile+mobilenet)</td>
-<td>327 ms</td>
+<td>846 ms</td>
 </tr>
 <tr>
 <td>2</td>
@@ -1056,7 +1082,7 @@ pakaian).</p>
 <td>igari</td>
 <td>Merah bata</td>
 <td>romantic-minimal (profile)</td>
-<td>263 ms</td>
+<td>492 ms</td>
 </tr>
 <tr>
 <td>3</td>
@@ -1066,7 +1092,7 @@ pakaian).</p>
 <td>latte</td>
 <td>Merah bata</td>
 <td>romantic-minimal (profile)</td>
-<td>252 ms</td>
+<td>481 ms</td>
 </tr>
 <tr>
 <td>4</td>
@@ -1076,7 +1102,7 @@ pakaian).</p>
 <td>igari</td>
 <td>Merah bata</td>
 <td>baddie (profile+mobilenet)</td>
-<td>252 ms</td>
+<td>440 ms</td>
 </tr>
 <tr>
 <td>5</td>
@@ -1086,7 +1112,7 @@ pakaian).</p>
 <td>gyaru</td>
 <td>Merah bata</td>
 <td>vintage (profile+mobilenet)</td>
-<td>248 ms</td>
+<td>407 ms</td>
 </tr>
 <tr>
 <td>6</td>
@@ -1096,7 +1122,7 @@ pakaian).</p>
 <td>latte</td>
 <td>Merah bata</td>
 <td>preppy (profile)</td>
-<td>248 ms</td>
+<td>373 ms</td>
 </tr>
 <tr>
 <td>7</td>
@@ -1106,7 +1132,7 @@ pakaian).</p>
 <td>korean</td>
 <td>Merah bata</td>
 <td>old-money (profile+mobilenet)</td>
-<td>256 ms</td>
+<td>367 ms</td>
 </tr>
 <tr>
 <td>8</td>
@@ -1116,7 +1142,7 @@ pakaian).</p>
 <td>korean</td>
 <td>Merah bata</td>
 <td>preppy (profile)</td>
-<td>263 ms</td>
+<td>373 ms</td>
 </tr>
 <tr>
 <td>9</td>
@@ -1126,7 +1152,7 @@ pakaian).</p>
 <td>latte</td>
 <td>Kuning muda</td>
 <td>romantic-minimal (profile)</td>
-<td>374 ms</td>
+<td>608 ms</td>
 </tr>
 <tr>
 <td>10</td>
@@ -1136,7 +1162,7 @@ pakaian).</p>
 <td>korean</td>
 <td>Merah bata</td>
 <td>old-money (profile+mobilenet)</td>
-<td>355 ms</td>
+<td>588 ms</td>
 </tr>
 <tr>
 <td>11</td>
@@ -1146,7 +1172,7 @@ pakaian).</p>
 <td>igari</td>
 <td>Kuning muda</td>
 <td>baddie (profile+mobilenet)</td>
-<td>334 ms</td>
+<td>550 ms</td>
 </tr>
 <tr>
 <td>12</td>
@@ -1156,7 +1182,7 @@ pakaian).</p>
 <td>clean-girl</td>
 <td>Terakota</td>
 <td>romantic-minimal (profile)</td>
-<td>329 ms</td>
+<td>562 ms</td>
 </tr>
 <tr>
 <td>13</td>
@@ -1166,7 +1192,7 @@ pakaian).</p>
 <td>vanilla</td>
 <td>Cokelat</td>
 <td>romantic-minimal (profile+mobilenet)</td>
-<td>327 ms</td>
+<td>519 ms</td>
 </tr>
 <tr>
 <td>14</td>
@@ -1176,7 +1202,7 @@ pakaian).</p>
 <td>korean</td>
 <td>Merah bata</td>
 <td>soft-casual (profile+mobilenet)</td>
-<td>330 ms</td>
+<td>564 ms</td>
 </tr>
 <tr>
 <td>15</td>
@@ -1186,7 +1212,7 @@ pakaian).</p>
 <td>soft</td>
 <td>Merah bata</td>
 <td>old-money (profile+mobilenet)</td>
-<td>357 ms</td>
+<td>523 ms</td>
 </tr>
 <tr>
 <td>16</td>
@@ -1196,7 +1222,7 @@ pakaian).</p>
 <td>vanilla</td>
 <td>Merah bata</td>
 <td>baddie (profile+mobilenet)</td>
-<td>334 ms</td>
+<td>538 ms</td>
 </tr>
 <tr>
 <td>17</td>
@@ -1206,7 +1232,7 @@ pakaian).</p>
 <td>grunge</td>
 <td>Cokelat</td>
 <td>romantic-minimal (profile)</td>
-<td>344 ms</td>
+<td>547 ms</td>
 </tr>
 <tr>
 <td>18</td>
@@ -1216,247 +1242,247 @@ pakaian).</p>
 <td>natural</td>
 <td>Cokelat</td>
 <td>romantic-minimal (profile)</td>
-<td>338 ms</td>
+<td>539 ms</td>
 </tr>
 <tr>
 <td>19</td>
 <td>Textured Bob</td>
 <td>1</td>
-<td>wig 0% / hair slide 0% / head cabbage 0%</td>
+<td>hair slide 0% / wig 0% / brassiere 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
-<td>cowgirl (profile)</td>
-<td>333 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>511 ms</td>
 </tr>
 <tr>
 <td>20</td>
 <td>Layered Short Cut</td>
 <td>1</td>
-<td>wig 0% / hair slide 0% / hand blower 0%</td>
+<td>wig 0% / brassiere 0% / hair slide 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
 <td>y2k (profile+mobilenet)</td>
-<td>330 ms</td>
+<td>522 ms</td>
 </tr>
 <tr>
 <td>21</td>
 <td>Soft Pixie</td>
 <td>1</td>
-<td>wig 0% / hair slide 0% / brassiere 0%</td>
+<td>wig 0% / mask 0% / hand blower 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
-<td>y2k (profile+mobilenet)</td>
-<td>331 ms</td>
+<td>old-money (profile)</td>
+<td>525 ms</td>
 </tr>
 <tr>
 <td>22</td>
 <td>Blunt Bob</td>
 <td>1</td>
-<td>frying pan 0% / soap dispenser 0% / hair slide 0%</td>
+<td>wig 0% / soap dispenser 0% / sunglass 0%</td>
 <td>natural</td>
 <td>Cokelat</td>
 <td>cowgirl (profile)</td>
-<td>328 ms</td>
+<td>546 ms</td>
 </tr>
 <tr>
 <td>23</td>
 <td>Side Part Bob</td>
 <td>1</td>
-<td>wig 0% / hair slide 0% / head cabbage 0%</td>
-<td>clean-girl</td>
-<td>Krem</td>
+<td>wig 0% / hair slide 0% / sunglass 0%</td>
+<td>natural</td>
+<td>Nude rosy</td>
 <td>old-money (profile)</td>
-<td>333 ms</td>
+<td>534 ms</td>
 </tr>
 <tr>
 <td>24</td>
 <td>Tucked Bob</td>
 <td>1</td>
-<td>head cabbage 0% / piggy bank 0% / frying pan 0%</td>
-<td>natural</td>
-<td>Nude rosy</td>
+<td>piggy bank 0% / ladle 0% / wig 0%</td>
+<td>y2k</td>
+<td>Cokelat</td>
 <td>old-money (profile)</td>
-<td>327 ms</td>
+<td>529 ms</td>
 </tr>
 <tr>
 <td>25</td>
 <td>Hair Clip Style</td>
 <td>1</td>
-<td>hair slide 0% / wig 0% / bolo tie 0%</td>
+<td>hair slide 0% / wig 0% / stethoscope 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
-<td>cowgirl (profile)</td>
-<td>335 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>567 ms</td>
 </tr>
 <tr>
 <td>26</td>
 <td>Headband Style</td>
 <td>1</td>
-<td>loupe 0% / sunglass 0% / sunglasses 0%</td>
+<td>sunglasses 0% / sunglass 0% / hair slide 0%</td>
 <td>natural</td>
-<td>Krem</td>
+<td>Nude rosy</td>
 <td>city-girl (profile+mobilenet)</td>
-<td>351 ms</td>
+<td>513 ms</td>
 </tr>
 <tr>
 <td>27</td>
 <td>Twist Back</td>
 <td>1</td>
-<td>wig 0% / brassiere 0% / breastplate 0%</td>
+<td>wig 0% / gasmask 0% / brassiere 0%</td>
 <td>natural</td>
-<td>Nude rosy</td>
+<td>Terakota</td>
 <td>y2k (profile+mobilenet)</td>
-<td>343 ms</td>
+<td>551 ms</td>
 </tr>
 <tr>
 <td>28</td>
 <td>Mini Ponytail</td>
 <td>0</td>
-<td>neck brace 0% / hair slide 0% / brassiere 0%</td>
+<td>brassiere 0% / gasmask 0% / wig 0%</td>
 <td>natural</td>
 <td>Cokelat</td>
 <td>baddie (profile+mobilenet)</td>
-<td>332 ms</td>
+<td>585 ms</td>
 </tr>
 <tr>
 <td>29</td>
 <td>Pinned Back</td>
 <td>1</td>
-<td>head cabbage 0% / wig 0% / hair slide 0%</td>
+<td>wig 0% / brassiere 0% / hair slide 0%</td>
 <td>natural</td>
-<td>Krem</td>
+<td>Kuning muda</td>
 <td>baddie (profile+mobilenet)</td>
-<td>347 ms</td>
+<td>543 ms</td>
 </tr>
 <tr>
 <td>30</td>
 <td>Loose Waves</td>
 <td>1</td>
-<td>wig 0% / knot 0% / hair slide 0%</td>
+<td>hair slide 0% / wig 0% / knot 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
-<td>cowgirl (profile)</td>
-<td>337 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>532 ms</td>
 </tr>
 <tr>
 <td>31</td>
 <td>Side Swept</td>
 <td>1</td>
-<td>hair slide 0% / wig 0% / head cabbage 0%</td>
+<td>hair slide 0% / wig 0% / face powder 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
 <td>old-money (profile)</td>
-<td>355 ms</td>
+<td>527 ms</td>
 </tr>
 <tr>
 <td>32</td>
 <td>Feathered Cut</td>
 <td>1</td>
 <td>wig 0% / hair slide 0% / brassiere 0%</td>
-<td>korean</td>
+<td>natural</td>
 <td>Krem</td>
 <td>baddie (profile+mobilenet)</td>
-<td>334 ms</td>
+<td>540 ms</td>
 </tr>
 <tr>
 <td>33</td>
 <td>Curled Ends</td>
 <td>1</td>
-<td>wig 0% / hair slide 0% / head cabbage 0%</td>
-<td>y2k</td>
-<td>Krem</td>
+<td>hair slide 0% / wig 0% / head cabbage 0%</td>
+<td>natural</td>
+<td>Cokelat</td>
 <td>cowgirl (profile)</td>
-<td>329 ms</td>
+<td>499 ms</td>
 </tr>
 <tr>
 <td>34</td>
 <td>Choppy Layers</td>
 <td>1</td>
-<td>wig 0% / hair slide 0% / hand blower 0%</td>
+<td>wig 0% / hair slide 0% / mask 0%</td>
 <td>natural</td>
-<td>Nude rosy</td>
-<td>cowgirl (profile)</td>
-<td>331 ms</td>
+<td>Krem</td>
+<td>old-money (profile)</td>
+<td>548 ms</td>
 </tr>
 <tr>
 <td>35</td>
 <td>Retro Style</td>
 <td>0</td>
-<td>soap dispenser 0% / chain 0% / gasmask 0%</td>
+<td>soap dispenser 0% / gasmask 0% / chain 0%</td>
 <td>latte</td>
 <td>Cokelat</td>
 <td>old-money (profile)</td>
-<td>331 ms</td>
+<td>588 ms</td>
 </tr>
 <tr>
 <td>36</td>
 <td>Half Tuck</td>
 <td>1</td>
-<td>wig 0% / Sussex spaniel 0% / chambered nautilus 0%</td>
+<td>wig 0% / brassiere 0% / gasmask 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
-<td>old-money (profile)</td>
-<td>326 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>523 ms</td>
 </tr>
 <tr>
 <td>37</td>
 <td>Boho Braided Headband</td>
 <td>2</td>
-<td>overskirt 0% / velvet 0% / hoopskirt 0%</td>
+<td>wig 0% / cuirass 0% / brassiere 0%</td>
 <td>natural</td>
 <td>Krem</td>
-<td>romantic-minimal (profile+mobilenet)</td>
-<td>371 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>533 ms</td>
 </tr>
 <tr>
 <td>38</td>
 <td>High Tousled Updo</td>
 <td>1</td>
-<td>hair slide 0% / affenpinscher 0% / Brabancon griffon 0%</td>
+<td>hair slide 0% / wig 0% / head cabbage 0%</td>
 <td>natural</td>
-<td>Kuning muda</td>
-<td>vintage (profile)</td>
-<td>331 ms</td>
+<td>Nude rosy</td>
+<td>baddie (profile+mobilenet)</td>
+<td>544 ms</td>
 </tr>
 <tr>
 <td>39</td>
 <td>Long Straight Hair</td>
 <td>1</td>
-<td>cloak 0% / abaya 0% / overskirt 0%</td>
-<td>gyaru</td>
+<td>cloak 0% / abaya 0% / wig 0%</td>
+<td>y2k</td>
 <td>Kuning muda</td>
-<td>romantic-minimal (profile+mobilenet)</td>
-<td>331 ms</td>
+<td>preppy (profile+mobilenet)</td>
+<td>509 ms</td>
 </tr>
 <tr>
 <td>40</td>
 <td>Bow Half-Up</td>
-<td>0</td>
-<td>velvet 0% / neck brace 0% / mask 0%</td>
-<td>grunge</td>
+<td>1</td>
+<td>mask 0% / hair slide 0% / gasmask 0%</td>
+<td>natural</td>
 <td>Cokelat tua</td>
-<td>romantic-minimal (profile+mobilenet)</td>
-<td>332 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>513 ms</td>
 </tr>
 <tr>
 <td>41</td>
 <td>Swept Side Braid</td>
 <td>0</td>
-<td>wig 0% / neck brace 0% / oxygen mask 0%</td>
+<td>stethoscope 0% / oxygen mask 0% / wig 0%</td>
 <td>natural</td>
 <td>Cokelat</td>
-<td>vintage (profile+mobilenet)</td>
-<td>330 ms</td>
+<td>vintage (profile)</td>
+<td>516 ms</td>
 </tr>
 <tr>
 <td>42</td>
 <td>Double Braided Headband</td>
 <td>2</td>
-<td>overskirt 0% / wig 0% / hoopskirt 0%</td>
+<td>wig 0% / overskirt 0% / hoopskirt 0%</td>
 <td>natural</td>
-<td>Krem</td>
+<td>Cokelat</td>
 <td>romantic-minimal (profile+mobilenet)</td>
-<td>337 ms</td>
+<td>524 ms</td>
 </tr>
 <tr>
 <td>43</td>
@@ -1465,198 +1491,198 @@ pakaian).</p>
 <td>wig 0% / hair slide 0% / potter’s wheel 0%</td>
 <td>latte</td>
 <td>Cokelat</td>
-<td>vintage (profile)</td>
-<td>330 ms</td>
+<td>urban-edge (profile)</td>
+<td>524 ms</td>
 </tr>
 <tr>
 <td>44</td>
 <td>Long Wavy Half-Up</td>
-<td>1</td>
+<td>0</td>
 <td>head cabbage 0% / hair slide 0% / hen-of-the-woods 0%</td>
-<td>natural</td>
-<td>Cokelat tua</td>
-<td>vintage (profile)</td>
-<td>330 ms</td>
+<td>downtown</td>
+<td>Cokelat</td>
+<td>urban-edge (profile)</td>
+<td>540 ms</td>
 </tr>
 <tr>
 <td>45</td>
 <td>Curtain Bangs Waves</td>
 <td>1</td>
-<td>wig 0% / hair slide 0% / overskirt 0%</td>
+<td>wig 0% / hair slide 0% / lipstick 0%</td>
 <td>natural</td>
 <td>Krem</td>
-<td>romantic-minimal (profile+mobilenet)</td>
-<td>352 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>512 ms</td>
 </tr>
 <tr>
 <td>46</td>
 <td>Voluminous Side Waves</td>
 <td>1</td>
-<td>wig 0% / hair slide 0% / neck brace 0%</td>
-<td>y2k</td>
+<td>wig 0% / hair slide 0% / quill 0%</td>
+<td>clean-girl</td>
 <td>Krem</td>
-<td>vintage (profile)</td>
-<td>341 ms</td>
+<td>urban-edge (profile+mobilenet)</td>
+<td>550 ms</td>
 </tr>
 <tr>
 <td>47</td>
 <td>Crown Braid Waves</td>
 <td>2</td>
-<td>wig 0% / overskirt 0% / brassiere 0%</td>
-<td>clean-girl</td>
+<td>wig 0% / brassiere 0% / sunglasses 0%</td>
+<td>natural</td>
 <td>Krem</td>
-<td>romantic-minimal (profile+mobilenet)</td>
-<td>335 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>526 ms</td>
 </tr>
 <tr>
 <td>48</td>
 <td>Floral Half-Up</td>
 <td>1</td>
-<td>hair slide 0% / chambered nautilus 0% / wig 0%</td>
+<td>hair slide 0% / chambered nautilus 0% / daisy 0%</td>
 <td>natural</td>
 <td>Cokelat tua</td>
-<td>vintage (profile)</td>
-<td>328 ms</td>
+<td>urban-edge (profile)</td>
+<td>531 ms</td>
 </tr>
 <tr>
 <td>49</td>
 <td>Double French Braids</td>
 <td>1</td>
-<td>overskirt 0% / cloak 0% / velvet 0%</td>
+<td>wig 0% / cuirass 0% / brassiere 0%</td>
 <td>natural</td>
-<td>Krem</td>
-<td>romantic-minimal (profile+mobilenet)</td>
-<td>345 ms</td>
+<td>Kuning muda</td>
+<td>baddie (profile+mobilenet)</td>
+<td>522 ms</td>
 </tr>
 <tr>
 <td>50</td>
 <td>Curly High Updo</td>
 <td>1</td>
-<td>overskirt 0% / trench coat 0% / velvet 0%</td>
+<td>brassiere 0% / trench coat 0% / wig 0%</td>
 <td>natural</td>
 <td>Krem</td>
-<td>romantic-minimal (profile+mobilenet)</td>
-<td>334 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>525 ms</td>
 </tr>
 <tr>
 <td>51</td>
 <td>Claw Clip Bun</td>
-<td>2</td>
-<td>hair slide 0% / panpipe 0% / wool 0%</td>
-<td>latte</td>
+<td>1</td>
+<td>hair slide 0% / wig 0% / oxygen mask 0%</td>
+<td>igari</td>
 <td>Cokelat</td>
-<td>vintage (profile)</td>
-<td>330 ms</td>
+<td>baddie (profile)</td>
+<td>500 ms</td>
 </tr>
 <tr>
 <td>52</td>
 <td>Braided Half-Up</td>
 <td>1</td>
-<td>wig 0% / fur coat 0% / pedestal 0%</td>
-<td>natural</td>
+<td>wig 0% / hair slide 0% / velvet 0%</td>
+<td>grunge</td>
 <td>Marun</td>
-<td>vintage (profile+mobilenet)</td>
-<td>327 ms</td>
+<td>city-girl (profile+mobilenet)</td>
+<td>493 ms</td>
 </tr>
 <tr>
 <td>53</td>
 <td>Star Pin Waves</td>
-<td>0</td>
-<td>wig 0% / velvet 0% / overskirt 0%</td>
-<td>natural</td>
+<td>1</td>
+<td>wig 0% / hair slide 0% / cello 0%</td>
+<td>downtown</td>
 <td>Cokelat tua</td>
-<td>romantic-minimal (profile+mobilenet)</td>
-<td>336 ms</td>
+<td>baddie (profile)</td>
+<td>516 ms</td>
 </tr>
 <tr>
 <td>54</td>
 <td>Bow Braided Pigtails</td>
 <td>1</td>
-<td>wig 0% / knot 0% / hair slide 0%</td>
+<td>wig 0% / brassiere 0% / knot 0%</td>
 <td>natural</td>
 <td>Kuning muda</td>
-<td>vintage (profile)</td>
-<td>334 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>510 ms</td>
 </tr>
 <tr>
 <td>55</td>
 <td>Boho Headband Waves</td>
 <td>1</td>
-<td>overskirt 0% / wig 0% / cloak 0%</td>
+<td>hair slide 0% / wig 0% / sunglasses 0%</td>
 <td>natural</td>
 <td>Krem</td>
-<td>romantic-minimal (profile+mobilenet)</td>
-<td>343 ms</td>
+<td>urban-edge (profile+mobilenet)</td>
+<td>495 ms</td>
 </tr>
 <tr>
 <td>56</td>
 <td>Pearl Headband Updo</td>
 <td>1</td>
-<td>quill 0% / hair slide 0% / wig 0%</td>
+<td>quill 0% / wig 0% / hand blower 0%</td>
 <td>grunge</td>
 <td>Nude rosy</td>
-<td>dreamy-dress (profile)</td>
-<td>329 ms</td>
+<td>cottage-girl (profile+mobilenet)</td>
+<td>564 ms</td>
 </tr>
 <tr>
 <td>57</td>
 <td>Braided Halo Half-Up</td>
 <td>0</td>
-<td>wig 0% / pedestal 0% / overskirt 0%</td>
+<td>wig 0% / hand blower 0% / stole 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
-<td>coquette (profile+mobilenet)</td>
-<td>337 ms</td>
+<td>old-money (profile+mobilenet)</td>
+<td>577 ms</td>
 </tr>
 <tr>
 <td>58</td>
 <td>Twisted Front Braids</td>
 <td>1</td>
-<td>gasmask 0% / wig 0% / stole 0%</td>
+<td>gasmask 0% / wig 0% / sunglasses 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
-<td>old-money (profile+mobilenet)</td>
-<td>345 ms</td>
+<td>city-girl (profile+mobilenet)</td>
+<td>556 ms</td>
 </tr>
 <tr>
 <td>59</td>
 <td>Floral Braided Updo</td>
 <td>1</td>
-<td>wig 0% / chambered nautilus 0% / hair slide 0%</td>
+<td>hair slide 0% / wig 0% / microphone 0%</td>
 <td>natural</td>
 <td>Cokelat tua</td>
 <td>cottage-girl (profile)</td>
-<td>335 ms</td>
+<td>563 ms</td>
 </tr>
 <tr>
 <td>60</td>
 <td>High Half-Up Bun</td>
 <td>1</td>
-<td>wig 0% / brassiere 0% / hoopskirt 0%</td>
+<td>wig 0% / brassiere 0% / breastplate 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
-<td>dreamy-dress (profile+mobilenet)</td>
-<td>330 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>518 ms</td>
 </tr>
 <tr>
 <td>61</td>
 <td>Half-Up Side Braid</td>
 <td>1</td>
-<td>king penguin 0% / Windsor tie 0% / suit 0%</td>
+<td>suit 0% / gasmask 0% / brassiere 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
 <td>stockholm (profile+mobilenet)</td>
-<td>333 ms</td>
+<td>506 ms</td>
 </tr>
 <tr>
 <td>62</td>
 <td>Over-Shoulder Braid</td>
-<td>1</td>
-<td>wig 0% / papillon 0% / brassiere 0%</td>
+<td>0</td>
+<td>wig 0% / hand blower 0% / papillon 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
 <td>y2k (profile+mobilenet)</td>
-<td>331 ms</td>
+<td>565 ms</td>
 </tr>
 <tr>
 <td>63</td>
@@ -1666,97 +1692,97 @@ pakaian).</p>
 <td>natural</td>
 <td>Nude rosy</td>
 <td>dreamy-dress (profile+mobilenet)</td>
-<td>333 ms</td>
+<td>548 ms</td>
 </tr>
 <tr>
 <td>64</td>
 <td>Long Loose Waves</td>
 <td>1</td>
-<td>wig 0% / gasmask 0% / neck brace 0%</td>
+<td>wig 0% / sunglass 0% / gasmask 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
-<td>dreamy-dress (profile+mobilenet)</td>
-<td>342 ms</td>
+<td>y2k (profile+mobilenet)</td>
+<td>517 ms</td>
 </tr>
 <tr>
 <td>65</td>
 <td>Star Pin Low Updo</td>
 <td>0</td>
-<td>hair slide 0% / brassiere 0% / wig 0%</td>
+<td>brassiere 0% / wig 0% / hand blower 0%</td>
 <td>natural</td>
 <td>Cokelat</td>
-<td>baddie (profile+mobilenet)</td>
-<td>329 ms</td>
+<td>y2k (profile+mobilenet)</td>
+<td>535 ms</td>
 </tr>
 <tr>
 <td>66</td>
 <td>Boho Side Braid</td>
 <td>1</td>
-<td>wig 0% / brassiere 0% / neck brace 0%</td>
+<td>wig 0% / gasmask 0% / brassiere 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
 <td>soft-casual (profile+mobilenet)</td>
-<td>327 ms</td>
+<td>579 ms</td>
 </tr>
 <tr>
 <td>67</td>
 <td>Twisted Half-Up Waves</td>
 <td>0</td>
-<td>overskirt 0% / wig 0% / hoopskirt 0%</td>
+<td>wig 0% / gasmask 0% / overskirt 0%</td>
 <td>natural</td>
 <td>Cokelat</td>
 <td>dreamy-dress (profile+mobilenet)</td>
-<td>329 ms</td>
+<td>546 ms</td>
 </tr>
 <tr>
 <td>68</td>
 <td>Sleek Front Braids</td>
 <td>1</td>
-<td>overskirt 0% / hoopskirt 0% / wig 0%</td>
+<td>wig 0% / overskirt 0% / gasmask 0%</td>
 <td>natural</td>
 <td>Nude rosy</td>
-<td>dreamy-dress (profile+mobilenet)</td>
-<td>368 ms</td>
+<td>romantic-minimal (profile+mobilenet)</td>
+<td>546 ms</td>
 </tr>
 <tr>
 <td>69</td>
 <td>Long Side-Swept Layers</td>
-<td>0</td>
-<td>wig 0% / hair slide 0% / head cabbage 0%</td>
+<td>1</td>
+<td>wig 0% / hair slide 0% / sunglasses 0%</td>
 <td>natural</td>
 <td>Kuning muda</td>
-<td>vintage (profile)</td>
-<td>330 ms</td>
+<td>urban-edge (profile+mobilenet)</td>
+<td>547 ms</td>
 </tr>
 <tr>
 <td>70</td>
 <td>Accent Braid Waves</td>
 <td>1</td>
-<td>wig 0% / brassiere 0% / neck brace 0%</td>
-<td>clean-girl</td>
-<td>Krem</td>
+<td>wig 0% / brassiere 0% / hair slide 0%</td>
+<td>vanilla</td>
+<td>Kuning muda</td>
 <td>baddie (profile+mobilenet)</td>
-<td>327 ms</td>
+<td>498 ms</td>
 </tr>
 <tr>
 <td>71</td>
 <td>Beaded Double Braids</td>
 <td>1</td>
-<td>cloak 0% / overskirt 0% / fur coat 0%</td>
+<td>cloak 0% / abaya 0% / fur coat 0%</td>
 <td>natural</td>
 <td>Kuning muda</td>
-<td>rich-girl (profile+mobilenet)</td>
-<td>326 ms</td>
+<td>old-money (profile+mobilenet)</td>
+<td>536 ms</td>
 </tr>
 <tr>
 <td>72</td>
 <td>Side Braid</td>
-<td>0</td>
-<td>hair slide 0% / head cabbage 0% / bolo tie 0%</td>
+<td>1</td>
+<td>hair slide 0% / wig 0% / perfume 0%</td>
 <td>natural</td>
-<td>Cokelat</td>
+<td>Nude rosy</td>
 <td>old-money (profile)</td>
-<td>327 ms</td>
+<td>574 ms</td>
 </tr>
 </tbody>
 </table>
@@ -1775,21 +1801,21 @@ pakaian).</p>
 <tbody>
 <tr>
 <td>Top-1 MobileNet</td>
-<td>wig: 38, lab coat: 1, hand blower: 1, suit: 1, hair slide: 10,
-trilobite: 1, frying pan: 1, head cabbage: 3, loupe: 1, neck brace: 1,
-soap dispenser: 1, overskirt: 7, cloak: 2, velvet: 1, quill: 1, gasmask:
-1, king penguin: 1</td>
+<td>wig: 40, lab coat: 1, hand blower: 1, suit: 2, hair slide: 14,
+trilobite: 1, piggy bank: 1, sunglasses: 1, brassiere: 3, soap
+dispenser: 1, cloak: 2, mask: 1, stethoscope: 1, head cabbage: 1, quill:
+1, gasmask: 1</td>
 </tr>
 <tr>
 <td>Gaya makeup (heuristik + deteksi wajah)</td>
-<td>downtown: 1, igari: 3, latte: 6, gyaru: 2, korean: 5, clean-girl: 4,
-vanilla: 2, soft: 1, grunge: 3, natural: 43, y2k: 2</td>
+<td>downtown: 3, igari: 4, latte: 5, gyaru: 1, korean: 4, clean-girl: 2,
+vanilla: 3, soft: 1, grunge: 3, natural: 44, y2k: 2</td>
 </tr>
 <tr>
 <td>Gaya outfit (profil warna; tidak ada label pakaian di top-3)</td>
-<td>city-girl: 2, romantic-minimal: 17, baddie: 8, vintage: 11, preppy:
-2, old-money: 10, soft-casual: 2, cowgirl: 6, y2k: 4, dreamy-dress: 6,
-coquette: 1, cottage-girl: 1, stockholm: 1, rich-girl: 1</td>
+<td>city-girl: 4, romantic-minimal: 9, baddie: 22, vintage: 2, preppy:
+3, old-money: 12, soft-casual: 2, y2k: 5, cowgirl: 2, urban-edge: 6,
+cottage-girl: 2, stockholm: 1, dreamy-dress: 2</td>
 </tr>
 </tbody>
 </table>
