@@ -241,6 +241,28 @@ solusinya</td>
 </tr>
 <tr>
 <td>12</td>
+<td>Gambar jenis-jenis outfit (15 potongan bawahan: wide leg pants …
+cargo pants; 12 aesthetic: Stockholm, Streetwear, Vintage, Gothic,
+Cowgirl, Rich girl, Clean girl, Coquette, Baddie, Old money, Cottage
+girl, Baggy; 10 Vogue inspo: City Girl, Soft Casual, Y2K Chic, Urban
+Edge, Sporty Luxe, Romantic Minimal, Casual Cool, Preppy Girl, Dreamy
+Dress, Street Style) + “buat agar macam-macam outfit ini memberikan
+analisis rekomendasi hairstyle yang lebih akurat”</td>
+<td>Taksonomi outfit 9 → <strong>21 gaya outfit</strong> + <strong>21
+jenis potongan outfit</strong>; analyzer outfit ditulis ulang: 13 fitur
+warna outfit + suara label pakaian MobileNet (35%) + profil 21 gaya;
+potongan outfit memberi bonus +8 poin; pemetaan 38 kelas ImageNet → 21
+gaya; label/hook alasan 21 gaya; UI menampilkan 5 chip ciri outfit, 3
+kandidat, dropdown gaya &amp; potongan; 6 tes baru (profil ideal 21/21,
+noise ±0,08 = 97,7%, cakupan ≥ 4 hairstyle/gaya, ≥ 3 hairstyle/potongan,
+bonus item)</td>
+<td><code>wig</code> dihapus dari pemetaan agar foto potret tidak
+menghasilkan suara outfit palsu; label lama (formal/casual/…) diganti
+gaya baru; screenshot, laporan, slide, lampiran, README diperbarui; 104
+unit · 73 e2e · 23 kamera · 13 AI lulus</td>
+</tr>
+<tr>
+<td>13</td>
 <td>Gambar 17+ gaya makeup (Korean, Clean Girl, Latina, Igari, Y2K,
 Grunge, Doll, Vanilla, Douyin, Soft, Downtown, Latte, Coquette, Natural,
 Gyaru, Baddie, Dark Feminine) + “analisis rekomendasi hairstyle
@@ -441,11 +463,11 @@ DevTools Protocol. Ringkasan suite:</p>
 </thead>
 <tbody>
 <tr>
-<td>Tes unit mesin (katalog, warna, analisis piksel, 17 gaya makeup,
-rekomendasi, integrasi sinyal AI)</td>
+<td>Tes unit mesin (katalog, warna, analisis piksel, 17 gaya makeup, 21
+gaya outfit + 21 potongan, rekomendasi, integrasi sinyal AI)</td>
 <td><code>site/tests/engine.test.html</code></td>
-<td>96</td>
-<td>96 lulus</td>
+<td>104</td>
+<td>104 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
@@ -848,7 +870,7 @@ negatif</strong> (gambar sintetis tanpa wajah). Data mentah:
 </tr>
 <tr>
 <td>Rata-rata waktu inferensi per foto (BlazeFace + MobileNet, CPU)</td>
-<td><strong>324 ms</strong> (maks. 428 ms)</td>
+<td><strong>355 ms</strong> (maks. 523 ms)</td>
 </tr>
 <tr>
 <td>Foto yang dinyatakan ber-makeup (bukan natural)</td>
@@ -880,10 +902,13 @@ dengan profil ideal (17/17 benar) dan noise fitur ±0,08 (99% benar,
 673/680). (3) MobileNet v1 α0.25 yang bersifat general-purpose
 (ImageNet) paling sering mengenali potret rambut sebagai
 <code>wig</code> (13) dan <code>hair slide</code> (3) — wajar karena
-objek dominan adalah rambut; karena itu sinyal gaya pakaian dari model
-dipakai <strong>hanya jika label pakaian/aksesori muncul di 3 peringkat
-teratas</strong>, dan untuk foto potret (bukan foto outfit) sistem
-memakai heuristik piksel. Keterbatasan ini dicatat sebagai saran
+objek dominan adalah rambut; label <code>wig</code> tidak lagi dipetakan
+ke gaya outfit, sehingga pada foto potret tidak ada suara label pakaian
+dan gaya outfit ditentukan dari profil warna (7 gaya berbeda pada 20
+potret: romantic-minimal 7, old-money 5, baddie 3, preppy 2, city-girl
+1, vintage 1, soft-casual 1). Untuk 21 gaya outfit, klasifikasi profil
+diuji terpisah: profil ideal 21/21 benar; noise fitur ±0,08 → 97,7%
+(821/840); noise ±0,10 → 95,8%. Keterbatasan ini dicatat sebagai saran
 pengembangan (fine-tuning model khusus pakaian).</p>
 <h2 id="c.2-hasil-per-foto">C.2 Hasil per Foto</h2>
 <table>
@@ -917,8 +942,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / hair slide 0% / face powder 0%</td>
 <td>downtown</td>
 <td>Merah bata</td>
-<td>bohemian (heuristic)</td>
-<td>428 ms</td>
+<td>city-girl (profile+mobilenet)</td>
+<td>423 ms</td>
 </tr>
 <tr>
 <td>2</td>
@@ -927,8 +952,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / shower cap 0% / hand blower 0%</td>
 <td>igari</td>
 <td>Merah bata</td>
-<td>minimalist (heuristic)</td>
-<td>299 ms</td>
+<td>romantic-minimal (profile)</td>
+<td>277 ms</td>
 </tr>
 <tr>
 <td>3</td>
@@ -937,8 +962,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / hair slide 0% / neck brace 0%</td>
 <td>latte</td>
 <td>Merah bata</td>
-<td>minimalist (heuristic)</td>
-<td>310 ms</td>
+<td>romantic-minimal (profile)</td>
+<td>260 ms</td>
 </tr>
 <tr>
 <td>4</td>
@@ -947,8 +972,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / hair slide 0% / neck brace 0%</td>
 <td>igari</td>
 <td>Merah bata</td>
-<td>bohemian (heuristic)</td>
-<td>284 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>243 ms</td>
 </tr>
 <tr>
 <td>5</td>
@@ -957,8 +982,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / cloak 0% / fur coat 0%</td>
 <td>gyaru</td>
 <td>Merah bata</td>
-<td>minimalist (heuristic)</td>
-<td>269 ms</td>
+<td>vintage (profile+mobilenet)</td>
+<td>243 ms</td>
 </tr>
 <tr>
 <td>6</td>
@@ -967,8 +992,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / knot 0% / Blenheim spaniel 0%</td>
 <td>latte</td>
 <td>Merah bata</td>
-<td>bohemian (heuristic)</td>
-<td>270 ms</td>
+<td>preppy (profile)</td>
+<td>269 ms</td>
 </tr>
 <tr>
 <td>7</td>
@@ -977,8 +1002,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / feather boa 0% / chain mail 0%</td>
 <td>igari</td>
 <td>Cokelat</td>
-<td>formal (heuristic)</td>
-<td>262 ms</td>
+<td>old-money (profile+mobilenet)</td>
+<td>323 ms</td>
 </tr>
 <tr>
 <td>8</td>
@@ -987,8 +1012,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / fur coat 0% / bearskin 0%</td>
 <td>latte</td>
 <td>Cokelat</td>
-<td>formal (heuristic)</td>
-<td>254 ms</td>
+<td>old-money (profile+mobilenet)</td>
+<td>296 ms</td>
 </tr>
 <tr>
 <td>9</td>
@@ -997,8 +1022,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>lab coat 0% / wig 0% / brassiere 0%</td>
 <td>korean</td>
 <td>Merah bata</td>
-<td>bohemian (heuristic)</td>
-<td>379 ms</td>
+<td>old-money (profile+mobilenet)</td>
+<td>523 ms</td>
 </tr>
 <tr>
 <td>10</td>
@@ -1007,8 +1032,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>hand blower 0% / wig 0% / lipstick 0%</td>
 <td>korean</td>
 <td>Merah bata</td>
-<td>bohemian (heuristic)</td>
-<td>347 ms</td>
+<td>preppy (profile)</td>
+<td>432 ms</td>
 </tr>
 <tr>
 <td>11</td>
@@ -1017,8 +1042,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / hair slide 0% / chambered nautilus 0%</td>
 <td>latte</td>
 <td>Kuning muda</td>
-<td>minimalist (heuristic)</td>
-<td>339 ms</td>
+<td>romantic-minimal (profile)</td>
+<td>461 ms</td>
 </tr>
 <tr>
 <td>12</td>
@@ -1027,8 +1052,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>suit 0% / bow tie 0% / sunglass 0%</td>
 <td>korean</td>
 <td>Merah bata</td>
-<td>minimalist (heuristic)</td>
-<td>341 ms</td>
+<td>old-money (profile+mobilenet)</td>
+<td>409 ms</td>
 </tr>
 <tr>
 <td>13</td>
@@ -1037,8 +1062,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>hair slide 0% / wig 0% / silky terrier 0%</td>
 <td>igari</td>
 <td>Kuning muda</td>
-<td>formal (heuristic)</td>
-<td>336 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>368 ms</td>
 </tr>
 <tr>
 <td>14</td>
@@ -1047,8 +1072,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>hair slide 0% / Band Aid 0% / wig 0%</td>
 <td>clean-girl</td>
 <td>Terakota</td>
-<td>minimalist (heuristic)</td>
-<td>332 ms</td>
+<td>romantic-minimal (profile)</td>
+<td>360 ms</td>
 </tr>
 <tr>
 <td>15</td>
@@ -1057,8 +1082,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / bonnet 0% / shower cap 0%</td>
 <td>vanilla</td>
 <td>Cokelat</td>
-<td>minimalist (heuristic)</td>
-<td>344 ms</td>
+<td>romantic-minimal (profile+mobilenet)</td>
+<td>350 ms</td>
 </tr>
 <tr>
 <td>16</td>
@@ -1067,8 +1092,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / brassiere 0% / shower cap 0%</td>
 <td>korean</td>
 <td>Merah bata</td>
-<td>elegant (heuristic)</td>
-<td>336 ms</td>
+<td>soft-casual (profile+mobilenet)</td>
+<td>378 ms</td>
 </tr>
 <tr>
 <td>17</td>
@@ -1077,8 +1102,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>hair slide 0% / necklace 0% / bonnet 0%</td>
 <td>soft</td>
 <td>Merah bata</td>
-<td>casual (heuristic)</td>
-<td>343 ms</td>
+<td>old-money (profile+mobilenet)</td>
+<td>376 ms</td>
 </tr>
 <tr>
 <td>18</td>
@@ -1087,8 +1112,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / hair slide 0% / fur coat 0%</td>
 <td>vanilla</td>
 <td>Merah bata</td>
-<td>minimalist (heuristic)</td>
-<td>340 ms</td>
+<td>baddie (profile+mobilenet)</td>
+<td>363 ms</td>
 </tr>
 <tr>
 <td>19</td>
@@ -1097,8 +1122,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>trilobite 0% / hair slide 0% / shopping basket 0%</td>
 <td>grunge</td>
 <td>Cokelat</td>
-<td>minimalist (heuristic)</td>
-<td>342 ms</td>
+<td>romantic-minimal (profile)</td>
+<td>377 ms</td>
 </tr>
 <tr>
 <td>20</td>
@@ -1107,8 +1132,8 @@ pengembangan (fine-tuning model khusus pakaian).</p>
 <td>wig 0% / hair slide 0% / Blenheim spaniel 0%</td>
 <td>natural</td>
 <td>Cokelat</td>
-<td>minimalist (heuristic)</td>
-<td>327 ms</td>
+<td>romantic-minimal (profile)</td>
+<td>374 ms</td>
 </tr>
 </tbody>
 </table>
@@ -1138,7 +1163,8 @@ vanilla: 2, soft: 1, grunge: 1, natural: 1</td>
 <tr>
 <td>Gaya outfit (heuristik piksel karena tidak ada label pakaian di
 top-3)</td>
-<td>bohemian: 5, minimalist: 10, formal: 3, elegant: 1, casual: 1</td>
+<td>city-girl: 1, romantic-minimal: 7, baddie: 3, vintage: 1, preppy: 2,
+old-money: 5, soft-casual: 1</td>
 </tr>
 </tbody>
 </table>

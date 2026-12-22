@@ -137,9 +137,31 @@
       });
       ok('makeup: akurasi klasifikasi dengan noise fitur ±0,08 minimal 80% (680 uji)', noiseOk / noiseTotal >= 0.8, { akurasi: +(noiseOk / noiseTotal).toFixed(3), lulus: noiseOk, total: noiseTotal, meleset: noiseMiss });
 
+      /* ---------- 5c. Klasifikasi 21 gaya outfit + 21 potongan outfit ---------- */
+      ok('outfit: 21 gaya outfit terdaftar di label, profil, dan hook', E.OUTFIT_STYLES.length === 21 && E.OUTFIT_STYLES.every((s) => labels.outfitStyle[s] && E.OUTFIT_PROFILES[s] && E.HOOKS.outfitStyle[s]), E.OUTFIT_STYLES.length);
+      ok('outfit: setiap gaya outfit punya minimal 4 hairstyle yang cocok', E.OUTFIT_STYLES.every((s) => C.hairstyles.filter((h) => h.outfitStyles.includes(s)).length >= 4),
+        E.OUTFIT_STYLES.map((s) => s + ':' + C.hairstyles.filter((h) => h.outfitStyles.includes(s)).length));
+      const itemKeys = Object.keys(labels.outfitItem || {});
+      ok('outfit: 21 jenis potongan outfit terdaftar & tiap potongan punya minimal 3 hairstyle', itemKeys.length === 21 && itemKeys.every((k) => C.hairstyles.filter((h) => (h.outfitItems || []).includes(k)).length >= 3),
+        itemKeys.map((k) => k + ':' + C.hairstyles.filter((h) => (h.outfitItems || []).includes(k)).length));
+      ok('outfit: setiap hairstyle punya outfitItems', C.hairstyles.every((h) => Array.isArray(h.outfitItems) && h.outfitItems.length >= 3));
+      let oIdealOk = 0; const oIdealBad = [];
+      E.OUTFIT_STYLES.forEach((s) => { const r = E.classifyOutfitStyle(E.OUTFIT_PROFILES[s], {}); if (r.style === s) oIdealOk++; else oIdealBad.push({ s, got: r.style, cand: r.candidates }); });
+      ok('outfit: profil ideal setiap gaya outfit dikenali benar (21/21)', oIdealOk === 21, oIdealBad);
+      let oSeed = 777001; const oRnd = () => { oSeed = (oSeed * 1664525 + 1013904223) >>> 0; return oSeed / 4294967296; };
+      let oTot = 0, oOk = 0; const oMiss = {};
+      E.OUTFIT_STYLES.forEach((s) => { for (let t = 0; t < 40; t++) { const f = {}; Object.keys(E.OUTFIT_PROFILES[s]).forEach((k) => { f[k] = Math.max(0, Math.min(1, E.OUTFIT_PROFILES[s][k] + (oRnd() * 2 - 1) * 0.08)); }); oTot++; if (E.classifyOutfitStyle(f, {}).style === s) oOk++; else oMiss[s] = (oMiss[s] || 0) + 1; } });
+      ok('outfit: akurasi klasifikasi dengan noise fitur ±0,08 minimal 80% (840 uji)', oOk / oTot >= 0.8, { akurasi: +(oOk / oTot).toFixed(3), lulus: oOk, total: oTot, meleset: oMiss });
+      // Item bonus: potongan cargo-pants menaikkan gaya yang cocok (Space Buns, Top Knot, ...) +8 poin
+      const outfitOnly = { colors: [Object.assign(E.hexMeta('#c0392b'), { share: 0.5 }), Object.assign(E.hexMeta('#f5f0e6'), { share: 0.5 })], style: 'old-money', confidence: 0.85 };
+      const miniCatalog = { hairstyles: C.hairstyles.filter((h) => ['space-buns', 'bob-cut', 'straight-hair'].includes(h.id)), labels };
+      const scoreWith = (item, id) => E.recommend({ analysisType: 'outfit', analysis: { outfit: Object.assign({}, outfitOnly, { item: item }), makeup: null }, prefs: { hairType: '', hairLength: '', occasion: '', stylePreference: '' }, catalog: miniCatalog, config: C.defaultConfig }).items.find((x) => x.hairstyleId === id).score;
+      ok('outfit item: potongan cargo-pants memberi bonus +8 poin pada gaya yang cocok (Space Buns)', scoreWith('cargo-pants', 'space-buns') === Math.min(100, scoreWith('', 'space-buns') + 8), { base: scoreWith('', 'space-buns'), withItem: scoreWith('cargo-pants', 'space-buns') });
+      ok('outfit item: gaya yang tidak cocok dengan potongan tidak berubah skornya (Bob Cut, Straight Hair)', scoreWith('cargo-pants', 'bob-cut') === scoreWith('', 'bob-cut') && scoreWith('cargo-pants', 'straight-hair') === scoreWith('', 'straight-hair'), { bob: [scoreWith('', 'bob-cut'), scoreWith('cargo-pants', 'bob-cut')], straight: [scoreWith('', 'straight-hair'), scoreWith('cargo-pants', 'straight-hair')] });
+
       /* ---------- 6. Rekomendasi untuk seluruh kombinasi ---------- */
       const analysis = {
-        outfit: { colors: [Object.assign(E.hexMeta('#c0392b'), { share: 0.5 }), Object.assign(E.hexMeta('#f5f0e6'), { share: 0.5 })], style: 'elegant', confidence: 0.85 },
+        outfit: { colors: [Object.assign(E.hexMeta('#c0392b'), { share: 0.5 }), Object.assign(E.hexMeta('#f5f0e6'), { share: 0.5 })], style: 'old-money', confidence: 0.85 },
         makeup: { colors: [Object.assign(E.hexMeta('#b3243b'), { role: 'lip', share: 1 }), Object.assign(E.hexMeta('#d9a08a'), { role: 'umum', share: 0.4 })], style: 'soft', lipColor: E.hexMeta('#b3243b'), confidence: 0.82 }
       };
       let combos = 0, bad = [];
@@ -225,13 +247,13 @@
         }).eligibleCount === 1));
 
       /* ---------- 9c. Integrasi sinyal model AI (MobileNet + BlazeFace) ---------- */
-      const aiHint = { available: true, engine: 'test', faces: 1, labels: [{ className: 'suit, suit of clothes', probability: 0.3 }], suggestedStyle: 'formal', suggestedLabel: 'suit', styleScore: 0.08, styleRank: 1, latencyMs: 100 };
+      const aiHint = { available: true, engine: 'test', faces: 1, labels: [{ className: 'suit, suit of clothes', probability: 0.3 }], styleVotes: { 'old-money': 0.6, 'stockholm': 0.3, 'preppy': 0.15, 'city-girl': 0.12 }, suggestedStyle: 'old-money', suggestedLabel: 'suit', styleScore: 0.08, styleRank: 1, latencyMs: 100 };
       const oAi = E.analyzeOutfit(outfitImg, aiHint);
-      ok('AI: sinyal MobileNet dipakai untuk gaya outfit saat peringkat atas', oAi.style === 'formal' && oAi.styleSource === 'mobilenet' && !!oAi.ai && oAi.ai.faces === 1, oAi);
-      const aiLow = { available: true, engine: 'test', faces: 1, labels: [], suggestedStyle: 'formal', styleScore: 0.001, styleRank: 2 };
-      ok('AI: sinyal dengan probabilitas sangat rendah diabaikan (fallback heuristik)', E.analyzeOutfit(outfitImg, aiLow).styleSource === 'heuristic');
+      ok('AI: suara label pakaian MobileNet digabung dengan profil warna (gaya old-money menang, sumber profile+mobilenet)', oAi.style === 'old-money' && oAi.styleSource === 'profile+mobilenet' && !!oAi.ai && oAi.ai.faces === 1, { style: oAi.style, src: oAi.styleSource, cand: oAi.styleCandidates });
+      const aiLow = { available: true, engine: 'test', faces: 1, labels: [], styleVotes: {} };
+      ok('AI: tanpa suara label pakaian (mis. foto potret) gaya outfit memakai profil warna saja', E.analyzeOutfit(outfitImg, aiLow).styleSource === 'profile' && E.OUTFIT_STYLES.includes(E.analyzeOutfit(outfitImg, aiLow).style));
       const oNo = E.analyzeOutfit(outfitImg, null);
-      ok('AI: fallback heuristik saat model tidak tersedia', oNo.styleSource === 'heuristic' && oNo.ai === null);
+      ok('AI: fallback profil warna saat model tidak tersedia', oNo.styleSource === 'profile' && oNo.ai === null && E.OUTFIT_STYLES.includes(oNo.style));
       ok('AI: status "model tidak tersedia" dicatat', E.analyzeOutfit(outfitImg, { available: false, error: 'gagal muat' }).aiUnavailable === 'gagal muat');
       const mNoFace = E.analyzeMakeup(boldMakeupImg, { available: true, engine: 'test', faces: 0, labels: [], styleScore: 0 });
       ok('AI: tanpa wajah terdeteksi (BlazeFace) keyakinan makeup diturunkan <= 0.66', mNoFace.faceDetected === false && mNoFace.confidence <= 0.66, mNoFace.confidence);

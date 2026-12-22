@@ -4,7 +4,7 @@ Pengujian dijalankan otomatis di Chrome 124+ headless melalui Chrome DevTools Pr
 
 | Suite | Berkas | Jumlah | Hasil |
 |---|---|---|---|
-| Tes unit mesin (katalog, warna, analisis piksel, 17 gaya makeup, rekomendasi, integrasi sinyal AI) | `site/tests/engine.test.html` | 96 | 96 lulus |
+| Tes unit mesin (katalog, warna, analisis piksel, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, integrasi sinyal AI) | `site/tests/engine.test.html` | 104 | 104 lulus |
 | Tes end-to-end alur web (klik nyata di DOM, `file://`, model AI fallback) | `site/tests/e2e.js` | 73 | 73 lulus |
 | Tes end-to-end kamera (kamera palsu Chrome) | `site/tests/e2e-camera.js` | 23 | 23 lulus |
 | Tes end-to-end fitur AI dengan model TensorFlow.js nyata (`http://localhost`) | `site/tests/e2e-ai.js` | 13 | 13 lulus |

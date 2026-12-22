@@ -689,7 +689,7 @@
   function viewHome() {
     const example = [
       { id: 'wavy-hair', score: 94, reason: 'Warna hangat pada outfit Anda selaras dengan kesan lembut dari Wavy Hair.' },
-      { id: 'straight-hair', score: 91, reason: 'Gaya berpakaian formal Anda selaras dengan siluet Straight Hair yang rapi.' },
+      { id: 'straight-hair', score: 91, reason: 'Kesan old money yang anggun pada outfit Anda cocok dengan Straight Hair yang rapi dan berkelas.' },
       { id: 'layered-hair', score: 88, reason: 'Makeup bergaya soft yang hangat terangkat oleh Layered Hair.' }
     ];
     const how = [
@@ -903,7 +903,7 @@
             <li>Pastikan objek utama (outfit / wajah) memenuhi sebagian besar frame.</li>
             <li>Gunakan foto dengan satu orang saja dan latar belakang yang tidak terlalu ramai.</li>
             <li>Tanpa foto di galeri? Klik <strong>Ambil Foto dengan Kamera</strong> untuk memotret langsung dari webcam atau kamera perangkat Anda (izin kamera diperlukan).</li>
-            <li>Analisis memakai model AI <strong>TensorFlow.js: MobileNet</strong> (mengenali jenis pakaian → gaya berpakaian) dan <strong>BlazeFace</strong> (deteksi wajah), berjalan di browser Anda.</li>
+            <li>Analisis memakai model AI <strong>TensorFlow.js: MobileNet</strong> (label pakaian → 21 gaya outfit) + profil warna dan <strong>BlazeFace</strong> (deteksi wajah), berjalan di browser Anda.</li>
             <li>Foto diproses langsung di browser Anda dan tidak diunggah ke server.</li>
           </ul>
         </div>
@@ -1012,6 +1012,28 @@
     </span>`;
   }
 
+  /* Chip ciri outfit yang terukur (transparansi analisis 21 gaya outfit). */
+  function outfitFeatureChips(o) {
+    const f = o && o.features;
+    if (!f) return '';
+    const pct = (v) => Math.round((Number(v) || 0) * 100) + '%';
+    const chips = [
+      `<span class="tag tag-outfit">Terang ${pct(f.brightness)} · saturasi ${pct(f.saturation)} · kontras ${pct(f.contrast)}</span>`,
+      `<span class="tag tag-outfit">Netral ${pct(f.neutral)} · gelap ${pct(f.dark)} · terang ${pct(f.light)}</span>`,
+      `<span class="tag tag-outfit">Hangat ${pct(f.warm)} · dingin ${pct(f.cool)}</span>`,
+      `<span class="tag tag-outfit">Earthy ${pct(f.earth)} · pastel ${pct(f.pastel)} · pink ${pct(f.pink)}</span>`,
+      `<span class="tag tag-outfit">Denim ${pct(f.denim)} · keragaman warna ${pct(f.variety)}</span>`
+    ];
+    const cands = (o.styleCandidates && o.styleCandidates.length)
+      ? `<div class="attr-sub" style="margin:8px 0 0">Tiga kandidat gaya outfit teratas: ${o.styleCandidates.map((c) => esc(L.outfitStyle[c.style] || c.style) + ' (' + Math.round(c.score * 100) + '%)').join(' · ')}</div>`
+      : '';
+    return `<div class="attr-block">
+      <div class="attr-label">Ciri outfit terdeteksi (21 gaya outfit didukung)</div>
+      <div class="suit-tags">${chips.join('')}</div>
+      ${cands}
+    </div>`;
+  }
+
   /* Chip ciri makeup yang terukur (transparansi analisis). */
   function makeupFeatureChips(m) {
     const f = m && m.features;
@@ -1048,8 +1070,9 @@
         <div class="attr-head"><h3>${I.shirt} Analisis Outfit</h3>${conf(o.confidence)}</div>
         <p class="attr-sub">Warna dominan dan gaya berpakaian yang terbaca dari foto. Klik warna untuk mengubahnya.</p>
         ${o.ai
-          ? `<p class="attr-ai">${I.spark}<span><strong>Model AI:</strong> ${esc(aiDescription(o.ai))}. Gaya berpakaian ${o.styleSource === 'mobilenet' ? 'diambil dari prediksi MobileNet (label pakaian pada peringkat atas)' : 'memakai heuristik piksel (tidak ada label pakaian pada 3 peringkat teratas MobileNet)'}.</span></p>`
-          : (o.aiUnavailable ? `<p class="attr-ai attr-ai-warn">${I.warn}<span><strong>Model AI tidak aktif:</strong> ${esc(o.aiUnavailable)}. Analisis memakai heuristik piksel cadangan — jalankan lewat <code>http://localhost</code> agar model TensorFlow.js (MobileNet &amp; BlazeFace) aktif.</span></p>` : '')}
+          ? `<p class="attr-ai">${I.spark}<span><strong>Model AI:</strong> ${esc(aiDescription(o.ai))}. Gaya outfit ${o.styleSource === 'profile+mobilenet' ? 'digabung dari profil warna outfit (65%) + label pakaian MobileNet (35%)' : 'ditentukan dari profil warna outfit (tidak ada label pakaian MobileNet yang kuat)'}.</span></p>`
+          : (o.aiUnavailable ? `<p class="attr-ai attr-ai-warn">${I.warn}<span><strong>Model AI tidak aktif:</strong> ${esc(o.aiUnavailable)}. Analisis memakai profil warna outfit cadangan — jalankan lewat <code>http://localhost</code> agar model TensorFlow.js (MobileNet &amp; BlazeFace) aktif.</span></p>` : '')}
+        ${outfitFeatureChips(o)}
         <div class="attr-block">
           <div class="attr-label">Warna dominan</div>
           <div class="color-chips">
@@ -1058,9 +1081,16 @@
           </div>
         </div>
         <div class="attr-block">
-          <div class="attr-label">Gaya berpakaian</div>
-          <select class="select" data-change="outfit-style" aria-label="Gaya berpakaian">
+          <div class="attr-label">Gaya outfit / aesthetic (21 gaya)</div>
+          <select class="select" data-change="outfit-style" aria-label="Gaya outfit">
             ${Object.keys(L.outfitStyle).map((k) => `<option value="${k}" ${o.style === k ? 'selected' : ''}>${esc(L.outfitStyle[k])}</option>`).join('')}
+          </select>
+        </div>
+        <div class="attr-block">
+          <div class="attr-label">Jenis potongan outfit (opsional — menaikkan akurasi +8 poin untuk gaya yang cocok)</div>
+          <select class="select" data-change="outfit-item" aria-label="Jenis potongan outfit">
+            <option value="" ${!o.item ? 'selected' : ''}>— Tidak yakin / lewati —</option>
+            ${Object.keys(L.outfitItem).map((k) => `<option value="${k}" ${o.item === k ? 'selected' : ''}>${esc(L.outfitItem[k])}</option>`).join('')}
           </select>
         </div>
       </div>`;
@@ -1758,6 +1788,7 @@
       markEdited('makeup'); persist(); render({ scroll: false });
     },
     'outfit-style': (el) => { if (!state.analysis || !state.analysis.outfit) return; state.analysis.outfit.style = el.value; markEdited('outfit'); persist(); },
+    'outfit-item': (el) => { if (!state.analysis || !state.analysis.outfit) return; state.analysis.outfit.item = el.value || ''; markEdited('outfit'); persist(); },
     'makeup-style': (el) => { if (!state.analysis || !state.analysis.makeup) return; state.analysis.makeup.style = el.value; markEdited('makeup'); persist(); },
     'toggle-hairstyle': (el) => {
       const id = el.dataset.id; const dis = new Set(config.disabled || []);
@@ -1823,7 +1854,7 @@
     if (!kind) return;
     const outfitA = {
       colors: [Object.assign(Engine.hexMeta('#8e2233'), { share: 0.45 }), Object.assign(Engine.hexMeta('#efe6d8'), { share: 0.35 }), Object.assign(Engine.hexMeta('#3b3f58'), { share: 0.2 })],
-      style: 'elegant', confidence: 0.86
+      style: 'old-money', confidence: 0.86
     };
     const makeupA = {
       colors: [Object.assign(Engine.hexMeta('#a61e3f'), { role: 'lip', share: 1 }), Object.assign(Engine.hexMeta('#d9a08a'), { role: 'umum', share: 0.45 }), Object.assign(Engine.hexMeta('#b98a6e'), { role: 'umum', share: 0.3 })],

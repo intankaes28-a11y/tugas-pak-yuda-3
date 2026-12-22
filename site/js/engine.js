@@ -109,6 +109,7 @@
   function imageFeatures(img) {
     const d = img.data, n = img.width * img.height;
     let sSum = 0, lSum = 0, lumSum = 0, lumSq = 0, dark = 0, light = 0, neutral = 0, warm = 0, cool = 0, satPixels = 0;
+    let earth = 0, pastel = 0, pink = 0, denim = 0;
     const bucketCounts = new Map();
     let step = Math.max(1, Math.floor(n / 20000));
     let count = 0;
@@ -123,6 +124,11 @@
       if (s >= 0.2 && h >= 15 && h <= 62) warm++;
       if (s >= 0.2 && h > 160 && h < 310) cool++;
       if (s >= 0.35) satPixels++;
+      // Ciri tambahan untuk 21 gaya outfit (aesthetic)
+      if (s >= 0.18 && s < 0.66 && h >= 12 && h <= 58 && l >= 0.12 && l < 0.62) earth++;       // kulit, cokelat, krem tua, olive
+      if (l > 0.74 && s >= 0.1 && s < 0.5) pastel++;                                            // pastel / lembut
+      if (s >= 0.16 && l >= 0.45 && (h >= 295 || h < 10)) pink++;                               // pink / lilac / merah muda
+      if (s >= 0.16 && s < 0.66 && h >= 195 && h <= 252 && l >= 0.18 && l < 0.72) denim++;      // biru denim
       const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
       bucketCounts.set(key, (bucketCounts.get(key) || 0) + 1);
       count++;
@@ -135,7 +141,8 @@
       avgSat: sSum / count, avgL: lSum / count, avgLum: avgLum / 255,
       lumStd, darkRatio: dark / count, lightRatio: light / count,
       neutralRatio: neutral / count, warmRatio: warm / count, coolRatio: cool / count,
-      satRatio: satPixels / count, colorCount: significant
+      satRatio: satPixels / count, colorCount: significant,
+      earthRatio: earth / count, pastelRatio: pastel / count, pinkRatio: pink / count, denimRatio: denim / count
     };
   }
 
@@ -179,24 +186,83 @@
     });
   }
 
-  /* ================= Analisis Outfit ================= */
-  function classifyOutfitStyle(f) {
-    let style = 'casual', conf = 0.74;
-    if (f.avgSat < 0.2) {
-      if (f.darkRatio > 0.36 || f.avgL < 0.45) { style = 'formal'; conf = 0.82; }
-      else { style = 'minimalist'; conf = 0.8; }
-    } else if (f.avgSat > 0.5 && f.colorCount >= 4) {
-      style = 'streetwear'; conf = 0.8;
-    } else if (f.avgSat > 0.5) {
-      style = f.avgL < 0.42 ? 'glam' : 'sporty'; conf = 0.76;
-    } else if (f.avgL > 0.72 && f.avgSat < 0.45) {
-      style = 'elegant'; conf = 0.76;
-    } else if (f.warmRatio > 0.42 && f.avgSat < 0.52) {
-      style = f.colorCount >= 3 ? 'bohemian' : 'vintage'; conf = 0.74;
-    } else {
-      style = 'casual'; conf = 0.7;
-    }
-    return { style, confidence: +conf.toFixed(2) };
+  /* ================= Analisis Outfit (21 gaya / aesthetic) =================
+     Fitur warna outfit diukur dari piksel (kecerahan, saturasi, kontras, keragaman warna, netral,
+     gelap, terang, hangat, dingin, earthy, pastel, pink, denim) lalu dicocokkan ke 21 profil gaya
+     outfit. Bila MobileNet memberi label pakaian (suit, jean, gown, cardigan, miniskirt, cowboy boot,
+     sweatshirt, sneaker, dll.) sebagai sinyal tambahan, skor digabung (bobot 35% label model). */
+
+  const OUTFIT_STYLES = ['clean-girl', 'old-money', 'stockholm', 'city-girl', 'soft-casual', 'rich-girl', 'preppy', 'romantic-minimal', 'coquette', 'cottage-girl', 'dreamy-dress', 'vintage', 'y2k', 'streetwear', 'urban-edge', 'sporty-luxe', 'baggy', 'casual-cool', 'gothic', 'baddie', 'cowgirl'];
+  const OUTFIT_FEATURE_WEIGHTS = { brightness: 1.0, saturation: 1.2, contrast: 0.8, variety: 0.8, neutral: 1.3, dark: 1.2, light: 1.0, warm: 1.0, cool: 0.8, earth: 1.1, pastel: 1.0, pink: 1.1, denim: 1.2 };
+  const OUTFIT_FEATURE_SIGMA = { brightness: 0.20, saturation: 0.20, contrast: 0.22, variety: 0.25, neutral: 0.22, dark: 0.20, light: 0.20, warm: 0.25, cool: 0.25, earth: 0.20, pastel: 0.20, pink: 0.18, denim: 0.20 };
+  const OUTFIT_PROFILES = {
+    'clean-girl':       { brightness: 0.78, saturation: 0.15, contrast: 0.25, variety: 0.30, neutral: 0.75, dark: 0.08, light: 0.45, warm: 0.50, cool: 0.25, earth: 0.15, pastel: 0.20, pink: 0.10, denim: 0.15 },
+    'old-money':        { brightness: 0.62, saturation: 0.22, contrast: 0.30, variety: 0.35, neutral: 0.70, dark: 0.20, light: 0.25, warm: 0.62, cool: 0.20, earth: 0.35, pastel: 0.10, pink: 0.05, denim: 0.10 },
+    'stockholm':        { brightness: 0.55, saturation: 0.10, contrast: 0.45, variety: 0.25, neutral: 0.85, dark: 0.45, light: 0.30, warm: 0.35, cool: 0.30, earth: 0.10, pastel: 0.05, pink: 0.03, denim: 0.08 },
+    'city-girl':        { brightness: 0.58, saturation: 0.20, contrast: 0.38, variety: 0.40, neutral: 0.60, dark: 0.40, light: 0.20, warm: 0.45, cool: 0.20, earth: 0.40, pastel: 0.08, pink: 0.05, denim: 0.30 },
+    'soft-casual':      { brightness: 0.72, saturation: 0.22, contrast: 0.28, variety: 0.35, neutral: 0.55, dark: 0.12, light: 0.35, warm: 0.45, cool: 0.35, earth: 0.15, pastel: 0.35, pink: 0.10, denim: 0.50 },
+    'rich-girl':        { brightness: 0.82, saturation: 0.14, contrast: 0.22, variety: 0.30, neutral: 0.78, dark: 0.05, light: 0.55, warm: 0.55, cool: 0.20, earth: 0.20, pastel: 0.25, pink: 0.20, denim: 0.08 },
+    'preppy':           { brightness: 0.55, saturation: 0.28, contrast: 0.36, variety: 0.45, neutral: 0.50, dark: 0.30, light: 0.20, warm: 0.45, cool: 0.25, earth: 0.35, pastel: 0.10, pink: 0.05, denim: 0.15 },
+    'romantic-minimal': { brightness: 0.68, saturation: 0.20, contrast: 0.32, variety: 0.30, neutral: 0.65, dark: 0.20, light: 0.30, warm: 0.50, cool: 0.20, earth: 0.30, pastel: 0.15, pink: 0.08, denim: 0.15 },
+    'coquette':         { brightness: 0.76, saturation: 0.32, contrast: 0.26, variety: 0.40, neutral: 0.30, dark: 0.08, light: 0.45, warm: 0.42, cool: 0.25, earth: 0.10, pastel: 0.55, pink: 0.55, denim: 0.10 },
+    'cottage-girl':     { brightness: 0.72, saturation: 0.30, contrast: 0.30, variety: 0.55, neutral: 0.35, dark: 0.15, light: 0.35, warm: 0.55, cool: 0.20, earth: 0.30, pastel: 0.35, pink: 0.25, denim: 0.08 },
+    'dreamy-dress':     { brightness: 0.78, saturation: 0.36, contrast: 0.30, variety: 0.60, neutral: 0.30, dark: 0.10, light: 0.42, warm: 0.55, cool: 0.20, earth: 0.15, pastel: 0.50, pink: 0.30, denim: 0.05 },
+    'vintage':          { brightness: 0.48, saturation: 0.38, contrast: 0.36, variety: 0.50, neutral: 0.35, dark: 0.30, light: 0.12, warm: 0.62, cool: 0.15, earth: 0.50, pastel: 0.08, pink: 0.05, denim: 0.35 },
+    'y2k':              { brightness: 0.50, saturation: 0.34, contrast: 0.40, variety: 0.45, neutral: 0.35, dark: 0.35, light: 0.15, warm: 0.38, cool: 0.35, earth: 0.15, pastel: 0.12, pink: 0.15, denim: 0.55 },
+    'streetwear':       { brightness: 0.32, saturation: 0.22, contrast: 0.35, variety: 0.35, neutral: 0.60, dark: 0.60, light: 0.08, warm: 0.25, cool: 0.25, earth: 0.10, pastel: 0.04, pink: 0.04, denim: 0.12 },
+    'urban-edge':       { brightness: 0.34, saturation: 0.20, contrast: 0.42, variety: 0.30, neutral: 0.60, dark: 0.62, light: 0.08, warm: 0.50, cool: 0.15, earth: 0.45, pastel: 0.03, pink: 0.03, denim: 0.15 },
+    'sporty-luxe':      { brightness: 0.50, saturation: 0.16, contrast: 0.36, variety: 0.25, neutral: 0.72, dark: 0.40, light: 0.22, warm: 0.35, cool: 0.25, earth: 0.08, pastel: 0.04, pink: 0.03, denim: 0.15 },
+    'baggy':            { brightness: 0.48, saturation: 0.30, contrast: 0.30, variety: 0.35, neutral: 0.25, dark: 0.35, light: 0.15, warm: 0.30, cool: 0.50, earth: 0.08, pastel: 0.10, pink: 0.06, denim: 0.58 },
+    'casual-cool':      { brightness: 0.52, saturation: 0.48, contrast: 0.38, variety: 0.45, neutral: 0.30, dark: 0.28, light: 0.15, warm: 0.55, cool: 0.15, earth: 0.10, pastel: 0.05, pink: 0.20, denim: 0.45 },
+    'gothic':           { brightness: 0.16, saturation: 0.12, contrast: 0.32, variety: 0.20, neutral: 0.55, dark: 0.85, light: 0.04, warm: 0.20, cool: 0.20, earth: 0.06, pastel: 0.02, pink: 0.03, denim: 0.03 },
+    'baddie':           { brightness: 0.30, saturation: 0.16, contrast: 0.42, variety: 0.30, neutral: 0.55, dark: 0.68, light: 0.06, warm: 0.50, cool: 0.15, earth: 0.45, pastel: 0.03, pink: 0.04, denim: 0.08 },
+    'cowgirl':          { brightness: 0.48, saturation: 0.42, contrast: 0.36, variety: 0.45, neutral: 0.22, dark: 0.28, light: 0.12, warm: 0.62, cool: 0.30, earth: 0.50, pastel: 0.05, pink: 0.05, denim: 0.42 }
+  };
+
+  /* Vektor fitur outfit dari gambar (0..1). */
+  function extractOutfitFeatures(img) {
+    const f = imageFeatures(img);
+    return {
+      brightness: +clamp(f.avgLum, 0, 1).toFixed(3),
+      saturation: +clamp(f.avgSat, 0, 1).toFixed(3),
+      contrast: +clamp(f.lumStd / 0.3, 0, 1).toFixed(3),
+      variety: +clamp((f.colorCount - 1) / 6, 0, 1).toFixed(3),
+      neutral: +clamp(f.neutralRatio, 0, 1).toFixed(3),
+      dark: +clamp(f.darkRatio, 0, 1).toFixed(3),
+      light: +clamp(f.lightRatio, 0, 1).toFixed(3),
+      warm: +clamp(f.warmRatio, 0, 1).toFixed(3),
+      cool: +clamp(f.coolRatio, 0, 1).toFixed(3),
+      earth: +clamp(f.earthRatio * 1.6, 0, 1).toFixed(3),
+      pastel: +clamp(f.pastelRatio * 1.5, 0, 1).toFixed(3),
+      pink: +clamp(f.pinkRatio * 2.0, 0, 1).toFixed(3),
+      denim: +clamp(f.denimRatio * 2.4, 0, 1).toFixed(3)
+    };
+  }
+
+  /* Klasifikasi gaya outfit: profil fitur + (opsional) suara label pakaian MobileNet.
+     f = fitur outfit; styleVotes = { gaya: skor } dari ai.js */
+  function classifyOutfitStyle(f, styleVotes) {
+    const keys = Object.keys(OUTFIT_FEATURE_WEIGHTS);
+    const votes = styleVotes || {};
+    let maxVote = 0; Object.keys(votes).forEach((k) => { if (votes[k] > maxVote) maxVote = votes[k]; });
+    const hasVotes = maxVote > 0;
+    const lambda = hasVotes ? 0.35 : 0;
+    const scored = OUTFIT_STYLES.map((style) => {
+      const prof = OUTFIT_PROFILES[style];
+      let num = 0, den = 0;
+      keys.forEach((k) => {
+        const w = OUTFIT_FEATURE_WEIGHTS[k], sg = OUTFIT_FEATURE_SIGMA[k] || 0.22;
+        const v = clamp(Number(f[k]) || 0, 0, 1);
+        num += w * Math.exp(-((v - prof[k]) * (v - prof[k])) / (2 * sg * sg));
+        den += w;
+      });
+      const profileScore = num / den;
+      const voteScore = hasVotes ? clamp((votes[style] || 0) / maxVote, 0, 1) : 0;
+      return { style, score: +((1 - lambda) * profileScore + lambda * voteScore).toFixed(4), profileScore: +profileScore.toFixed(4), voteScore: +voteScore.toFixed(3) };
+    }).sort((a, b) => b.score - a.score);
+    const top = scored[0], second = scored[1] || { score: 0 };
+    const confidence = +clamp(0.55 + (top.score - second.score) * 2.6 + top.score * 0.13, 0.55, 0.93).toFixed(2);
+    return { style: top.style, confidence, candidates: scored.slice(0, 3), usedModelVotes: hasVotes };
   }
 
   function aiSnapshot(ai) {
@@ -210,24 +276,22 @@
     };
   }
 
-  /* ai (opsional) = hasil AI.analyze(): { available, faces, labels, suggestedStyle, styleScore, ... }
-     Bila model MobileNetV2 memberi sinyal gaya pakaian yang cukup kuat (>= 0.25),
-     gaya outfit diambil dari prediksi model; jika tidak, dipakai heuristik piksel. */
+  /* ai (opsional) = hasil AI.analyze(): { available, faces, labels, styleVotes, suggestedStyle, ... } */
   function analyzeOutfit(img, ai) {
-    const f = imageFeatures(img);
+    const f = extractOutfitFeatures(img);
     const colors = extractColors(img, 5);
-    const cls = classifyOutfitStyle(f);
-    let style = cls.style, styleConfidence = cls.confidence, styleSource = 'heuristic';
-    if (ai && ai.available && ai.suggestedStyle && (ai.styleRank || 1) <= 3 && ai.styleScore >= 0.015) {
-      style = ai.suggestedStyle;
-      const rank = ai.styleRank || 1;
-      styleConfidence = +clamp(0.78 - (rank - 1) * 0.06 + Math.min(0.08, ai.styleScore), 0.6, 0.9).toFixed(2);
-      styleSource = 'mobilenet';
-    }
+    const votes = ai && ai.available ? (ai.styleVotes || {}) : {};
+    const cls = classifyOutfitStyle(f, votes);
+    const styleSource = cls.usedModelVotes ? 'profile+mobilenet' : 'profile';
     const topShare = colors[0] ? colors[0].share : 0.5;
-    const confidence = +clamp(0.62 + 0.03 * colors.length + (topShare < 0.6 ? 0.08 : 0) + (f.colorCount >= 3 ? 0.04 : 0), 0.6, 0.93).toFixed(2);
+    const confidence = +clamp(0.6 + 0.03 * colors.length + (topShare < 0.6 ? 0.06 : 0) + (f.variety >= 0.3 ? 0.03 : 0), 0.6, 0.9).toFixed(2);
     const aiInfo = ai && ai.available ? aiSnapshot(ai) : null;
-    return { colors, style, styleConfidence, confidence, styleSource, ai: aiInfo, aiUnavailable: ai && !ai.available ? (ai.error || 'Model AI tidak tersedia') : null };
+    return {
+      colors, style: cls.style, styleConfidence: cls.confidence, confidence, styleSource,
+      features: f, styleCandidates: cls.candidates,
+      item: '',
+      ai: aiInfo, aiUnavailable: ai && !ai.available ? (ai.error || 'Model AI tidak tersedia') : null
+    };
   }
 
   /* ================= Analisis Makeup (17 gaya) =================
@@ -497,15 +561,27 @@
       earthy: 'Nuansa earthy ({colors}) pada outfit Anda cocok dengan suasana natural dari {name}.'
     },
     outfitStyle: {
-      formal: 'Gaya berpakaian formal Anda selaras dengan siluet {name} yang rapi dan terstruktur.',
-      casual: 'Gaya kasual Anda membuat {name} terasa santai namun tetap terawat.',
-      streetwear: 'Nuansa streetwear pada outfit Anda cocok dengan karakter {name} yang modern dan ekspresif.',
-      minimalist: 'Prinsip minimalis pada outfit Anda sejalan dengan garis {name} yang bersih.',
+      'clean-girl': 'Gaya clean girl yang bersih dan minimalis pada outfit Anda selaras dengan {name}.',
+      'old-money': 'Kesan old money yang anggun pada outfit Anda cocok dengan {name} yang rapi dan berkelas.',
+      stockholm: 'Gaya Stockholm yang monokrom dan effortless pada outfit Anda melengkapi {name}.',
+      'city-girl': 'Gaya city girl yang siap beraktivitas pada outfit Anda cocok dengan {name} yang praktis namun stylish.',
+      'soft-casual': 'Gaya soft casual yang santai pada outfit Anda berpadu nyaman dengan {name}.',
+      'rich-girl': 'Nuansa rich girl yang manis dan terawat pada outfit Anda semakin sempurna dengan {name}.',
+      preppy: 'Gaya preppy yang rapi dan terstruktur pada outfit Anda cocok dengan {name} yang tertata.',
+      'romantic-minimal': 'Kesan romantic minimal pada outfit Anda berpadu lembut dengan {name}.',
+      coquette: 'Gaya coquette yang manis dan feminin pada outfit Anda semakin manis dengan {name}.',
+      'cottage-girl': 'Nuansa cottage girl yang natural dan romantis pada outfit Anda cocok dengan {name} yang mengalir lembut.',
+      'dreamy-dress': 'Gaya dreamy dress yang lembut dan berwarna pada outfit Anda terangkat oleh {name}.',
       vintage: 'Sentuhan vintage pada outfit Anda berpadu manis dengan gaya {name}.',
-      bohemian: 'Gaya bohemian pada outfit Anda melengkapi kesan mengalir dari {name}.',
-      sporty: 'Gaya sporty pada outfit Anda cocok dengan {name} yang praktis dan dinamis.',
-      elegant: 'Kesan elegan pada outfit Anda selaras dengan {name} yang anggun.',
-      glam: 'Tampilan glam pada outfit Anda semakin bersinar dengan {name}.'
+      y2k: 'Gaya Y2K yang berani dan trendi pada outfit Anda cocok dengan karakter {name} yang stylish.',
+      streetwear: 'Nuansa streetwear pada outfit Anda cocok dengan karakter {name} yang modern dan ekspresif.',
+      'urban-edge': 'Gaya urban edge yang tegas pada outfit Anda seimbang dengan {name} yang berkarakter.',
+      'sporty-luxe': 'Gaya sporty luxe yang praktis pada outfit Anda cocok dengan {name} yang dinamis.',
+      baggy: 'Siluet baggy yang santai pada outfit Anda berpadu trendi dengan {name}.',
+      'casual-cool': 'Gaya casual cool pada outfit Anda membuat {name} terasa santai namun tetap keren.',
+      gothic: 'Nuansa gothic yang gelap dan dramatis pada outfit Anda cocok dengan {name} yang misterius.',
+      baddie: 'Gaya baddie yang percaya diri pada outfit Anda seimbang dengan {name} yang tegas.',
+      cowgirl: 'Nuansa cowgirl yang earthy pada outfit Anda berpadu natural dengan {name}.'
     },
     makeup: {
       natural: 'Makeup natural Anda cocok dengan {name} yang tidak berlebihan.',
@@ -568,8 +644,12 @@
         if (fs[k]) { total += (w / 100) * fs[k].score; usedWeight += w; }
       });
       const score = usedWeight > 0 ? clamp(total / (usedWeight / 100), 0, 1) : 0;
+      // Bonus potongan outfit (opsional): bila pengguna memilih/mengonfirmasi potongan yang cocok
+      // dengan gaya (mis. Cargo Pants + Space Buns), skor naik +8 poin.
+      const chosenItem = (analysisType !== 'makeup' && analysis.outfit && analysis.outfit.item) ? analysis.outfit.item : '';
+      const itemHit = !!(chosenItem && Array.isArray(h.outfitItems) && h.outfitItems.includes(chosenItem));
       const eligible = !(fs.hairType.score === 0 || fs.hairLength.score === 0);
-      return { h, fs, score: Math.round(score * 100), eligible, reasons: [] };
+      return { h, fs, score: Math.round(clamp(score + (itemHit ? 0.08 : 0), 0, 1) * 100), eligible, itemHit, reasons: [] };
     }).sort((a, b) => b.score - a.score || a.h.name.localeCompare(b.h.name));
 
     const eligible = all.filter((x) => x.eligible);
@@ -605,6 +685,9 @@
         }
         if (styleHit === 1 && HOOKS.outfitStyle[analysis.outfit.style]) {
           cand.push({ factor: 'outfit', w: wOf('outfit') * 0.55, text: replace(HOOKS.outfitStyle[analysis.outfit.style]) });
+        }
+        if (item.itemHit && labels.outfitItem && labels.outfitItem[analysis.outfit.item]) {
+          cand.push({ factor: 'outfit', w: wOf('outfit') * 0.5, text: replace('Potongan ' + labels.outfitItem[analysis.outfit.item] + ' pada outfit Anda cocok dengan siluet {name}.') });
         }
       }
       // Makeup
@@ -665,6 +748,7 @@
     parseHex, rgbToHex, rgbToHsl, colorName, classifyPalette, hexMeta,
     imageFeatures, extractColors, analyzeOutfit, analyzeMakeup, classifyOutfitStyle,
     extractMakeupFeatures, classifyMakeupStyle, MAKEUP_STYLES, MAKEUP_PROFILES, MAKEUP_FEATURE_WEIGHTS,
+    extractOutfitFeatures, classifyOutfitStyle, OUTFIT_STYLES, OUTFIT_PROFILES, OUTFIT_FEATURE_WEIGHTS,
     recommend, cloneConfig, HOOKS, ADJ_TYPE, ADJ_LEN
   };
 

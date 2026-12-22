@@ -53,7 +53,7 @@
     await click('a.link-back[href="#/review"]'); await sleep(500);
     const aiLineB = ($('.attr-ai') || {}).textContent || '';
     check('AI10 halaman koreksi outfit menampilkan Model AI (MobileNet top-3 + BlazeFace)', /Model AI:/.test(aiLineB) && /MobileNet top-3:/.test(aiLineB) && /BlazeFace:/.test(aiLineB), aiLineB.slice(0, 240));
-    check('AI11 sumber gaya outfit dijelaskan (prediksi MobileNet atau heuristik piksel)', /diambil dari prediksi MobileNet/.test(aiLineB) || /memakai heuristik piksel/.test(aiLineB), aiLineB.slice(-220));
+    check('AI11 sumber gaya outfit dijelaskan (gabungan profil warna + label MobileNet, atau profil saja)', /digabung dari profil warna outfit \(65%\) \+ label pakaian MobileNet \(35%\)/.test(aiLineB) || /ditentukan dari profil warna outfit \(tidak ada label pakaian MobileNet yang kuat\)/.test(aiLineB), aiLineB.slice(-260));
     await click('[data-action="apply-review"]'); await sleep(500);
     check('AI12 hasil outfit: 3 rekomendasi + alasan menyebut outfit', $$('.rec-card').length === 3 && $$('.rec-card').some((card) => /outfit/i.test(card.querySelector('.reason-list').textContent)), $$('.rec-card').length);
     check('AI13 tidak ada error JavaScript (bagian B)', (window.__errors || []).length === 0, window.__errors);

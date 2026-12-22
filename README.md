@@ -34,14 +34,15 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 | Komponen | Teknologi | Output |
 |---|---|---|
 | Deteksi wajah | **BlazeFace** (TensorFlow.js Graph Model) | jumlah wajah; 0 wajah → peringatan + keyakinan makeup ≤ 0,66 |
-| Klasifikasi pakaian/adegan | **MobileNet v1 α0,25** (Layers Model, 1.000 kelas ImageNet) | Top-8 label → 36 kelas dipetakan ke 9 gaya berpakaian; dipakai bila label pakaian ada di 3 peringkat teratas |
+| Klasifikasi pakaian/adegan | **MobileNet v1 α0,25** (Layers Model, 1.000 kelas ImageNet) | Top-8 label → 38 kelas pakaian/aksesori menjadi suara untuk 21 gaya outfit (bobot 35% digabung dengan profil warna 65%) |
+| Analisis outfit 21 gaya + 21 potongan | 13 fitur warna outfit (kecerahan, saturasi, kontras, keragaman, netral, gelap, terang, hangat, dingin, earthy, pastel, pink, denim) + suara label pakaian MobileNet (35%) | Gaya outfit dari 21 gaya (Clean Girl, Old Money, Stockholm, City Girl, Soft Casual, Rich Girl, Preppy, Romantic Minimal, Coquette, Cottage Girl, Dreamy Dress, Vintage, Y2K, Streetwear, Urban Edge, Sporty Luxe, Baggy, Casual Cool, Gothic, Baddie, Cowgirl) + 21 jenis potongan outfit (bonus +8 poin) + 3 kandidat + keyakinan; dapat dikoreksi manual |
 | Analisis makeup 17 gaya | 11 fitur area wajah (kotak wajah & landmark BlazeFace): lipSat, lipLight, lipRed, gloss, smoke, shimmer, blush, warmth, brow, brightness, contrast | Gaya makeup dari 17 gaya (Korean, Clean Girl, Latina, Igari, Y2K, Grunge, Doll, Vanilla, Douyin, Soft, Downtown, Latte, Coquette, Natural, Gyaru, Baddie, Dark Feminine) + 3 kandidat teratas + keyakinan; dapat dikoreksi manual |
 | Computer vision klasik | kanvas: kuantisasi warna | 3–5 warna dominan + palet |
 | Mesin rekomendasi | aturan berskor berbobot | 3 gaya teratas (0–100), alasan personal, *Alternatif Terdekat* bila syarat tidak terpenuhi |
 
 Library & model di-host lokal di `site/vendor/` (tanpa CDN): `tf.min.js` 4.20, `models/mobilenet` (1,8 MB), `models/blazeface` (0,45 MB). Inferensi 100% di browser; **foto tidak diunggah ke server**.
 
-**Hasil evaluasi AI** (20 foto referensi + kontrol negatif): wajah terdeteksi **19/20 (95%)**; kontrol negatif **0 wajah**; rata-rata inferensi **324 ms** (CPU, maks. 428 ms); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680), 20 foto referensi terklasifikasi ke 10 gaya berbeda (igari 4, latte 4, korean 4, vanilla 2, …); sinyal outfit MobileNet dipakai 0/20 pada foto potret (wajar, objek dominan rambut). Detail: `uas/lampiran/Hasil_Evaluasi_AI.md`.
+**Hasil evaluasi AI** (20 foto referensi + kontrol negatif): wajah terdeteksi **19/20 (95%)**; kontrol negatif **0 wajah**; rata-rata inferensi **355 ms** (CPU, maks. 523 ms); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680); klasifikasi 21 gaya outfit: profil ideal **21/21** benar, noise ±0,08 → **97,7%** (821/840); 20 foto referensi terklasifikasi ke 10 gaya makeup & 7 gaya outfit berbeda. Detail: `uas/lampiran/Hasil_Evaluasi_AI.md`.
 
 ## 3. Menjalankan Aplikasi
 
@@ -59,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File serve.ps1      # -> http://localhost:80
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 96 tes unit   -> 96 lulus
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 104 tes unit  -> 104 lulus
 powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 73 tes e2e    -> 0 gagal
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> 0 gagal
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1
@@ -67,7 +68,7 @@ powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 13 tes AI 
 # evaluasi model: buka http://localhost:8080/tests/ai-eval.html
 ```
 
-Total **205 pemeriksaan otomatis lulus** (96 unit, 73 e2e, 23 kamera, 13 AI). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
+Total **213 pemeriksaan otomatis lulus** (104 unit, 73 e2e, 23 kamera, 13 AI). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
 
 ## 4. Struktur Folder
 
