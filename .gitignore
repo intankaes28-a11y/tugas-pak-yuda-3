@@ -1,0 +1,12 @@
+# dependensi & rahasia (jangan pernah di-commit)
+node_modules/
+.env
+.env.*
+!.env.example
+
+# artefak pengembangan lokal
+build/
+uas/_tmp/
+*.log
+Thumbs.db
+.DS_Store

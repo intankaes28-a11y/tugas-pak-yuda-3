@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="id" xml:lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Lampiran UAS — Dyson AI StyleMatch</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="../../build/prd.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#lampiran-a-log-penggunaan-coding-agent"
+id="toc-lampiran-a-log-penggunaan-coding-agent">Lampiran A — Log
+Penggunaan Coding Agent</a></li>
+<li><a href="#lampiran-b-tabel-pengujian-fungsional-black-box"
+id="toc-lampiran-b-tabel-pengujian-fungsional-black-box">Lampiran B —
+Tabel Pengujian Fungsional (Black-Box)</a></li>
+<li><a href="#lampiran-c-â-hasil-evaluasi-fitur-ai"
+id="toc-lampiran-c-â-hasil-evaluasi-fitur-ai">Lampiran C â€” Hasil
+Evaluasi Fitur AI</a></li>
+<li><a href="#daftar-pustaka" id="toc-daftar-pustaka">Daftar
+Pustaka</a></li>
+</ul>
+</nav>
+<h1 id="lampiran-a-log-penggunaan-coding-agent">Lampiran A — Log
+Penggunaan Coding Agent</h1>
+<p>Dokumen ini mencatat penggunaan <strong>AI coding agent</strong>
+(OpenCode — agen terminal dengan model DeepSeek V4.1 Flash) selama
+pengerjaan proyek UAS <em>AI dalam Bisnis</em>: <strong>Dyson AI
+StyleMatch</strong>. Seluruh kode aplikasi dikembangkan melalui
+percakapan dengan agen; mahasiswa berperan sebagai pemberi masalah
+bisnis, penentu kebutuhan, penguji, dan pemberi koreksi.</p>
+<h2 id="a.1-alat-dan-lingkungan">A.1 Alat dan Lingkungan</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Komponen</th>
+<th>Keterangan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coding agent</td>
+<td>OpenCode (CLI/desktop) — mode <em>code mode</em> dengan tool
+baca/tulis berkas, shell PowerShell, dan browser review</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>DeepSeek V4.1 Flash (<code>deepseek-flash</code>)</td>
+</tr>
+<tr>
+<td>Sistem operasi</td>
+<td>Windows 11, PowerShell 5.1</td>
+</tr>
+<tr>
+<td>Perkakas pendukung</td>
+<td>Chrome headless + Chrome DevTools Protocol (uji &amp; tangkapan
+layar), pandoc + Chrome (PDF), git 2.56, Poppler
+<code>pdftotext</code></td>
+</tr>
+<tr>
+<td>Bahasa/framework aplikasi</td>
+<td>HTML, CSS, JavaScript (vanilla, tanpa build step); TensorFlow.js
+4.20 (MobileNet + BlazeFace)</td>
+</tr>
+<tr>
+<td>Lokasi repositori</td>
+<td>folder proyek <code>pakk yuda 3/</code> (git, branch
+<code>main</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a.2-alur-kerja-bersama-agent">A.2 Alur Kerja Bersama Agent</h2>
+<ol type="1">
+<li><strong>Memahami soal &amp; memilih kasus</strong> — membaca soal
+UAS (PDF) menggunakan <code>pdftotext</code>, memetakan luaran yang
+diminta (laporan 15 halaman, kode, log, slide, aplikasi berjalan).</li>
+<li><strong>Menyusun PRD</strong> — meminta agen menulis PRD lengkap
+(masalah, persona, alur, kebutuhan fungsional bernomor, arsitektur,
+metrik) dan mengekspornya ke PDF.</li>
+<li><strong>Iterasi alur sistem</strong> — memasukkan alur sistem versi
+dosen/pengguna (10 langkah + percabangan), meminta PRD ditulis ulang
+agar konsisten dengan alur.</li>
+<li><strong>Membangun aplikasi</strong> — meminta agen membangun website
+statis yang bisa dijalankan lokal: katalog, mesin rekomendasi,
+ilustrasi, halaman, favorit, admin.</li>
+<li><strong>Iterasi fitur berdasarkan umpan balik</strong> — kamera,
+analisis otomatis setelah foto, katalog 20 gaya + foto referensi,
+penghapusan FAQ, background hero.</li>
+<li><strong>Verifikasi</strong> — agen menulis tes otomatis (unit,
+end-to-end, kamera, AI) dan menjalankannya di Chrome headless; setiap
+kegagalan diperbaiki lalu diuji ulang.</li>
+<li><strong>Memperkuat fitur AI</strong> — mengganti analisis heuristik
+menjadi model TensorFlow.js nyata (MobileNet + BlazeFace) beserta
+evaluasi kuantitatif.</li>
+<li><strong>Dokumentasi &amp; luaran</strong> — laporan, slide, log ini,
+repositori git dengan riwayat commit.</li>
+</ol>
+<h2 id="a.3-prompt-penting-hasil-dan-perbaikan">A.3 Prompt Penting,
+Hasil, dan Perbaikan</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>Prompt / instruksi pengguna (ringkas)</th>
+<th>Hasil dari agent</th>
+<th>Perbaikan / catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>“Nama Sistem: Dyson AI StyleMatch … buatkan saya PRD-nya”</td>
+<td>PRD v1 lengkap (16 bagian) dalam Markdown</td>
+<td>Iterasi berikutnya menyesuaikan dengan alur sistem yang diberikan
+pengguna</td>
+</tr>
+<tr>
+<td>2</td>
+<td>“buat pdfnya”</td>
+<td>PDF 17 halaman dari PRD (pandoc → HTML+CSS → Chrome headless
+print-to-pdf)</td>
+<td>Cover &amp; daftar isi ditambahkan; judul ganda dirapikan</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Alur sistem 10 langkah + percabangan + “ulang buat PRD yang
+benar”</td>
+<td>PRD v2.0 (33 halaman): alur utama, alur proses, 8 percabangan
+(BR-01…BR-08), FR-01…FR-126, matriks ketertelusuran, kontrak API</td>
+<td>Bobot rekomendasi per jenis analisis, aturan koreksi manual, skema
+favorit <code>localStorage</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>“buatkan saya websitenya”</td>
+<td>Aplikasi web statis <code>site/</code>: 14 hairstyle, mesin skoring,
+halaman lengkap, admin, 64 tes unit + 62 tes e2e</td>
+<td>Bug ilustrasi SVG tidak tampil (atribut <code>d</code> path tidak
+dibungkus <code>&lt;path&gt;</code>) diperbaiki; ikon
+<code>tips-box</code> terlalu besar; tautan produk dirapikan</td>
+</tr>
+<tr>
+<td>5</td>
+<td>“buat agar dapat mengakses kamera dan tidak hanya mengunggah foto
+saja”</td>
+<td>Modal kamera <code>getUserMedia</code>: pratinjau, jepret, ganti
+kamera, Esc/Batal, penanganan izin ditolak; 23 tes e2e kamera dengan
+kamera palsu Chrome</td>
+<td>Batas resolusi hasil kamera dilonggarkan (mengikuti perangkat);
+stream dihentikan saat modal ditutup</td>
+</tr>
+<tr>
+<td>6</td>
+<td>“buat agar setelah mengunggah foto atau berfoto langsung muncul
+rekomendasi hairstyle-nya”</td>
+<td>Analisis otomatis 0,7 detik setelah foto valid → langsung
+<code>#/results</code>; preferensi jadi opsional (skor netral 0,6);
+tombol Ubah preferensi &amp; Koreksi hasil analisis di halaman
+hasil</td>
+<td>Tes e2e disesuaikan (64 → 73 pemeriksaan); alur
+<code>try-another</code> tetap menyimpan preferensi</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Gambar “Popular Hairstyle Names for Women” + “mana yang cocok dengan
+outfit atau makeup mereka”</td>
+<td>Katalog 20 gaya (Bob Cut … Bangs) dengan foto referensi per gaya,
+halaman Katalog berisi filter acara &amp; label “Cocok dengan outfit /
+makeup”, bagian “Cocok untuk” di halaman detail</td>
+<td>Foto 300×300 diunduh dari sumber infografis (vocabineer.com) dan
+disimpan lokal <code>assets/hairstyles/</code>; kredit dicantumkan; SVG
+cadangan dipertahankan</td>
+</tr>
+<tr>
+<td>8</td>
+<td>“hilangkan bagian Pertanyaan yang sering diajukan”</td>
+<td>Section FAQ dihapus dari Homepage; halaman privasi tidak lagi memuat
+FAQ</td>
+<td>CSS <code>.faq</code> dibersihkan; tes tetap lulus</td>
+</tr>
+<tr>
+<td>9</td>
+<td>“masukkan gambar-gambar itu sesuai yang direkomendasikan AI”</td>
+<td>Foto referensi gaya tampil di kartu rekomendasi (rasio 1:1), detail,
+tutorial, favorit, katalog, dan hero</td>
+<td>3 pemeriksaan e2e baru: foto katalog, kartu hasil, dan detail
+termuat</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Gambar banner Dyson Corrale + “jadikan background… hilangkan teks
+Unggah foto outfit…”</td>
+<td>Hero memakai background foto (1920×700), teks navy, kolase lama
+&amp; paragraf lead dihapus</td>
+<td>Karena lampiran chat tidak bisa dibaca sebagai berkas, banner
+disusun dari foto kampanye Dyson yang sama lalu latarnya diperluas;
+README menjelaskan cara menimpa <code>assets/hero-bg.jpg</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>“lanjutkan sesuai soal UAS”</td>
+<td>(a) Fitur AI nyata: TensorFlow.js MobileNet + BlazeFace; (b)
+evaluasi model; (c) laporan 15 halaman; (d) slide; (e) log ini; (f)
+repositori git</td>
+<td>Lihat bagian A.4 untuk kendala teknis yang ditemukan dan
+solusinya</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
+Solusinya</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Kendala</th>
+<th>Penyebab</th>
+<th>Solusi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ilustrasi hairstyle tidak tampil di hero (hanya wajah)</td>
+<td>Nilai <code>back/front</code> di <code>art.js</code> berupa data
+path (<code>M200 …</code>) yang dicetak langsung tanpa elemen
+<code>&lt;path&gt;</code></td>
+<td>Fungsi <code>hairShape()</code> membungkus data path menjadi
+<code>&lt;path d="…" fill="url(#hair)"/&gt;</code>; diperiksa lewat
+halaman galeri tangkapan layar</td>
+</tr>
+<tr>
+<td>Ikon informasi raksasa di kotak “Pengaruh koreksi Anda”</td>
+<td>SVG inline tanpa ukuran di dalam <code>.tips-box</code></td>
+<td>Aturan CSS <code>.tips-box svg { width:18px; height:18px }</code>
+dan <code>.field-error-msg svg</code></td>
+</tr>
+<tr>
+<td>Tangkapan layar mobile tampak terpotong</td>
+<td>Jendela headless Chrome memiliki lebar minimum ±500 px saat
+<code>--window-size=390</code></td>
+<td>Pengujian mobile memakai emulasi perangkat CDP
+(<code>Emulation.setDeviceMetricsOverride</code>,
+<code>mobile=true</code>); hasil: <code>scrollWidth = 390</code> tanpa
+overflow</td>
+</tr>
+<tr>
+<td>Foto katalog bawah tidak termuat pada tes</td>
+<td>Atribut <code>loading="lazy"</code> menunda pemuatan gambar di luar
+viewport</td>
+<td><code>loading="lazy"</code> dihapus untuk 20 foto katalog (± 20 KB
+per foto)</td>
+</tr>
+<tr>
+<td>Validasi resolusi menolak foto kamera 640×480</td>
+<td>Aturan unggahan minimum 512×512 px</td>
+<td>Aturan terpisah untuk hasil kamera (sisi terpanjang ≥ 640, sisi
+terpendek ≥ 240)</td>
+</tr>
+<tr>
+<td>Tes kamera gagal setelah flag GPU diubah</td>
+<td><code>--use-fake-device-for-media-stream</code> tidak stabil dengan
+SwiftShader</td>
+<td>Tes kamera dijalankan dengan <code>--disable-gpu</code> tambahan;
+23/23 lulus</td>
+</tr>
+<tr>
+<td>Pemuatan model MobileNet macet di Chrome headless</td>
+<td>Model GraphDef tanpa <code>"format":"graph-model"</code>; model
+besar lambat pada backend WebGL perangkat lunak (SwiftShader)</td>
+<td>Model diganti ke MobileNet v1 α0.25 format <strong>Layers</strong>
+(1,8 MB, 55 shard) dan dimuat via <code>tf.loadLayersModel</code>;
+backend otomatis <code>cpu</code> bila renderer terdeteksi perangkat
+lunak/headless</td>
+</tr>
+<tr>
+<td>Probabilitas MobileNet α0.25 sangat tersebar (top-1 &lt; 1%)</td>
+<td>Kapasitas model kecil (α = 0,25)</td>
+<td>Sinyal gaya diambil dari <strong>label pakaian pada 3 peringkat
+teratas</strong> (bukan ambang probabilitas); bila tidak ada, sistem
+memakai heuristik piksel dan menuliskannya di UI</td>
+</tr>
+<tr>
+<td><code>web_search</code>/situs Dyson memblokir PowerShell (403)</td>
+<td>Proteksi bot</td>
+<td>Halaman Dyson diambil lewat alat <code>webfetch</code>; aset gambar
+dari <code>dyson-h.assetsadobe2.com</code> diunduh langsung</td>
+</tr>
+<tr>
+<td>Git dan Node.js belum terpasang</td>
+<td>Lingkungan bersih</td>
+<td>Git dipasang via <code>winget</code> (berhasil). Instalasi Node.js
+dibatalkan oleh UAC, sehingga server tetap memakai
+<code>serve.ps1</code> (HttpListener). Buffer berlebih dihindari—server
+terbukti melayani 4 shard paralel dalam 308 ms</td>
+</tr>
+<tr>
+<td>PDF soal UAS tidak bisa dibaca langsung oleh model</td>
+<td>Keterbatasan input PDF</td>
+<td>Soal diekstrak dengan <code>pdftotext -layout</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="a.5-contoh-prompt-yang-terstruktur-pola-yang-dipakai">A.5 Contoh
+Prompt yang Terstruktur (pola yang dipakai)</h2>
+<p>Pola instruksi yang paling efektif selama proyek:</p>
+<pre><code>Konteks : Aplikasi web statis di folder site/ (index.html, js/app.js, js/engine.js, js/catalog.js, js/art.js).
+Tugas   : &lt;perubahan yang diinginkan, satu kalimat&gt;
+Batasan : Jangan ubah alur lain; pertahankan kompatibilitas file://; jangan tambah dependensi.
+Kriteria selesai : &lt;perilaku yang bisa diuji&gt; + jalankan tests\run-tests.ps1 dan tests\run-e2e.ps1.</code></pre>
+<p>Contoh nyata (diringkas): <em>“Setelah unggah/berfoto, analisis
+berjalan otomatis dan rekomendasi langsung tampil; preferensi jadi
+opsional; tes e2e diperbarui.”</em> Hasil: agent mengubah
+<code>app.js</code> (timer otomatis, <code>save-prefs</code>),
+<code>engine.js</code> (skor netral 0,6 untuk preferensi kosong), dan
+memperbarui 73 pemeriksaan e2e.</p>
+<h2 id="a.6-peran-mahasiswa-vs-agent">A.6 Peran Mahasiswa vs Agent</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Aspek</th>
+<th>Mahasiswa</th>
+<th>Coding agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pemilihan perusahaan &amp; masalah bisnis</td>
+<td>✔</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Keputusan fitur (kamera, rekomendasi otomatis, 20 gaya, hero, hapus
+FAQ)</td>
+<td>✔</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Penulisan PRD, kode, tes, laporan awal</td>
+<td>mengarahkan &amp; mereview</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Verifikasi terhadap soal UAS &amp; rubrik</td>
+<td>✔</td>
+<td>membantu (checklist, tes otomatis)</td>
+</tr>
+<tr>
+<td>Pemahaman kode untuk tanya jawab</td>
+<td>✔ (wajib)</td>
+<td>menjelaskan struktur kode saat diminta</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Catatan integritas: seluruh penggunaan agent didokumentasikan apa
+adanya. Tidak ada kode dari proyek mahasiswa lain yang disalin; pustaka
+pihak ketiga yang dipakai (TensorFlow.js, model MobileNet &amp;
+BlazeFace, foto referensi vocabineer.com, foto kampanye Dyson)
+disebutkan sumbernya di laporan dan README.</p>
+</blockquote>
+<h1 id="lampiran-b-tabel-pengujian-fungsional-black-box">Lampiran B —
+Tabel Pengujian Fungsional (Black-Box)</h1>
+<p>Pengujian dijalankan otomatis di Chrome 124+ headless melalui Chrome
+DevTools Protocol. Ringkasan suite:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Suite</th>
+<th>Berkas</th>
+<th>Jumlah</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tes unit mesin (katalog, warna, analisis piksel, rekomendasi,
+integrasi sinyal AI)</td>
+<td><code>site/tests/engine.test.html</code></td>
+<td>92</td>
+<td>92 lulus</td>
+</tr>
+<tr>
+<td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
+model AI fallback)</td>
+<td><code>site/tests/e2e.js</code></td>
+<td>73</td>
+<td>73 lulus</td>
+</tr>
+<tr>
+<td>Tes end-to-end kamera (kamera palsu Chrome)</td>
+<td><code>site/tests/e2e-camera.js</code></td>
+<td>23</td>
+<td>23 lulus</td>
+</tr>
+<tr>
+<td>Tes end-to-end fitur AI dengan model TensorFlow.js nyata
+(<code>http://localhost</code>)</td>
+<td><code>site/tests/e2e-ai.js</code></td>
+<td>13</td>
+<td>13 lulus</td>
+</tr>
+<tr>
+<td>Evaluasi model AI (20 foto referensi + kontrol negatif)</td>
+<td><code>site/tests/ai-eval.html</code></td>
+<td>—</td>
+<td>lihat Lampiran C</td>
+</tr>
+</tbody>
+</table>
+<h2 id="b.1-tabel-pengujian-per-fitur">B.1 Tabel Pengujian per
+Fitur</h2>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>Fitur</th>
+<th>Skenario / Langkah</th>
+<th>Hasil yang Diharapkan</th>
+<th>Hasil Pengujian</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-01</td>
+<td>Homepage</td>
+<td>Buka <code>index.html</code></td>
+<td>Hero dengan background <code>hero-bg.jpg</code>, 3 langkah cara
+kerja, 3 pilihan mode, 3 contoh rekomendasi, CTA</td>
+<td>Hero memuat <code>assets/hero-bg.jpg</code>; tidak ada paragraf
+lead/FAQ; 3 kartu langkah &amp; 3 kartu mode</td>
+<td>Lulus (e2e #01–02x)</td>
+</tr>
+<tr>
+<td>TC-02</td>
+<td>Navigasi</td>
+<td>Klik <strong>Get Started</strong></td>
+<td>Pindah ke layar Choose Your Style (<code>#/style</code>)</td>
+<td>Hash berubah ke <code>#/style</code>, 3 pilihan analisis tampil</td>
+<td>Lulus (e2e #03–04)</td>
+</tr>
+<tr>
+<td>TC-03</td>
+<td>Katalog Hairstyle</td>
+<td>Buka menu <strong>Katalog</strong></td>
+<td>20 gaya dengan foto referensi + label cocok outfit &amp; makeup</td>
+<td>20 kartu, 20 foto <code>.jpg</code> termuat, ≥ 20 tag outfit &amp;
+makeup, nama sesuai daftar referensi</td>
+<td>Lulus (e2e #02a–02c)</td>
+</tr>
+<tr>
+<td>TC-04</td>
+<td>Filter katalog</td>
+<td>Klik filter <strong>Wedding</strong>, lalu
+<strong>Semua</strong></td>
+<td>Daftar tersaring lalu kembali lengkap</td>
+<td>Wedding &lt; 20 gaya dan semuanya memuat label Wedding; Semua =
+20</td>
+<td>Lulus (e2e #02d–02e)</td>
+</tr>
+<tr>
+<td>TC-05</td>
+<td>Detail dari katalog</td>
+<td>Klik gambar gaya di katalog</td>
+<td>Halaman detail dengan bagian “Cocok untuk”</td>
+<td>Hash <code>#/hairstyle/:id</code>, tag outfit &amp; makeup ada</td>
+<td>Lulus (e2e #02f)</td>
+</tr>
+<tr>
+<td>TC-06</td>
+<td>Pilih mode</td>
+<td>Klik <strong>Match My Complete Look</strong></td>
+<td>Masuk ke layar unggah mode complete</td>
+<td><code>#/upload</code>, 1 dropzone, tombol Unggah &amp; Ambil Foto
+tersedia</td>
+<td>Lulus (e2e #05–07)</td>
+</tr>
+<tr>
+<td>TC-07</td>
+<td>Validasi berkas</td>
+<td>Unggah <code>catatan.txt</code></td>
+<td>Ditolak dengan pesan format</td>
+<td>Pesan “Format file tidak didukung…”</td>
+<td>Lulus (e2e #08)</td>
+</tr>
+<tr>
+<td>TC-08</td>
+<td>Validasi resolusi</td>
+<td>Unggah PNG 100×100</td>
+<td>Ditolak dengan pesan resolusi</td>
+<td>Pesan “Resolusi foto terlalu kecil (100×100 px)…”</td>
+<td>Lulus (e2e #09)</td>
+</tr>
+<tr>
+<td>TC-09</td>
+<td>Unggah valid</td>
+<td>Unggah foto 640×640</td>
+<td>Pratinjau, status valid, tombol Lihat Rekomendasi muncul</td>
+<td>Kartu foto tampil, tidak ada error, tombol tersedia</td>
+<td>Lulus (e2e #10)</td>
+</tr>
+<tr>
+<td>TC-10</td>
+<td>Mode 1 / 2 foto</td>
+<td>Pilih “Dua foto terpisah” lalu kembali “Satu foto”</td>
+<td>2 dropzone → foto sebelumnya tetap ada</td>
+<td>2 dropzone lalu kembali 1 kartu foto</td>
+<td>Lulus (e2e #11–13)</td>
+</tr>
+<tr>
+<td>TC-11</td>
+<td>Analisis otomatis</td>
+<td>Unggah foto valid tanpa klik apa pun</td>
+<td>Analisis berjalan otomatis lalu rekomendasi tampil</td>
+<td><code>#/analyzing</code> → <code>#/results</code> 3 kartu; total ±
+4–6 detik</td>
+<td>Lulus (e2e #47–48; kamera C18)</td>
+</tr>
+<tr>
+<td>TC-12</td>
+<td>Kamera</td>
+<td>Klik <strong>Ambil Foto dengan Kamera</strong></td>
+<td>Modal kamera dengan pratinjau langsung, bingkai, tombol jepret</td>
+<td>Modal <code>.is-live</code>, video 1280 px, bingkai wajah, jepret
+aktif</td>
+<td>Lulus (kamera C01–C08)</td>
+</tr>
+<tr>
+<td>TC-13</td>
+<td>Kamera batal</td>
+<td>Klik Batal, lalu buka lagi dan tekan Esc</td>
+<td>Modal tertutup, tidak ada foto tersimpan</td>
+<td>Modal tertutup pada kedua kasus</td>
+<td>Lulus (kamera C10–C11)</td>
+</tr>
+<tr>
+<td>TC-14</td>
+<td>Jepret kamera</td>
+<td>Klik tombol jepret</td>
+<td>Modal tertutup, foto tampil dengan badge “Diambil dari kamera”,
+analisis otomatis</td>
+<td>Kartu foto berbadge kamera; rekomendasi tampil tanpa klik</td>
+<td>Lulus (kamera C12–C19)</td>
+</tr>
+<tr>
+<td>TC-15</td>
+<td>Umpan balik &amp; simpan</td>
+<td>Klik Cocok, lalu Save Style pada kartu ke-2</td>
+<td>Tombol aktif; favorit tersimpan di <code>localStorage</code></td>
+<td>1 favorit tersimpan berisi gambar, produk, panduan; tombol
+“Saved”</td>
+<td>Lulus (e2e #31–34)</td>
+</tr>
+<tr>
+<td>TC-16</td>
+<td>Koreksi hasil analisis</td>
+<td>Buka <strong>Koreksi hasil analisis</strong>; tambah/hapus warna;
+ubah gaya makeup; Apply Changes</td>
+<td>Perubahan tersimpan dan rekomendasi dihitung ulang</td>
+<td>Chip warna bertambah/berkurang; nilai select tersimpan; kembali ke
+<code>#/results</code></td>
+<td>Lulus (e2e #20–24)</td>
+</tr>
+<tr>
+<td>TC-17</td>
+<td>Model AI pada review</td>
+<td>Unggah foto wajah (mode makeup) lewat
+<code>http://localhost</code></td>
+<td>Baris “Model AI” menampilkan BlazeFace + MobileNet + waktu
+inferensi; wajah terdeteksi</td>
+<td>“BlazeFace: 1 wajah terdeteksi · MobileNet top-3: wig, hair slide,
+fur coat · 1108 ms”</td>
+<td>Lulus (AI #02–06)</td>
+</tr>
+<tr>
+<td>TC-18</td>
+<td>Model AI mode outfit</td>
+<td>Unggah gambar outfit</td>
+<td>Baris “Model AI” menampilkan MobileNet top-3 &amp; sumber gaya</td>
+<td>Top-3 dan keterangan sumber gaya (MobileNet/heuristik piksel)
+tampil</td>
+<td>Lulus (AI #09–11)</td>
+</tr>
+<tr>
+<td>TC-19</td>
+<td>Preferensi opsional</td>
+<td>Buka <strong>Ubah preferensi</strong>, pilih 4 opsi, klik ulang satu
+opsi (toggle), simpan</td>
+<td>Terpilih 4 → 3 → 4; hasil dihitung ulang &amp; ringkasan preferensi
+tampil</td>
+<td>4→3→4 pilihan; <code>#/results</code> dengan chip Hair: Wavy · Long,
+Occasion: Wedding, Style: Elegant</td>
+<td>Lulus (e2e #25–30)</td>
+</tr>
+<tr>
+<td>TC-20</td>
+<td>Hasil rekomendasi</td>
+<td>Amati halaman hasil</td>
+<td>Tepat 3 kartu berurutan skor, ≥ 2 alasan, foto referensi termuat,
+tombol View Details/Save</td>
+<td>3 kartu, skor menurun, foto <code>.jpg</code> termuat, alasan tanpa
+placeholder</td>
+<td>Lulus (e2e #15–18, #17b)</td>
+</tr>
+<tr>
+<td>TC-21</td>
+<td>Alternatif terdekat</td>
+<td>Preferensi yang tidak terpenuhi / ambang 99% / katalog &lt; 3
+(unit)</td>
+<td>Mode alternatif terdekat + label + penjelasan</td>
+<td><code>closestMode=true</code>, item berlabel, <code>note</code>
+terisi</td>
+<td>Lulus (unit: closest 3 tes)</td>
+</tr>
+<tr>
+<td>TC-22</td>
+<td>Hairstyle Details</td>
+<td>Klik <strong>View Details</strong></td>
+<td>Nama, foto, deskripsi, “Cocok untuk”, alasan, produk Dyson, tombol
+tutorial &amp; simpan</td>
+<td>Semua elemen ada; foto termuat; skor tampil; tautan produk
+<code>target=_blank</code></td>
+<td>Lulus (e2e #35–38)</td>
+</tr>
+<tr>
+<td>TC-23</td>
+<td>Styling Tutorial</td>
+<td>Klik <strong>View Styling Tutorial</strong></td>
+<td>Produk Dyson, aksesori, langkah, tips, disclaimer, View Dyson
+Product</td>
+<td>Produk &amp; aksesori tampil, ≥ 3 langkah, ≥ 2 tips, disclaimer,
+tautan ke dyson.co.id tab baru</td>
+<td>Lulus (e2e #39–41)</td>
+</tr>
+<tr>
+<td>TC-24</td>
+<td>Favorit (toggle)</td>
+<td>Save Style di tutorial dua kali, lalu sekali lagi</td>
+<td>Tambah → hapus → tambah</td>
+<td>Jumlah favorit +1 → kembali → +1</td>
+<td>Lulus (e2e #42)</td>
+</tr>
+<tr>
+<td>TC-25</td>
+<td>Finish</td>
+<td>Buka halaman <strong>Selesai</strong></td>
+<td>3 aksi (Save Style, Try Another Style, Back to Home) + ringkasan
+favorit</td>
+<td>3 kartu aksi, daftar favorit ringkas tampil</td>
+<td>Lulus (e2e #43–44)</td>
+</tr>
+<tr>
+<td>TC-26</td>
+<td>Try Another Style</td>
+<td>Klik <strong>Try Another Style</strong></td>
+<td>Kembali ke <code>#/style</code>; preferensi sebelumnya tetap; foto
+lama tidak dipakai</td>
+<td><code>#/style</code>; preferensi tetap; unggah baru memicu analisis
+otomatis</td>
+<td>Lulus (e2e #45–49)</td>
+</tr>
+<tr>
+<td>TC-27</td>
+<td>My Favorites</td>
+<td>Buka menu Favorites; buka tutorial dari favorit; hapus semua</td>
+<td>Daftar favorit, buka tutorial, konfirmasi hapus → empty state</td>
+<td>2 baris favorit; tutorial terbuka; setelah hapus semua → empty
+state</td>
+<td>Lulus (e2e #50–52)</td>
+</tr>
+<tr>
+<td>TC-28</td>
+<td>Panel Admin</td>
+<td>Login salah, login <code>admin123</code>, ubah bobot menjadi total
+105%, simpan, reset, nonaktifkan gaya</td>
+<td>Tolak sandi salah; tombol simpan nonaktif bila total ≠ 100%; simpan
+&amp; reset ke <code>localStorage</code></td>
+<td>Sesuai harapan; konfigurasi tersimpan (threshold 61 → reset 60; 1
+gaya nonaktif)</td>
+<td>Lulus (e2e #53–60)</td>
+</tr>
+<tr>
+<td>TC-29</td>
+<td>Privasi &amp; guard</td>
+<td>Buka Kebijakan Privasi; akses <code>#/results</code> tanpa hasil;
+<code>#/personalize</code> tanpa analisis</td>
+<td>Halaman privasi tampil; rute tanpa state dialihkan ke
+<code>#/style</code></td>
+<td>Halaman tampil; pengalihan benar</td>
+<td>Lulus (e2e #61–63)</td>
+</tr>
+<tr>
+<td>TC-30</td>
+<td>Regresi &amp; error</td>
+<td>Seluruh suite dijalankan ulang</td>
+<td>Tidak ada error JavaScript</td>
+<td>0 error di semua suite</td>
+<td>Lulus</td>
+</tr>
+</tbody>
+</table>
+<h2 id="b.2-catatan-pengujian">B.2 Catatan Pengujian</h2>
+<ul>
+<li>Pengujian <code>e2e.js</code> dan <code>e2e-camera.js</code>
+dijalankan dari <code>file://</code> sehingga <strong>model AI tidak
+dimuat</strong> (fetch lokal dibatasi browser); aplikasi otomatis
+memakai heuristik piksel cadangan dan menampilkan pemberitahuan di
+halaman review — alur tetap berjalan.</li>
+<li>Pengujian <code>e2e-ai.js</code> dijalankan dari
+<code>http://localhost:8080</code> (server <code>serve.ps1</code>)
+sehingga model TensorFlow.js dimuat dari folder
+<code>vendor/</code>.</li>
+<li>Waktu inferensi pada pengujian memakai backend <strong>CPU</strong>
+(Chrome headless tanpa GPU). Pada browser pengguna dengan WebGL,
+inferensi berjalan lebih cepat.</li>
+</ul>
+<h1 id="lampiran-c-â-hasil-evaluasi-fitur-ai">Lampiran C â€” Hasil
+Evaluasi Fitur AI</h1>
+<p>Evaluasi dijalankan otomatis melalui
+<code>site/tests/ai-eval.html</code> di Chrome headless (backend CPU)
+terhadap <strong>20 foto referensi hairstyle</strong>
+(<code>site/assets/hairstyles/*.jpg</code>) dan 1 <strong>kontrol
+negatif</strong> (gambar sintetis tanpa wajah). Data mentah:
+<code>Hasil_Evaluasi_AI.json</code>.</p>
+<h2 id="c.1-ringkasan">C.1 Ringkasan</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metrik</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model / library</td>
+<td>TensorFlow.js - MobileNet v1 (a 0.25, ImageNet) + BlazeFace</td>
+</tr>
+<tr>
+<td>Model berhasil dimuat</td>
+<td>True</td>
+</tr>
+<tr>
+<td>Deteksi wajah (BlazeFace) pada 20 foto</td>
+<td><strong>19/20 = 95%</strong></td>
+</tr>
+<tr>
+<td>Kontrol negatif (gambar tanpa wajah)</td>
+<td><strong>0 wajah</strong> (benar: tidak ada wajah)</td>
+</tr>
+<tr>
+<td>Rata-rata waktu inferensi per foto (BlazeFace + MobileNet, CPU)</td>
+<td><strong>504 ms</strong> (maks. 712 ms)</td>
+</tr>
+<tr>
+<td>Foto yang dinyatakan ber-makeup (bukan natural)</td>
+<td>20/20</td>
+</tr>
+<tr>
+<td>Rata-rata keyakinan analisis makeup</td>
+<td>0.82</td>
+</tr>
+<tr>
+<td>Gaya outfit diambil dari label MobileNet (vs heuristik piksel)</td>
+<td>0/20</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interpretasi.</strong> (1) BlazeFace mendeteksi wajah pada 19
+dari 20 foto referensi (95%); satu foto (<code>space-buns</code>) gagal
+karena wajah kecil dan tertutup bayangan rambut â€” sistem menandainya
+sebagai peringatan sehingga pengguna dapat mengunggah foto lain atau
+mengoreksi manual. Kontrol negatif tidak menghasilkan deteksi wajah (0),
+menunjukkan model tidak mengarang wajah pada gambar non-wajah. (2)
+Analisis makeup berbasis piksel (warna bibir &amp; area mata) memberi
+gaya non-natural pada 20/20 foto; ini konsisten dengan ground truth
+bahwa seluruh foto referensi adalah potret bergaya dengan makeup. (3)
+MobileNet v1 Î±0.25 yang bersifat general-purpose (ImageNet) paling
+sering mengenali potret rambut sebagai <code>wig</code> (13) dan
+<code>hair slide</code> (3) â€” wajar karena objek dominan adalah
+rambut; karena itu sinyal gaya pakaian dari model dipakai <strong>hanya
+jika label pakaian/aksesori muncul di 3 peringkat teratas</strong>, dan
+untuk foto potret (bukan foto outfit) sistem memakai heuristik piksel.
+Keterbatasan ini dicatat sebagai saran pengembangan (fine-tuning model
+khusus pakaian).</p>
+<h2 id="c.2-hasil-per-foto">C.2 Hasil per Foto</h2>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>Gaya rambut</th>
+<th>Wajah (BlazeFace)</th>
+<th>Top-3 MobileNet (prob.)</th>
+<th>Gaya makeup</th>
+<th>Warna bibir</th>
+<th>Gaya outfit (sumber)</th>
+<th>Waktu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bob Cut</td>
+<td>1</td>
+<td>wig 0% / hair slide 0% / face powder 0%</td>
+<td>soft-glam</td>
+<td>Terakota</td>
+<td>bohemian (heuristic)</td>
+<td>600 ms</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Pixie Cut</td>
+<td>1</td>
+<td>wig 0% / shower cap 0% / hand blower 0%</td>
+<td>soft-glam</td>
+<td>Kuning muda</td>
+<td>minimalist (heuristic)</td>
+<td>423 ms</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lob</td>
+<td>1</td>
+<td>wig 0% / hair slide 0% / neck brace 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>minimalist (heuristic)</td>
+<td>448 ms</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Layered Hair</td>
+<td>1</td>
+<td>wig 0% / hair slide 0% / neck brace 0%</td>
+<td>editorial</td>
+<td>Cokelat</td>
+<td>bohemian (heuristic)</td>
+<td>391 ms</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Straight Hair</td>
+<td>1</td>
+<td>wig 0% / cloak 0% / fur coat 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>minimalist (heuristic)</td>
+<td>317 ms</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Wavy Hair</td>
+<td>1</td>
+<td>wig 0% / knot 0% / Blenheim spaniel 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>bohemian (heuristic)</td>
+<td>301 ms</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Curly Hair</td>
+<td>1</td>
+<td>wig 0% / feather boa 0% / chain mail 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>formal (heuristic)</td>
+<td>270 ms</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Afro</td>
+<td>1</td>
+<td>wig 0% / fur coat 0% / bearskin 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>formal (heuristic)</td>
+<td>359 ms</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Ponytail</td>
+<td>1</td>
+<td>lab coat 0% / wig 0% / brassiere 0%</td>
+<td>soft-glam</td>
+<td>Kuning muda</td>
+<td>bohemian (heuristic)</td>
+<td>712 ms</td>
+</tr>
+<tr>
+<td>10</td>
+<td>High Ponytail</td>
+<td>1</td>
+<td>hand blower 0% / wig 0% / lipstick 0%</td>
+<td>bold</td>
+<td>Kuning muda</td>
+<td>bohemian (heuristic)</td>
+<td>595 ms</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Low Ponytail</td>
+<td>1</td>
+<td>wig 0% / hair slide 0% / chambered nautilus 0%</td>
+<td>soft-glam</td>
+<td>Kuning muda</td>
+<td>minimalist (heuristic)</td>
+<td>598 ms</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Bun</td>
+<td>1</td>
+<td>suit 0% / bow tie 0% / sunglass 0%</td>
+<td>soft-glam</td>
+<td>Kuning muda</td>
+<td>minimalist (heuristic)</td>
+<td>538 ms</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Messy Bun</td>
+<td>1</td>
+<td>hair slide 0% / wig 0% / silky terrier 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>formal (heuristic)</td>
+<td>561 ms</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Top Knot</td>
+<td>1</td>
+<td>hair slide 0% / Band Aid 0% / wig 0%</td>
+<td>soft-glam</td>
+<td>Kuning muda</td>
+<td>minimalist (heuristic)</td>
+<td>595 ms</td>
+</tr>
+<tr>
+<td>15</td>
+<td>French Braid</td>
+<td>1</td>
+<td>wig 0% / bonnet 0% / shower cap 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>minimalist (heuristic)</td>
+<td>668 ms</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Fishtail Braid</td>
+<td>1</td>
+<td>wig 0% / brassiere 0% / shower cap 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>elegant (heuristic)</td>
+<td>620 ms</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Braided Pigtails</td>
+<td>1</td>
+<td>hair slide 0% / necklace 0% / bonnet 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>casual (heuristic)</td>
+<td>553 ms</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Half-Up Half-Down</td>
+<td>1</td>
+<td>wig 0% / hair slide 0% / fur coat 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>minimalist (heuristic)</td>
+<td>527 ms</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Space Buns</td>
+<td>0</td>
+<td>trilobite 0% / hair slide 0% / shopping basket 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>minimalist (heuristic)</td>
+<td>414 ms</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Bangs</td>
+<td>1</td>
+<td>wig 0% / hair slide 0% / Blenheim spaniel 0%</td>
+<td>soft-glam</td>
+<td>Cokelat</td>
+<td>minimalist (heuristic)</td>
+<td>581 ms</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c.3-distribusi">C.3 Distribusi</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Distribusi</th>
+<th>Rincian</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top-1 MobileNet</td>
+<td>wig: 13, lab coat: 1, hand blower: 1, suit: 1, hair slide: 3,
+trilobite: 1</td>
+</tr>
+<tr>
+<td>Gaya makeup (heuristik + deteksi wajah)</td>
+<td>soft-glam: 18, editorial: 1, bold: 1</td>
+</tr>
+<tr>
+<td>Gaya outfit (heuristik piksel karena tidak ada label pakaian di
+top-3)</td>
+<td>bohemian: 5, minimalist: 10, formal: 3, elegant: 1, casual: 1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c.4-cara-menjalankan-ulang">C.4 Cara Menjalankan Ulang</h2>
+<ol type="1">
+<li>Jalankan server lokal:
+<code>powershell -ExecutionPolicy Bypass -File serve.ps1</code> (dari
+folder <code>site</code>).</li>
+<li>Buka <code>http://localhost:8080/tests/ai-eval.html</code> di
+Chrome; halaman menampilkan JSON hasil lengkap dan mengisi
+<code>window.__evalResult</code>.</li>
+<li>Uji alur AI end-to-end:
+<code>powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1</code>
+(13 pemeriksaan).</li>
+</ol>
+<h1 id="daftar-pustaka">Daftar Pustaka</h1>
+<ol type="1">
+<li>Dyson. (2026). <em>Dyson Corrale™ straightener — Overview</em>.
+Dyson Indonesia.
+https://www.dyson.co.id/id-ID/products/hair-care/hair-straighteners/corrale
+(diakses 22 Desember 2026).</li>
+<li>Dyson. (2026). <em>Jelajahi alat pelurus rambut Dyson</em> (Dyson
+Airstrait™ dan Dyson Corrale™).
+https://www.dyson.co.id/id-ID/products/hair-care/hair-straighteners
+(diakses 22 Desember 2026).</li>
+<li>Dyson. (2026). <em>Belanja semua perawatan rambut</em>.
+https://www.dyson.co.id/id-ID/products/hair-care/all (diakses 22
+Desember 2026).</li>
+<li>Dyson. (2026). <em>Dyson Corrale™ Straightener — Prussian
+Blue/Bright Copper</em>.
+https://www.dyson.co.id/id-ID/dyson-corrale-straightener-prussian-blue-bright-copper
+(diakses 22 Desember 2026).</li>
+<li>Vocabineer. (2026). <em>Types of Hairstyles for Women: 100 Names
+with Pictures</em> (infografis “Popular Hairstyle Names for Women”).
+https://www.vocabineer.com/hairstyles-for-women/ (diakses 22 Desember
+2026).</li>
+<li>Google. (2024). <em>TensorFlow.js 4.20.0</em> [perangkat lunak].
+https://www.tensorflow.org/js</li>
+<li>Google. (2019). <em><span class="citation"
+data-cites="tensorflow-models/mobilenet">@tensorflow-models/mobilenet</span>
+2.1.1</em> (MobileNet v1 α 0,25, 224 px; 1.000 kelas ImageNet).
+https://github.com/tensorflow/tfjs-models/tree/master/mobilenet</li>
+<li>Google. (2020). <em><span class="citation"
+data-cites="tensorflow-models/blazeface">@tensorflow-models/blazeface</span>
+0.1.0</em> (detektor wajah).
+https://github.com/tensorflow/tfjs-models/tree/master/blazeface</li>
+<li>Bazarevsky, V., Kartynnik, Y., Vakunov, A., Raveendran, K., &amp;
+Grundmann, M. (2019). <em>BlazeFace: Sub-millisecond Neural Face
+Detection on Mobile GPUs</em>. arXiv:1907.05047.</li>
+<li>Sandler, M., Howard, A., Zhu, M., Zhmoginov, A., &amp; Chen, L.-C.
+(2018). <em>MobileNetV2: Inverted Residuals and Linear Bottlenecks</em>.
+CVPR 2018.</li>
+<li>Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., &amp; Fei-Fei, L.
+(2009). <em>ImageNet: A Large-Scale Hierarchical Image Database</em>.
+CVPR 2009.</li>
+<li>Republik Indonesia. (2022). <em>Undang-Undang Nomor 27 Tahun 2022
+tentang Pelindungan Data Pribadi</em>.</li>
+<li>OpenCode. (2026). <em>OpenCode — AI coding agent</em> [perangkat
+lunak]. https://opencode.ai</li>
+<li>Pandoc. (2024). <em>Pandoc — a universal document converter</em>
+[perangkat lunak]. https://pandoc.org</li>
+<li>Dyson AI StyleMatch. (2026). <em>PRD Dyson AI StyleMatch v2.0</em>
+dan <em>README aplikasi</em> (dokumen internal proyek, folder
+<code>PRD_Dyson_AI_StyleMatch.md</code> dan
+<code>site/README.md</code>).</li>
+</ol>
+</body>
+</html>

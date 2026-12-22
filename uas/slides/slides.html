@@ -1,0 +1,348 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Presentasi UAS — Dyson AI StyleMatch</title>
+<style>
+@page { size: 338.6mm 190.5mm; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1c2434; font-size: 11pt; line-height: 1.38; }
+.slide { width: 338.6mm; height: 190.5mm; page-break-after: always; break-after: page; position: relative; overflow: hidden; background: #fff; padding: 13mm 15mm 15mm 17mm; }
+.slide:last-child { page-break-after: auto; }
+.slide::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4mm; background: linear-gradient(180deg, #2f6df6, #7c5cff 55%, #d6438f); }
+.sfoot { position: absolute; left: 17mm; right: 15mm; bottom: 5.5mm; display: flex; justify-content: space-between; font-size: 8pt; color: #7a869c; border-top: 0.5px solid #d5dce8; padding-top: 1.4mm; }
+.sfoot b { color: #0b1f3a; }
+.k { font-size: 8.4pt; letter-spacing: 1.8px; text-transform: uppercase; color: #2f6df6; font-weight: 700; margin-bottom: 1mm; }
+h1 { font-size: 23pt; color: #0b1f3a; margin: 0 0 2.4mm 0; line-height: 1.1; letter-spacing: -0.4px; }
+h2 { font-size: 12.5pt; color: #143a6b; margin: 2.6mm 0 1.2mm 0; }
+p { margin: 0 0 1.8mm 0; }
+ul { margin: 0 0 2mm 0; padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+.cols { display: flex; gap: 7mm; align-items: flex-start; }
+.cols > div { flex: 1; min-width: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 9.2pt; line-height: 1.3; margin: 1.2mm 0 2mm 0; }
+th { background: #0b1f3a; color: #fff; text-align: left; padding: 1.3mm 2mm; font-weight: 600; }
+td { border: 0.5px solid #c9d3e3; padding: 1.2mm 2mm; vertical-align: top; }
+tr:nth-child(even) td { background: #f4f7fc; }
+td b { color: #0b1f3a; }
+.box { border: 0.6px solid #c5d7fb; background: #eef4ff; border-radius: 2mm; padding: 2.2mm 3mm; margin: 1.6mm 0 2.2mm 0; font-size: 10pt; }
+.box.amber { background: #fff7e8; border-color: #f0d6a4; }
+.box.green { background: #e9f8f0; border-color: #a9dfc2; }
+.big { font-size: 21pt; font-weight: 700; color: #0b1f3a; line-height: 1.05; display: block; }
+.stat { display: flex; gap: 3.5mm; margin: 2mm 0 2.4mm 0; }
+.stat div { flex: 1; border: 0.6px solid #cfd9e9; border-radius: 2.6mm; padding: 2.6mm 3mm; background: #f7f9fd; }
+.stat span { display: block; font-size: 19pt; font-weight: 700; color: #1c63d6; line-height: 1.05; }
+.stat small { font-size: 8.6pt; color: #52607a; }
+.shot { border: 0.6px solid #c9d3e3; border-radius: 2.2mm; width: 100%; display: block; }
+.cap { font-size: 8.2pt; color: #5a6880; font-style: italic; margin-top: 1mm; text-align: center; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2mm; font-size: 9.4pt; margin: 1.4mm 0 2.6mm 0; }
+.flow span { background: #eef2f8; border: 0.5px solid #cfd9e9; border-radius: 1.8mm; padding: 1.1mm 2.2mm; line-height: 1.25; }
+.flow span.hl { background: #e7efff; border-color: #9dbcf8; font-weight: 600; color: #0b1f3a; }
+.flow span.ok { background: #e8f7ef; border-color: #a9dfc2; }
+.flow i { font-style: normal; font-weight: 700; color: #6b7a92; }
+.pill { display: inline-block; font-size: 9pt; background: #eef2f8; border-radius: 99px; padding: 1mm 3mm; margin: 0 1.4mm 1.4mm 0; color: #33445f; }
+.pill b { color: #0b1f3a; }
+/* title slide */
+.title { background: radial-gradient(900px 480px at 88% 10%, rgba(124, 92, 255, .5), transparent 62%), radial-gradient(700px 420px at 6% 96%, rgba(55, 182, 233, .32), transparent 62%), #0b1f3a; color: #fff; padding: 0; display: flex; align-items: center; }
+.title::before { display: none; }
+.title .inner { padding: 0 138mm 0 22mm; width: 100%; position: relative; z-index: 2; }
+.title .k { color: #9cc3ff; }
+.title h1 { color: #fff; font-size: 44pt; margin: 4mm 0 3mm 0; }
+.title .sub { font-size: 14pt; color: #d6e4ff; font-weight: 300; max-width: 170mm; line-height: 1.35; margin-bottom: 8mm; }
+.title .meta { font-size: 10.5pt; color: #c9d8f2; line-height: 1.7; }
+.title .meta b { color: #fff; }
+.title .art { position: absolute; right: 0; top: 0; bottom: 0; width: 40%; background: url("../laporan/img/09-results.png") center 22% / cover no-repeat; opacity: .95; -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%); mask-image: linear-gradient(90deg, transparent, #000 35%); }
+.title .chips { margin-top: 6mm; }
+.title .chips span { border: 0.5px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); border-radius: 99px; padding: 1.2mm 3.4mm; font-size: 9pt; color: #dbe7fb; margin-right: 1.6mm; display: inline-block; margin-bottom: 1.6mm; }
+</style>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<div class="slide title">
+  <div class="inner">
+    <div class="k">UAS AI dalam Bisnis &middot; Proyek Individu &middot; Opsi A &mdash; Sistem Informasi dengan Fitur AI</div>
+    <h1>Dyson AI StyleMatch</h1>
+    <div class="sub">Dari foto outfit &amp; makeup menjadi rekomendasi gaya rambut, produk Dyson, dan panduan styling &mdash; dianalisis model AI di browser.</div>
+    <div class="meta">
+      <div><b>Nama:</b> ______________________________ &nbsp;&nbsp; <b>NIM:</b> ______________________________</div>
+      <div><b>Perusahaan multinasional:</b> Dyson &middot; <b>Mata kuliah:</b> AI dalam Bisnis &middot; <b>Dosen:</b> ____________________</div>
+      <div><b>Tanggal:</b> 22 Desember 2026</div>
+    </div>
+    <div class="chips"><span>Aplikasi web berjalan</span><span>TensorFlow.js: MobileNet + BlazeFace</span><span>201 pemeriksaan otomatis lulus</span><span>Laporan 15 halaman</span></div>
+  </div>
+  <div class="art"></div>
+</div>
+
+<!-- 2 MASALAH -->
+<div class="slide">
+  <div class="k">1 &middot; Masalah Bisnis</div>
+  <h1>Konsumen tahu produknya, tetapi tidak tahu gaya mana yang cocok untuk mereka</h1>
+  <div class="cols">
+    <div>
+      <h2>Konteks Dyson</h2>
+      <p>Dyson (multinasional, 80+ negara, termasuk Indonesia via <i>dyson.co.id</i>) memasarkan <b>Airwrap, Supersonic, Corrale, Airstrait</b> secara direct-to-consumer. Konten digital saat ini disusun <b>per produk</b>, bukan per kebutuhan gaya konsumen.</p>
+      <h2>Proses saat ini (as-is)</h2>
+      <div class="flow"><span>Lihat iklan/konten</span><i>&rarr;</i><span>Cari inspirasi gaya di media sosial</span><i>&rarr;</i><span>Menebak kecocokan dengan outfit &amp; makeup</span><i>&rarr;</i><span>Bertanya ke CS</span><i>&rarr;</i><span>Mungkin lanjut, atau pergi</span></div>
+      <div class="box amber"><b>Rumusan masalah:</b> tidak ada alat yang menerjemahkan outfit, makeup, dan kondisi rambut konsumen menjadi gaya rambut + produk Dyson yang relevan.</div>
+    </div>
+    <div>
+      <h2>Dampak (estimasi baseline)</h2>
+      <div class="stat">
+        <div><span>4%</span><small>sesi hair care lanjut ke halaman produk</small></div>
+        <div><span>&plusmn;12 mnt</span><small>waktu konsumen mencari &amp; mencocokkan sendiri</small></div>
+      </div>
+      <div class="stat">
+        <div><span>20&ndash;30%</span><small>tiket CS pra-penjualan berpola &ldquo;cocok atau tidak&rdquo;</small></div>
+        <div><span>0</span><small>data kebutuhan gaya yang tertangkap dari konsumen</small></div>
+      </div>
+      <p style="font-size:9pt;color:#5a6880">Catatan: data internal Dyson tidak publik; angka baseline adalah asumsi yang dinyatakan dan dapat diverifikasi melalui event analytics aplikasi.</p>
+    </div>
+  </div>
+  <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>2 / 12</span></div>
+</div>
+
+<!-- 3 SOLUSI -->
+<div class="slide">
+  <div class="k">2 &middot; Solusi</div>
+  <h1>Dyson AI StyleMatch: foto &rarr; 3 rekomendasi &rarr; produk Dyson &rarr; tutorial</h1>
+  <div class="cols">
+    <div>
+      <div class="flow"><span class="ok">Pilih mode: Outfit / Makeup / Complete Look</span><i>&rarr;</i><span class="ok">Unggah foto atau ambil dengan kamera</span><i>&rarr;</i><span class="hl">Model AI menganalisis otomatis (&plusmn;0,5 dtk inferensi)</span><i>&rarr;</i><span class="ok">3 gaya rambut + alasan</span><i>&rarr;</i><span class="ok">Detail, produk Dyson, tutorial</span><i>&rarr;</i><span class="ok">Simpan favorit / klik View Dyson Product</span></div>
+      <ul>
+        <li><b>Tanpa hambatan:</b> rekomendasi muncul otomatis segera setelah foto siap; tidak ada formulir wajib.</li>
+        <li><b>Personalisasi opsional:</b> Ubah preferensi (hair type, hair length, occasion, style preference) menghitung ulang skor.</li>
+        <li><b>Transparan &amp; dapat dikoreksi:</b> warna dominan, gaya, keyakinan, metadata model AI ditampilkan dan bisa diperbaiki pengguna.</li>
+        <li><b>Dua role:</b> konsumen (tanpa akun) dan admin (bobot, ambang batas, katalog, funnel).</li>
+      </ul>
+      <div class="box green"><b>Nilai bisnis:</b> menutup celah <i>product discovery</i> &mdash; konsumen mendapat alasan personal untuk membuka halaman produk Dyson yang tepat.</div>
+    </div>
+    <div style="flex:1.05">
+      <img class="shot" src="../laporan/img/01-home.png" alt="Homepage" style="max-height:56mm; object-fit:cover; object-position: top">
+      <img class="shot" src="../laporan/img/09-results.png" alt="Hasil rekomendasi" style="margin-top:2.4mm; max-height:76mm; object-fit:cover; object-position: top">
+      <div class="cap">Homepage (hero foto Dyson) &amp; halaman hasil: 3 rekomendasi dengan foto referensi, skor, alasan.</div>
+    </div>
+  </div>
+  <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>3 / 12</span></div>
+</div>
+
+<!-- 4 FITUR -->
+<div class="slide">
+  <div class="k">3 &middot; Fitur Utama (alur end-to-end)</div>
+  <h1>12 fitur, 20 gaya rambut, 4 produk Dyson, 14 aksesori</h1>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Fitur</th><th>Ringkasan</th></tr>
+        <tr><td>Homepage &amp; Katalog</td><td>Hero foto Dyson, 3 langkah, katalog 20 gaya + foto referensi, filter acara, label &ldquo;Cocok dengan outfit/makeup&rdquo;</td></tr>
+        <tr><td>Pilih jenis analisis</td><td>Match My Outfit / Makeup / Complete Look (1 atau 2 foto)</td></tr>
+        <tr><td>Unggah &amp; Kamera</td><td>Drag &amp; drop, file picker, kamera <i>getUserMedia</i> (jepret, ganti kamera, Esc); validasi format/ukuran/resolusi/kualitas</td></tr>
+        <tr><td>Analisis AI otomatis</td><td>Langsung ke halaman hasil; gagal &rarr; pesan + <i>Try Again</i></td></tr>
+        <tr><td>Koreksi hasil analisis</td><td>Edit warna, gaya outfit/makeup, warna lipstik &rarr; <i>Apply Changes</i></td></tr>
+        <tr><td>Preferensi opsional</td><td>4 preferensi, toggle, skor netral 0,6 bila kosong</td></tr>
+        <tr><td>Rekomendasi</td><td>Tepat 3 gaya, skor 0&ndash;100, &ge;2 alasan, label <i>Alternatif Terdekat</i></td></tr>
+        <tr><td>Detail &amp; Tutorial</td><td>&ldquo;Cocok untuk&rdquo;, produk Dyson, aksesori, langkah, tips, disclaimer</td></tr>
+        <tr><td>Favorit, Finish, Admin, Privasi</td><td>localStorage tanpa akun; Try Another Style; bobot &amp; funnel; kebijakan privasi</td></tr>
+      </table>
+    </div>
+    <div style="flex:.82">
+      <img class="shot" src="../laporan/img/03-katalog.png" alt="Katalog" style="max-height:118mm; width:auto; display:block; margin:0 auto">
+      <div class="cap">Katalog Hairstyle: 20 gaya + label cocok outfit/makeup.</div>
+    </div>
+  </div>
+  <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>4 / 12</span></div>
+</div>
+
+<!-- 5 AI -->
+<div class="slide">
+  <div class="k">4 &middot; Fitur AI (Opsi A) &mdash; benar-benar berjalan, bukan simulasi</div>
+  <h1>TensorFlow.js di browser: MobileNet + BlazeFace + computer vision + mesin aturan</h1>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Komponen</th><th>Peran</th></tr>
+        <tr><td><b>BlazeFace</b> (CNN deteksi wajah, tfjs Graph Model)</td><td>Jumlah wajah terdeteksi; tanpa wajah &rarr; peringatan, keyakinan makeup &le;0,66</td></tr>
+        <tr><td><b>MobileNet v1 &alpha;0,25</b> (CNN 1.000 kelas ImageNet, Layers Model 1,8 MB)</td><td>Top-8 label; 36 kelas pakaian/aksesori dipetakan ke 9 gaya berpakaian (suit&rarr;formal, gown&rarr;elegant/glam, kimono&rarr;bohemian, dst.)</td></tr>
+        <tr><td><b>Computer vision klasik</b></td><td>Kuantisasi warna &rarr; 3&ndash;5 warna dominan + palet; area bibir &amp; mata &rarr; gaya makeup (natural, soft-glam, bold, editorial)</td></tr>
+        <tr><td><b>Mesin aturan berskor</b></td><td>Bobot 6 faktor per jenis analisis &rarr; 3 gaya teratas; ambang 60% &rarr; <i>Alternatif Terdekat</i></td></tr>
+      </table>
+      <div class="box"><b>Privasi:</b> seluruh inferensi berjalan di browser; foto tidak pernah diunggah ke server. Model &amp; library di-host lokal di <code>vendor/</code>; bila gagal dimuat &rarr; fallback heuristik dengan pemberitahuan.</div>
+    </div>
+    <div style="flex:.95">
+      <img class="shot" src="../laporan/img/08-review-ai.png" alt="Review AI" style="max-height:100mm; width:auto; display:block; margin:0 auto">
+      <div class="cap">Contoh output nyata: BlazeFace 1 wajah &middot; MobileNet top-3: wig, hair slide, fur coat &middot; sinyal gaya glam &middot; 1108 ms &middot; makeup Soft Glam &middot; bibir Cokelat &middot; keyakinan 83%.</div>
+    </div>
+  </div>
+  <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>5 / 12</span></div>
+</div>
+
+<!-- 6 EVALUASI AI -->
+<div class="slide">
+  <div class="k">5 &middot; Evaluasi Fitur AI</div>
+  <h1>Model diuji pada 20 foto referensi + kontrol negatif</h1>
+  <div class="stat">
+    <div><span>19/20</span><small>wajah terdeteksi BlazeFace (95%)</small></div>
+    <div><span>0</span><small>wajah pada kontrol negatif (gambar tanpa wajah)</small></div>
+    <div><span>504 ms</span><small>rata-rata inferensi/foto (CPU; maks. 712 ms)</small></div>
+    <div><span>20/20</span><small>foto bergaya terdeteksi ber-makeup (18 soft-glam, 1 editorial, 1 bold)</small></div>
+  </div>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Aspek</th><th>Hasil &amp; interpretasi</th></tr>
+        <tr><td>Deteksi wajah</td><td>19/20 lulus; 1 foto (<i>space-buns</i>) gagal karena wajah kecil/terbayang &rarr; ditandai sebagai peringatan, pengguna dapat mengunggah ulang atau mengoreksi manual.</td></tr>
+        <tr><td>Kontrol negatif</td><td>0 wajah &rarr; model tidak mengarang wajah pada gambar non-wajah.</td></tr>
+        <tr><td>Makeup</td><td>20/20 non-natural, keyakinan rata-rata 0,82 &mdash; konsisten dengan ground truth foto referensi yang seluruhnya ber-makeup.</td></tr>
+        <tr><td>Sinyal outfit MobileNet</td><td>0/20 dipakai pada foto potret (label dominan <i>wig</i> 13, <i>hair slide</i> 3) &mdash; wajar karena objek dominan rambut, bukan pakaian; sistem otomatis memakai heuristik piksel untuk foto non-outfit.</td></tr>
+      </table>
+    </div>
+    <div style="flex:.72">
+      <div class="box green"><b>Bukti alur AI end-to-end:</b> 13/13 pemeriksaan lulus (<code>e2e-ai.js</code>): model termuat, foto wajah &rarr; 1 wajah terdeteksi, baris &ldquo;Model AI&rdquo; tampil, rekomendasi muncul otomatis, outfit &rarr; MobileNet top-3 &amp; keterangan sumber gaya.</div>
+      <div class="box amber"><b>Keterbatasan yang diakui:</b> MobileNet &alpha;0,25 adalah model umum ImageNet dengan probabilitas tersebar; diperlukan <i>fine-tuning</i> model khusus pakaian untuk akurasi gaya outfit yang lebih tinggi.</div>
+    </div>
+  </div>
+  <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>6 / 12</span></div>
+</div>
+
+<!-- 7 PENGUJIAN -->
+<div class="slide">
+  <div class="k">6 &middot; Pengujian &amp; Kualitas</div>
+  <h1>201 pemeriksaan otomatis lulus, tanpa error JavaScript</h1>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Suite</th><th>Fokus</th><th>Jumlah</th><th>Hasil</th></tr>
+        <tr><td>Unit mesin</td><td>Katalog 20 gaya, ilustrasi, warna, analisis, rekomendasi 540 kombinasi, preferensi kosong, integrasi sinyal AI</td><td>92</td><td><b>92 lulus</b></td></tr>
+        <tr><td>E2E alur web</td><td>Homepage &rarr; katalog &rarr; pilih mode &rarr; upload &rarr; otomatis &rarr; koreksi &rarr; preferensi &rarr; favorit &rarr; tutorial &rarr; finish &rarr; admin &rarr; guard</td><td>73</td><td><b>73 lulus</b></td></tr>
+        <tr><td>E2E kamera</td><td>Izin, pratinjau, batal/Esc, jepret, ambil ulang, analisis otomatis (kamera palsu Chrome)</td><td>23</td><td><b>23 lulus</b></td></tr>
+        <tr><td>E2E fitur AI</td><td>Model nyata via <code>http://localhost</code>: wajah terdeteksi, metadata model, outfit, hasil</td><td>13</td><td><b>13 lulus</b></td></tr>
+      </table>
+      <p style="font-size:9pt;color:#5a6880">Dijalankan di Chrome headless via Chrome DevTools Protocol: <code>tests\run-tests.ps1</code>, <code>run-e2e.ps1</code>, <code>run-e2e-camera.ps1</code>, <code>run-e2e-ai.ps1</code>, <code>ai-eval.html</code>. Tabel black-box lengkap (TC-01&ndash;TC-30) ada di Lampiran B.</p>
+    </div>
+    <div style="flex:.62">
+      <img class="shot" src="../laporan/img/18-mobile-results.png" alt="Mobile" style="max-height:112mm; width:auto; display:block; margin:0 auto">
+      <div class="cap">Tampilan mobile 390 px tanpa overflow horizontal.</div>
+    </div>
+  </div>
+  <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>7 / 12</span></div>
+</div>
+
+<!-- 8 KPI -->
+<div class="slide">
+  <div class="k">7 &middot; Dampak Bisnis &amp; KPI</div>
+  <h1>Lima KPI dengan target sebelum &rarr; sesudah dan dasar perhitungan</h1>
+  <table>
+    <tr><th style="width:25%">KPI</th><th style="width:12%">Sebelum</th><th style="width:14%">Target</th><th>Dasar perhitungan / pengukuran</th></tr>
+    <tr><td><b>K1. Conversion ke halaman produk</b> (<code>view_product / results_view</code>)</td><td>4%</td><td><b>9&ndash;10%</b></td><td>Konten kontekstual + tombol View Dyson Product di tiap kartu/tutorial (benchmark konten interaktif 1,5&ndash;2&times;). Contoh: 1.000 sesi/bulan &rarr; 90 klik vs 40 klik baseline (+50).</td></tr>
+    <tr><td><b>K2. Waktu keputusan</b> (pilih mode &rarr; buka produk)</td><td>&plusmn;12 menit</td><td><b>&le;3 menit</b></td><td>Satu alur 4 langkah; hasil otomatis &plusmn;5 dtk. Diukur dari selisih timestamp event <code>choose_style</code> &rarr; <code>view_product</code>.</td></tr>
+    <tr><td><b>K3. Bounce rate halaman hair care</b></td><td>58%</td><td><b>&le;42%</b></td><td>Konten interaktif menahan perhatian (turun 25&ndash;30% relatif). Diukur analytics kunjungan 1 halaman tanpa interaksi.</td></tr>
+    <tr><td><b>K4. Rasio simpan favorit</b> (<code>save_style</code> / analisis selesai)</td><td>0%</td><td><b>&ge;20%</b></td><td>Proxy retensi/minat; favorit di localStorage mendorong kunjungan ulang.</td></tr>
+    <tr><td><b>K5. Tiket CS pra-penjualan berpola pencocokan</b></td><td>20&ndash;30% tiket</td><td><b>&minus;30% relatif</b></td><td>Pertanyaan &ldquo;cocok atau tidak&rdquo; sebagian terjawab mandiri oleh rekomendasi + alasan + koreksi.</td></tr>
+  </table>
+  <div class="cols">
+    <div><div class="box"><b>Sudah terpasang di aplikasi:</b> event funnel <code>home_view &rarr; choose_style &rarr; upload_completed &rarr; analysis_completed &rarr; results_view &rarr; view_details &rarr; view_tutorial &rarr; view_product &rarr; save_style</code> dan panel admin yang menampilkan jumlah tiap tahap serta CTR produk.</div></div>
+    <div><div class="box amber"><b>Catatan:</b> angka &ldquo;sebelum&rdquo; adalah asumsi baseline (data internal Dyson tidak publik); angka &ldquo;sesudah&rdquo; adalah target yang dapat diverifikasi dari event analytics setelah peluncuran.</div></div>
+  </div>
+  <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>8 / 12</span></div>
+</div>
+
+<!-- 9 RISIKO -->
+<div class="slide">
+  <div class="k">8 &middot; Risiko, Etika, dan Privasi</div>
+  <h1>AI yang bertanggung jawab: data pribadi, bias model, dan lisensi</h1>
+  <table>
+    <tr><th style="width:22%">Risiko</th><th style="width:36%">Dampak</th><th>Mitigasi yang diterapkan / disarankan</th></tr>
+    <tr><td><b>Privasi foto</b></td><td>Foto wajah &amp; tubuh termasuk data pribadi (UU PDP No. 27/2022)</td><td>Inferensi 100% di browser; foto tidak diunggah ke server &amp; tidak disimpan di favorit; halaman Kebijakan Privasi; persetujuan sebelum unggah (versi produksi); kamera hanya aktif saat modal terbuka.</td></tr>
+    <tr><td><b>Bias &amp; akurasi model</b></td><td>Model ImageNet umum kurang akurat untuk sebagian foto; 1/20 wajah gagal terdeteksi</td><td>Keyakinan ditampilkan, ambang batas, label &ldquo;Alternatif Terdekat&rdquo;, koreksi manual, fallback heuristik; disarankan fine-tuning model pakaian &amp; uji lintas kelompok pengguna.</td></tr>
+    <tr><td><b>Kekecewaan rekomendasi</b></td><td>Pengguna menilai rekomendasi tidak cocok</td><td>Alasan personal yang transparan, umpan balik Cocok/Tidak Cocok, preferensi opsional untuk mempersempit hasil.</td></tr>
+    <tr><td><b>Lisensi gambar &amp; merek</b></td><td>Foto referensi (vocabineer.com) &amp; foto kampanye Dyson untuk demo edukasi</td><td>Kredit di footer, katalog, README; untuk komersial ganti dengan aset berlisensi (cukup timpa file di <code>assets/</code>); disclaimer bukan situs resmi Dyson.</td></tr>
+    <tr><td><b>Keamanan admin demo</b></td><td>Autentikasi sisi klien mudah dilewati</td><td>Dinyatakan sebagai demo; versi produksi memakai autentikasi server &amp; peran berbasis token.</td></tr>
+  </table>
+  <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>9 / 12</span></div>
+</div>
+
+<!-- 10 CODING AGENT -->
+<div class="slide">
+  <div class="k">9 &middot; Peran Coding Agent</div>
+  <h1>OpenCode + DeepSeek V4.1 Flash: dari PRD ke aplikasi, tes, dan laporan</h1>
+  <div class="cols">
+    <div>
+      <h2>Alur kerja</h2>
+      <div class="flow"><span>Baca soal UAS</span><i>&rarr;</i><span>PRD + PDF</span><i>&rarr;</i><span>Revisi alur &amp; PRD v2</span><i>&rarr;</i><span class="hl">Bangun aplikasi web</span><i>&rarr;</i><span>Iterasi: kamera, otomatis, 20 gaya, hero</span><i>&rarr;</i><span>Tes otomatis &amp; perbaiki</span><i>&rarr;</i><span class="hl">Model AI nyata + evaluasi</span><i>&rarr;</i><span>Laporan, slide, git</span></div>
+      <h2>Contoh prompt &amp; hasil</h2>
+      <table>
+        <tr><th>Prompt (ringkas)</th><th>Hasil</th></tr>
+        <tr><td>&ldquo;buatkan saya websitenya&rdquo;</td><td>Aplikasi web statis lengkap + 126 tes awal</td></tr>
+        <tr><td>&ldquo;buat agar dapat mengakses kamera&hellip;&rdquo;</td><td>Modal kamera getUserMedia + 23 tes kamera</td></tr>
+        <tr><td>&ldquo;setelah mengunggah foto atau berfoto langsung muncul rekomendasi&rdquo;</td><td>Analisis otomatis &rarr; langsung halaman hasil; preferensi opsional</td></tr>
+        <tr><td>Gambar 20 gaya + &ldquo;mana yang cocok&rdquo;</td><td>Katalog 20 gaya + foto + label outfit/makeup</td></tr>
+        <tr><td>&ldquo;lanjutkan sesuai soal UAS&rdquo;</td><td>MobileNet + BlazeFace, evaluasi AI, laporan, slide, log, git</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Kendala &rarr; solusi</h2>
+      <table>
+        <tr><th>Kendala</th><th>Solusi</th></tr>
+        <tr><td>Ilustrasi SVG tidak tampil</td><td>Data path dibungkus elemen <code>&lt;path&gt;</code> lewat <code>hairShape()</code></td></tr>
+        <tr><td>Ikon informasi raksasa</td><td>Ukuran SVG diatur di CSS</td></tr>
+        <tr><td>Mobile tampak terpotong saat diuji</td><td>Emulasi perangkat CDP; <code>scrollWidth = 390</code></td></tr>
+        <tr><td>Model MobileNet macet di Chrome headless</td><td>Beralih ke MobileNet v1 &alpha;0,25 Layers + deteksi backend software &rarr; CPU</td></tr>
+        <tr><td>Probabilitas MobileNet tersebar</td><td>Sinyal dari label pakaian di 3 peringkat teratas; fallback heuristik</td></tr>
+        <tr><td>Git/Node belum ada</td><td>Git via winget; server tetap <code>serve.ps1</code> (4 shard paralel 308 ms)</td></tr>
+      </table>
+      <p style="font-size:9pt;color:#5a6880">Mahasiswa menentukan masalah, fitur, dan verifikasi; agent menuliskan kode, tes, dokumen. Log lengkap: Lampiran A.</p>
+    </div>
+  </div>
+  <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>10 / 12</span></div>
+</div>
+
+<!-- 11 KESIMPULAN -->
+<div class="slide">
+  <div class="k">10 &middot; Kesimpulan &amp; Pengembangan</div>
+  <h1>Kesimpulan</h1>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Masalah bisnis terjawab:</b> Dyson AI StyleMatch mengubah foto outfit/makeup menjadi 3 rekomendasi gaya rambut beralasan + produk Dyson + tutorial &mdash; menutup celah <i>product discovery</i>.</li>
+        <li><b>Opsi A terpenuhi:</b> fitur AI berjalan nyata (TensorFlow.js MobileNet + BlazeFace + computer vision + mesin aturan), dievaluasi kuantitatif (95% deteksi wajah, 0 deteksi palsu, 504 ms).</li>
+        <li><b>Kelengkapan sistem:</b> 12 fitur, dua role (pengguna &amp; admin), dashboard funnel, favorit, penanganan error, privasi.</li>
+        <li><b>Kualitas:</b> 201 pemeriksaan otomatis lulus (92 unit, 73 e2e, 23 kamera, 13 AI), tanpa error JavaScript.</li>
+        <li><b>Dampak terukur:</b> target K1 4%&rarr;9&ndash;10%, K2 12&rarr;&le;3 menit, K3 58%&rarr;&le;42%, K4 &ge;20%, K5 &minus;30% tiket CS.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Saran pengembangan</h2>
+      <ol>
+        <li>Backend/edge dengan model yang di-<i>fine-tune</i> untuk pakaian &amp; gaya rambut Indonesia.</li>
+        <li>Akun pengguna untuk sinkronisasi favorit &amp; riwayat analisis.</li>
+        <li>Uji A/B bobot rekomendasi dan teks alasan.</li>
+        <li>Integrasi tautan/keranjang Dyson dan atribusi kampanye.</li>
+        <li><i>Virtual try-on</i> (AR) dan rekomendasi panjang rambut/tip rambut.</li>
+        <li>Validasi pengguna nyata (kuesioner/wawancara) untuk mengukur K1&ndash;K5.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="box green" style="margin-top:2mm"><b>Demo:</b> jalankan <code>powershell -ExecutionPolicy Bypass -File serve.ps1</code> di folder <code>site</code> lalu buka <code>http://localhost:8080</code> (agar model AI aktif). Tanpa server, <code>index.html</code> tetap berjalan dengan analisis cadangan. Kode &amp; riwayat commit: repositori git proyek (branch <code>main</code>).</div>
+  <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>11 / 12</span></div>
+</div>
+
+<!-- 12 TERIMA KASIH -->
+<div class="slide title">
+  <div class="inner">
+    <div class="k">Terima Kasih</div>
+    <h1 style="font-size:38pt">Siap didemokan &amp; ditanya jawab</h1>
+    <div class="sub">Dyson AI StyleMatch &mdash; foto menjadi gaya rambut, gaya rambut menjadi produk Dyson.</div>
+    <div class="chips">
+      <span>Aplikasi: <b>site/index.html</b> &middot; http://localhost:8080</span>
+      <span>Laporan 15 halaman + Lampiran A&ndash;D</span>
+      <span>Evaluasi AI, log coding agent, tabel uji</span>
+    </div>
+    <div class="meta" style="margin-top:6mm"><b>Nama:</b> ______________________________ &nbsp;&nbsp; <b>NIM:</b> ______________________________</div>
+  </div>
+  <div class="art"></div>
+</div>
+
+</body>
+</html>
+

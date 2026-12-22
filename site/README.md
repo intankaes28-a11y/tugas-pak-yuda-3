@@ -1,0 +1,166 @@
+﻿# Dyson AI StyleMatch — Website
+
+Implementasi website dari PRD `PRD_Dyson_AI_StyleMatch.md` (versi 2.0). Aplikasi web statis **tanpa build step dan tanpa dependensi eksternal** — cukup buka `index.html` di browser.
+
+## Cara Menjalankan
+
+1. Buka folder `site/`.
+2. Klik dua kali `index.html` (atau buka dengan Chrome / Edge / Firefox / Safari).
+3. Alur lengkap: **Get Started → pilih jenis analisis → unggah foto atau ambil foto dengan kamera → rekomendasi gaya rambut langsung muncul (otomatis) → detail → tutorial → simpan favorit → selesai.**
+
+Setelah foto siap (diunggah atau dijepret), analisis berjalan otomatis dan tiga rekomendasi hairstyle langsung ditampilkan—tanpa formulir wajib. Untuk Complete Look dengan dua foto terpisah, analisis otomatis berjalan setelah kedua foto siap. Preferensi tambahan (hair type, hair length, occasion, style preference) bersifat **opsional** dan dapat diatur dari halaman rekomendasi lewat tombol **Ubah preferensi**; koreksi hasil analisis AI dapat dibuka lewat **Koreksi hasil analisis**. Keduanya menghitung ulang rekomendasi tanpa perlu mengunggah ulang foto.
+
+> Tidak perlu server, instalasi, atau koneksi internet. Semua gambar (ilustrasi hairstyle & produk) dibuat sebagai SVG di runtime, dan seluruh proses berjalan di browser.
+
+**Agar fitur kamera dapat diakses**, jalankan lewat server lokal (direkomendasikan) lalu buka alamatnya di browser:
+
+```powershell
+cd site
+powershell -ExecutionPolicy Bypass -File serve.ps1      # -> http://localhost:8080
+```
+
+`http://localhost` dianggap sebagai konteks aman oleh browser sehingga izin kamera (`getUserMedia`) tersedia. Jika tetap membuka `index.html` langsung dari `file://`, unggah foto tetap berfungsi, tetapi kamera bisa diblokir oleh sebagian browser (mis. Safari); Chrome umumnya mengizinkan.
+
+### Mode pratinjau (tanpa mengunggah foto)
+
+Tambahkan `?demo=` pada URL untuk melihat layar tertentu dengan data contoh:
+
+| URL | Layar |
+|---|---|
+| `index.html?demo=upload#/upload` | Upload Your Photo (Complete Look) |
+| `index.html?demo=personalize#/personalize` | Personalize Your Hairstyle |
+| `index.html?demo=review#/review` | Periksa hasil analisis AI (bisa dikoreksi) |
+| `index.html?demo=results#/results` | Hairstyle Recommendation |
+| `index.html?demo=details#/hairstyle/layered-hair` | Hairstyle Details |
+| `index.html?demo=tutorial#/tutorial/layered-hair` | Dyson Styling Tutorial |
+| `index.html?demo=finish#/finish` | Finish |
+
+Mode demo hanya mengisi state di memori (tidak mengubah favorit atau pengaturan admin). Untuk mencoba analisis otomatis dari foto sungguhan, gunakan alur normal: Get Started → pilih jenis analisis → unggah atau jepret foto → rekomendasi langsung tampil.
+
+### Panel Admin
+
+Buka `#/admin` (tautan "Panel Admin" di footer). Kata sandi demo: **`admin123`**.
+
+Fitur: ubah ambang batas kecocokan, ubah bobot 6 faktor untuk tiap jenis analisis (total harus 100%), aktif/nonaktifkan hairstyle, reset ke default, dan lihat statistik funnel dari event yang tercatat di browser. Pengaturan disimpan di `localStorage` dan langsung dipakai untuk analisis berikutnya.
+
+## Fitur yang Diimplementasikan
+
+| Layar | Isi |
+|---|---|
+| **S-01 Homepage** | Hero dengan **background foto kampanye Dyson** (`assets/hero-bg.jpg`, teks navy di sisi kiri, model di sisi kanan), 3 langkah cara kerja, 3 pilihan mode, 3 contoh rekomendasi, CTA |
+| **S-02 Choose Your Style** | Match My Outfit, Match My Makeup, Match My Complete Look. Setelah memilih, pengguna langsung ke layar unggah. |
+| **S-03 Upload Your Photo** | Dua sumber foto: **Unggah Foto** (klik, drag & drop, file picker) dan **Ambil Foto dengan Kamera** (pratinjau langsung, tombol jepret, ganti kamera depan/belakang, bingkai panduan wajah/outfit, Esc/Batal). Pratinjau, kompresi, validasi format (JPG/PNG/WEBP), ukuran (≤ 10 MB), resolusi (≥ 512×512 untuk unggahan), deteksi kualitas (gelap, kontras rendah, wajah tidak terdeteksi), mode 1 foto atau 2 foto terpisah untuk Complete Look |
+| **S-04 Personalize Your Hairstyle (opsional)** | Hair Type, Hair Length, Occasion, Style Preference. Tidak wajib diisi sebelum melihat rekomendasi—dibuka dari tombol **Ubah preferensi** di halaman hasil (atau tautan di layar unggah). Klik pilihan yang sama untuk membatalkannya. Preferensi kosong dinilai netral (0,6) oleh mesin rekomendasi. Setelah disimpan, skor langsung dihitung ulang. |
+| **S-05 AI Photo Analysis (otomatis)** | Berjalan otomatis setelah foto siap (unggah/jepret): stepper progres → rekomendasi langsung tampil. Jika gagal: pesan + **Try Again**. Halaman **Koreksi hasil analisis** (dibuka dari halaman hasil) menampilkan ringkasan + *confidence* dan koreksi manual warna dominan / gaya outfit / gaya makeup / warna lipstik, lalu **Apply Changes** menghitung ulang rekomendasi. |
+| **S-06 Hairstyle Recommendation** | Tepat 3 kartu berurutan skor, alasan personal (≥ 2 poin), label **Alternatif Terdekat** + penjelasan keterbatasan, umpan balik Cocok/Tidak Cocok, Save Style, tombol **Ubah preferensi**, **Koreksi hasil analisis**, **Try Another Style**, **Back to Home** |
+| **S-07 Hairstyle Details** | Nama, gambar, deskripsi, alasan kecocokan, produk Dyson, aksesori, View Styling Tutorial, Save Style |
+| **S-08 Dyson Styling Tutorial** | Produk Dyson, aksesori, langkah styling, tips, disclaimer, **View Dyson Product** (tab baru) |
+| **S-09 My Favorites** | Daftar favorit dari `localStorage` (tanpa akun), buka detail/tutorial, hapus satu, hapus semua, empty state |
+| **S-10 Finish** | Save Style, Try Another Style (preferensi tetap sebagai default, foto tidak dipakai ulang), Back to Home |
+| **S-11 Kebijakan Privasi** | Penjelasan data yang diproses (foto, kamera, preferensi, favorit, statistik), kontrol pengguna, disclaimer |
+| **S-12 Panel Admin** | Login, ambang batas, bobot, status katalog, analytics funnel |
+| **S-13 Katalog Hairstyle** | Semua **20 gaya rambut** dengan ilustrasi, pencarian/filter per acara (Daily, Work, Party, Wedding, Dinner), serta label **"Cocok dengan outfit"**, **"Cocok dengan makeup"**, acara, jenis & panjang rambut, dan preferensi gaya untuk setiap gaya. Klik kartu/gambar untuk membuka Hairstyle Details (yang juga menampilkan bagian "Cocok untuk"). |
+
+### 20 Hairstyle di Katalog
+
+Bob Cut, Pixie Cut, Lob, Layered Hair, Straight Hair, Wavy Hair, Curly Hair, Afro, Ponytail, High Ponytail, Low Ponytail, Bun, Messy Bun, Top Knot, French Braid, Fishtail Braid, Braided Pigtails, Half-Up Half-Down, Space Buns, Bangs.
+
+Setiap gaya memiliki: **foto referensi** (`assets/hairstyles/<id>.jpg`, 300×300) yang tampil di kartu rekomendasi, halaman detail, tutorial, favorit, dan katalog; deskripsi, perkiraan kesulitan & durasi, tag kecocokan outfit (9 gaya berpakaian), tag kecocokan makeup (Natural, Soft Glam, Bold, Editorial), jenis & panjang rambut, acara, preferensi gaya, produk Dyson, aksesori, langkah styling, dan tips. Label "Cocok dengan outfit / makeup" di katalog adalah panduan suasana gaya; untuk foto pengguna, rekomendasi tetap dihitung oleh mesin skoring dari hasil analisis foto.
+
+> **Background hero Homepage:** `assets/hero-bg.jpg` dibuat dari foto kampanye Dyson Corrale (model, pose, dan latar yang sama dengan gambar yang diberikan pengguna) lalu diperluas latarnya menjadi banner 1920×700. Ingin memakai file banner asli persis seperti yang Anda kirim? Cukup timpa `assets/hero-bg.jpg` dengan file tersebut (disarankan rasio lebar ± 1920×700); tidak perlu mengubah kode.
+>
+> **Kredit & lisensi gambar:** foto referensi hairstyle diambil dari infografis "Popular Hairstyle Names for Women" / artikel *Types of Hairstyles for Women* di **vocabineer.com** (sesuai gambar yang diberikan pengguna). Kredit tercantum di footer dan catatan katalog. Untuk peluncuran komersial, ganti file di `assets/hairstyles/` dengan foto berlisensi sendiri—cukup timpa file dengan nama yang sama; `art.js` otomatis memakai foto tersebut (dan tetap punya ilustrasi SVG cadangan bila file tidak ada).
+
+Percabangan yang ditangani: foto tidak valid (BR-01), foto kurang jelas (BR-02), preferensi belum lengkap (BR-03), wajah/objek tidak terdeteksi (BR-04, sebagai peringatan + koreksi manual), AI gagal (BR-05), tidak ada yang cocok seluruh preferensi (BR-06), katalog tidak mencukupi (BR-07), `localStorage` tidak tersedia (FR-94).
+
+### Kamera (Ambil Foto)
+
+- Di layar **Upload Your Photo**, setiap slot foto memiliki dua tombol: **Unggah Foto** dan **Ambil Foto dengan Kamera**. Dropzone tetap bisa diklik / menerima drag & drop untuk mengunggah berkas.
+- Menekan **Ambil Foto dengan Kamera** membuka modal kamera: pratinjau langsung (`getUserMedia`), bingkai panduan (oval untuk wajah/makeup, persegi untuk outfit), tombol jepret, **Ganti kamera** (muncul otomatis bila perangkat punya lebih dari satu kamera), **Batal**, dan **Esc** untuk menutup.
+- Kamera depan ditampilkan & disimpan dalam mode cermin (mirror) agar sama dengan yang dilihat pengguna; kamera belakang tidak.
+- Hasil jepretan (JPEG, sisi terpanjang maks. 1280 px) masuk ke pipeline yang sama dengan foto unggahan: validasi → deteksi kualitas → pratinjau → analisis AI. Kartu foto diberi badge **"Diambil dari kamera"**. Batas resolusi untuk hasil kamera lebih longgar (sisi terpanjang ≥ 640 px dan sisi terpendek ≥ 240 px) karena resolusi mengikuti perangkat.
+- **Izin & keamanan**: browser meminta izin kamera saat pertama kali dipakai. Stream dihentikan segera setelah foto diambil, modal ditutup, atau layar berpindah. Tidak ada perekaman video dan tidak ada data yang dikirim ke server.
+- **Persyaratan**: browser modern dengan `navigator.mediaDevices.getUserMedia`. Kamera memerlukan *secure context* — jalankan lewat `http://localhost:8080` (lihat `serve.ps1`) atau HTTPS. Beberapa browser membatasi kamera bila halaman dibuka langsung dari `file://`; bila itu terjadi, tersedia pesan yang menjelaskan dan tombol **Unggah Foto** tetap berfungsi.
+- **Penanganan error**: izin ditolak (`NotAllowedError`), kamera tidak ditemukan (`NotFoundError`), kamera dipakai aplikasi lain (`NotReadableError`), atau browser tidak mendukung → modal menampilkan pesan spesifik dengan tombol **Coba Lagi** dan **Tutup**, tanpa menggagalkan alur unggah.
+
+## Struktur Folder
+
+```
+site/
+├─ index.html            Kerangka halaman (header, footer, toast, script)
+├─ css/styles.css        Seluruh gaya (mobile-first, responsif, aksesibel)
+├─ assets/
+│  ├─ hero-bg.jpg        Background hero Homepage (1920×700) — foto kampanye Dyson Corrale
+│  └─ hairstyles/        Foto referensi 20 hairstyle (<id>.jpg, 300×300) — sumber: vocabineer.com
+├─ vendor/               Library & model AI yang di-host lokal (tanpa CDN):
+│  ├─ tf.min.js          TensorFlow.js 4.20 (1,4 MB)
+│  ├─ blazeface.min.js, imagenet_classes.js
+│  └─ models/mobilenet/  MobileNet v1 α0.25 Layers (model.json + 55 shard, 1,8 MB)
+│     models/blazeface/  BlazeFace Graph (model.json + 1 shard, 0,45 MB)
+├─ server.js             Server statis Node.js (opsional; dipakai serve.ps1 bila Node tersedia)
+├─ js/
+│  ├─ catalog.js         20 hairstyle, 4 produk Dyson, 14 aksesori, label, bobot default
+│  ├─ art.js             Pemetaan foto hairstyle (hairURI) + ilustrasi SVG cadangan & produk
+│  ├─ engine.js          Analisis piksel (warna, makeup) + mesin rekomendasi
+│  ├─ ai.js              Model AI: TensorFlow.js MobileNet (gaya pakaian) + BlazeFace (deteksi wajah)
+│  └─ app.js             Router hash, state, view, kamera, favorit, admin, analytics
+└─ tests/
+   ├─ engine.test.html   92 pemeriksaan unit (katalog, ilustrasi, warna, analisis, rekomendasi, preferensi kosong, sinyal AI)
+   ├─ run-tests.ps1      Jalankan tes mesin di Chrome headless
+   ├─ e2e.js             73 pemeriksaan alur end-to-end (klik nyata di DOM, katalog, analisis otomatis, hero)
+   ├─ e2e-camera.js      23 pemeriksaan alur kamera (dengan kamera palsu Chrome)
+   ├─ e2e-ai.js          13 pemeriksaan alur AI dengan model TensorFlow.js nyata (via http://localhost)
+   ├─ ai-eval.html       Evaluasi model AI pada 20 foto referensi + kontrol negatif
+   ├─ cdp-run.ps1        Runner Chrome DevTools Protocol
+   ├─ run-e2e.ps1, run-e2e-camera.ps1, run-e2e-ai.ps1
+   └─ (semua suite dijalankan headless; lihat bagian Pengujian)
+```
+
+## Fitur AI (TensorFlow.js — berjalan di browser)
+
+Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lokal di `vendor/` sehingga inferensi berlangsung di browser tanpa mengirim foto ke server.
+
+| Komponen | Jenis | Fungsi dalam aplikasi |
+|---|---|---|
+| **BlazeFace** | CNN detektor wajah (TensorFlow.js Graph Model, 128×128) | Menghitung wajah pada foto; untuk mode Makeup/Complete Look, 0 wajah → peringatan kualitas + keyakinan makeup diturunkan (≤ 0,66). Juga dipakai sebagai kontrol negatif pada evaluasi. |
+| **MobileNet v1 α0,25** | CNN klasifikasi 1.000 kelas ImageNet (Layers Model, input 224×224) | Menghasilkan Top-8 label per foto; **36 kelas pakaian/aksesori** dipetakan ke 9 gaya berpakaian katalog (mis. `suit`→formal, `jersey`→casual/sporty, `gown`→elegant/glam, `kimono`→bohemian, `trench coat`→formal/elegant). Bila label pakaian muncul di **3 peringkat teratas**, gaya outfit diambil dari prediksi model; jika tidak, sistem memakai heuristik piksel dan menuliskannya di UI. |
+| **Computer vision klasik (canvas)** | Kuantisasi warna & analisis area | 3–5 warna dominan + palet (netral, hangat, dingin, bold, earthy); warna bibir & area mata → gaya makeup (natural, soft-glam, bold, editorial). |
+| **Mesin aturan berskor** | Rule-based scoring | Bobot 6 faktor per jenis analisis → 3 gaya teratas; ambang 60% → *Alternatif Terdekat*. |
+
+- **Transparansi**: halaman *Perbaiki hasil analisis AI* menampilkan baris **Model AI** berisi jumlah wajah (BlazeFace), Top-3 label (MobileNet), sinyal gaya pakaian, dan waktu inferensi.
+- **Backend otomatis**: browser pengguna memakai WebGL; Chrome headless / renderer software (SwiftShader) terdeteksi dan otomatis memakai backend CPU agar stabil.
+- **Fallback**: bila model gagal dimuat (mis. situs dibuka lewat `file://` karena `fetch` lokal dibatasi browser), aplikasi memakai heuristik piksel cadangan dan menampilkan pemberitahuan — alur tetap berjalan.
+- **Menjalankan dengan AI penuh**: jalankan `serve.ps1` lalu buka `http://localhost:8080` (lihat bagian Cara Menjalankan).
+- **Evaluasi model** (`tests/ai-eval.html`, 20 foto referensi + kontrol negatif): wajah terdeteksi **19/20 (95%)**, kontrol negatif **0 wajah**, rata-rata inferensi **504 ms** (maks. 712 ms, CPU), makeup non-natural **20/20**, sinyal gaya outfit MobileNet dipakai **0/20** pada foto potret (label dominan `wig` 13, `hair slide` 3 — wajar karena objek dominan rambut); hasil lengkap: `uas/lampiran/Hasil_Evaluasi_AI.md`.
+- **Keterbatasan**: MobileNet α0,25 adalah model umum ImageNet dengan probabilitas tersebar (Top-1 < 1%); untuk akurasi gaya outfit yang lebih tinggi diperlukan *fine-tuning* model khusus pakaian. Kontrak produksi: ganti `Engine.analyzeOutfit`/`Engine.analyzeMakeup` atau `AI.analyze` dengan API computer-vision backend.
+
+**Rekomendasi** (`Engine.recommend`) mengikuti PRD Bab 8: bobot per jenis analisis (Outfit 40% outfit; Makeup 40% makeup; Complete 25% + 25%; hair type, hair length, occasion, style preference), filter kelayakan hair type/length, skor 0–100, ambang batas 60% (dapat diubah), tiga teratas, dan mode **Alternatif Terdekat** ketika kandidat layak < 3 atau skor tertinggi < ambang batas. Karena preferensi bersifat opsional, faktor yang tidak diisi (mis. occasion belum dipilih) diberi **skor netral 0,6**—tidak mengeliminasi gaya dan tidak mengarang alasan yang tidak sesuai.
+
+## Privasi
+
+- Foto **tidak pernah diunggah ke server**; diproses di memori browser (termasuk inferensi model AI TensorFlow.js) dan hilang saat halaman ditutup.
+- Favorit (`dyson_stylematch_favorites_v1`) hanya menyimpan id, nama, path gambar referensi (`assets/hairstyles/<id>.jpg`), produk Dyson, dan panduan styling — tanpa foto pengguna.
+- Event analytics (`dyson_stylematch_events_v1`) hanya berisi nama event, waktu, dan props ringan (mis. id hairstyle).
+- Preferensi & hasil analisis disimpan sementara di `sessionStorage`.
+
+## Pengujian
+
+```powershell
+cd site
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 92 tes mesin  -> "HASIL: 92 lulus, 0 gagal"
+powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 73 tes alur   -> "failed": 0
+powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> "failed": 0
+# terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1   (server di http://localhost:8080)
+powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 13 tes AI     -> "failed": 0
+# evaluasi model AI: buka http://localhost:8080/tests/ai-eval.html
+```
+
+Tes membutuhkan Chrome atau Edge terpasang (dijalankan headless). Tes kamera memakai flag Chrome `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` sehingga tidak memerlukan webcam sungguhan. Tes `e2e.js` dan `e2e-camera.js` berjalan dari `file://` (model AI tidak dimuat → fallback heuristik); `run-e2e-ai.ps1` membutuhkan server lokal di `http://localhost:8080` agar model TensorFlow.js dimuat.
+
+## Catatan & Keterbatasan
+
+- Bahasa antarmuka: Indonesia dengan istilah alur sesuai PRD (Get Started, View Details, Save Style, dst.).
+- Tautan produk Dyson mengarah ke `https://www.dyson.co.id/` (ganti `productUrl` di `catalog.js` dengan URL halaman produk resmi bila tersedia).
+- Ikon produk Dyson adalah ilustrasi vektor generik, bukan foto produk resmi. Foto referensi hairstyle berasal dari vocabineer.com (lihat bagian Kredit & lisensi gambar).
+- Checkout, akun pengguna, dan virtual try-on tidak termasuk (di luar lingkup MVP sesuai PRD).
+- Panel admin adalah demo: autentikasi hanya di sisi klien dan datanya tersimpan di browser.

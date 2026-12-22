@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Evaluasi Fitur AI — Dyson AI StyleMatch</title>
+  <style>
+    body { font-family: Consolas, monospace; margin: 20px; background: #f4f7fc; color: #14203a; }
+    h1 { font-family: 'Segoe UI', sans-serif; font-size: 18px; }
+    pre { background: #fff; border: 1px solid #d5deec; border-radius: 10px; padding: 16px; white-space: pre-wrap; font-size: 12.5px; line-height: 1.5; }
+    .imgs { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Evaluasi Fitur AI — BlazeFace + MobileNet pada 20 foto referensi hairstyle</h1>
+  <pre id="out">Menjalankan evaluasi… (memuat model TensorFlow.js ± 15 MB)</pre>
+  <div class="imgs" id="imgs"></div>
+  <script src="../js/catalog.js"></script>
+  <script src="../js/engine.js"></script>
+  <script src="../js/ai.js"></script>
+  <script>
+    (async function () {
+      const out = document.getElementById('out');
+      const result = { };
+      try {
+        const C = window.CATALOG, E = window.Engine;
+        const ready = await AI.ensure();
+        result.aiAvailable = !!ready;
+        result.aiError = AI.error || null;
+        result.engine = AI.ENGINE_NAME;
+        if (!ready) { window.__evalResult = result; out.textContent = JSON.stringify(result, null, 2); return; }
+
+        function loadImage(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('gagal memuat ' + src)); im.src = src; }); }
+        function toImageData(img, size) {
+          const s = Math.min(1, size / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(8, Math.round(img.naturalWidth * s)), h = Math.max(8, Math.round(img.naturalHeight * s));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+          return x.getImageData(0, 0, w, h);
+        }
+
+        const rows = [];
+        for (const h of C.hairstyles) {
+          const img = await loadImage('../assets/hairstyles/' + h.id + '.jpg');
+          const ai = await AI.analyze(img);
+          const px = toImageData(img, 96);
+          const makeup = E.analyzeMakeup(px, ai);
+          const outfit = E.analyzeOutfit(px, ai);
+          rows.push({
+            id: h.id, name: h.name,
+            faces: ai.faces, top1: ai.labels[0] ? ai.labels[0].className.split(',')[0] + ' (' + Math.round(ai.labels[0].probability * 100) + '%)' : '-',
+            top3: ai.labels.slice(0, 3).map((l) => l.className.split(',')[0] + ' ' + Math.round(l.probability * 100) + '%').join(' | '),
+            makeupStyle: makeup.style, lip: makeup.lipColor.name, faceDetected: makeup.faceDetected, makeupConf: makeup.confidence,
+            outfitStyle: outfit.style, outfitSrc: outfit.styleSource, aiStyle: ai.suggestedStyle, aiScore: ai.styleScore,
+            latencyMs: ai.latencyMs
+          });
+        }
+        result.total = rows.length;
+        result.faceDetected = rows.filter((r) => r.faces > 0).length;
+        result.faceAccuracyPct = Math.round((result.faceDetected / rows.length) * 1000) / 10;
+        result.multiFace = rows.filter((r) => r.faces > 1).length;
+        result.avgLatencyMs = Math.round(rows.reduce((a, r) => a + r.latencyMs, 0) / rows.length);
+        result.maxLatencyMs = Math.max.apply(null, rows.map((r) => r.latencyMs));
+        result.mobilenetStyleUsed = rows.filter((r) => r.outfitSrc === 'mobilenet').length;
+        result.makeupNonNatural = rows.filter((r) => r.makeupStyle !== 'natural').length;
+        result.makeupConfidenceAvg = Math.round(rows.reduce((a, r) => a + r.makeupConf, 0) / rows.length * 100) / 100;
+
+        // Uji negatif: gambar sintetis tanpa wajah (gradien + blok warna)
+        const nc = document.createElement('canvas'); nc.width = 300; nc.height = 300; const nx = nc.getContext('2d');
+        const g = nx.createLinearGradient(0, 0, 300, 300); g.addColorStop(0, '#dfe8f5'); g.addColorStop(1, '#8fa8c8'); nx.fillStyle = g; nx.fillRect(0, 0, 300, 300);
+        nx.fillStyle = '#26355a'; nx.fillRect(60, 180, 180, 100); nx.fillStyle = '#b01e3c'; nx.fillRect(120, 210, 60, 12);
+        const neg = await AI.analyze(nc);
+        result.negativeControl = { faces: neg.faces, top1: neg.labels[0] ? neg.labels[0].className.split(',')[0] : '-' };
+
+        const tally = (arr) => arr.reduce((m, k) => { m[k] = (m[k] || 0) + 1; return m; }, {});
+        result.top1Distribution = tally(rows.map((r) => r.top1.split(' (')[0]));
+        result.makeupStyleDistribution = tally(rows.map((r) => r.makeupStyle));
+        result.outfitStyleDistribution = tally(rows.map((r) => r.outfitStyle));
+        result.rows = rows;
+
+        result.summary = 'Wajah terdeteksi ' + result.faceDetected + '/' + result.total + ' (' + result.faceAccuracyPct + '%) · rata-rata inferensi ' + result.avgLatencyMs + ' ms · kontrol negatif: ' + result.negativeControl.faces + ' wajah';
+        window.__evalResult = result;
+        out.textContent = JSON.stringify(result, null, 2);
+      } catch (e) {
+        result.error = String(e && e.stack ? e.stack : e);
+        window.__evalResult = result;
+        out.textContent = JSON.stringify(result, null, 2);
+      }
+    })();
+  </script>
+</body>
+</html>

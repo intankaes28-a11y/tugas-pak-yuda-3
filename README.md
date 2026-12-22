@@ -1,0 +1,142 @@
+# UAS AI dalam Bisnis — Dyson AI StyleMatch
+
+Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinasional (**Dyson**), menemukan masalah bisnisnya (*product discovery* kategori perawatan rambut), lalu membangun aplikasi web dengan **fitur AI yang benar-benar berjalan** (Opsi A) menggunakan AI coding agent (**OpenCode**).
+
+> **Nama / NIM / Dosen belum diisi** pada halaman sampul laporan dan slide (ditandai `____`). Ganti placeholder di `uas/laporan/laporan.html` (bagian `.cover .meta`) dan `uas/slides/slides.html` (slide 1 & 12), lalu render ulang PDF (lihat bagian *Membuat ulang PDF*).
+
+## 1. Luaran UAS
+
+| # | Luaran yang diminta | Berkas | Keterangan |
+|---|---|---|---|
+| 1 | **Laporan proyek PDF, 15 halaman** (di luar cover & lampiran) | `uas/laporan/Laporan_UAS_AI_dalam_Bisnis_Dyson_AI_StyleMatch.pdf` | 16 halaman = cover + **5 halaman laporan** + **10 halaman screenshot & penjelasan** (sumber: `uas/laporan/laporan.html`, gambar: `uas/laporan/img/`) |
+| 2 | **Source code + link repositori** | folder `site/` (aplikasi) dan repositori git lokal ini (branch `main`) | Riwayat commit menunjukkan proses pengerjaan. Untuk GitHub/GitLab: lihat bagian *Mendorong ke GitHub* |
+| 3 | **Aplikasi berjalan / petunjuk instalasi** | `site/index.html`, `site/serve.ps1`, `site/README.md` | Jalankan `serve.ps1` → `http://localhost:8080`. Tanpa server pun `index.html` tetap berjalan (analisis cadangan) |
+| 4 | **Log coding agent** (lampiran: prompt penting, hasil, perbaikan) | `uas/lampiran/Log_Coding_Agent.md` dan `Lampiran_UAS_Dyson_AI_StyleMatch.pdf` (Lampiran A) | Berisi tabel prompt, kendala teknis & solusi, contoh prompt terstruktur |
+| 5 | **Slide presentasi** (PDF/PPTX) | `uas/slides/Slide_Presentasi_UAS_Dyson_AI_StyleMatch.pdf` (12 slide, 16:9) | Sumber: `uas/slides/slides.html` |
+
+**Lampiran (tidak dihitung 15 halaman):** `uas/lampiran/Lampiran_UAS_Dyson_AI_StyleMatch.pdf` berisi:
+- **Lampiran A** — Log Penggunaan Coding Agent
+- **Lampiran B** — Tabel Pengujian Fungsional (black-box, TC-01…TC-30)
+- **Lampiran C** — Hasil Evaluasi Fitur AI (ringkasan + 20 foto + distribusi; data mentah `Hasil_Evaluasi_AI.json`)
+- **Daftar Pustaka**
+
+## 2. Ringkasan Aplikasi
+
+**Dyson AI StyleMatch** mengubah foto outfit/makeup konsumen menjadi **3 rekomendasi gaya rambut** (dari 20 gaya populer) beserta alasan, **produk Dyson** + aksesori, dan **panduan styling**.
+
+- **Alur:** pilih mode (Outfit / Makeup / Complete Look) → unggah foto atau **ambil foto dengan kamera** → analisis berjalan **otomatis** → 3 rekomendasi langsung tampil → detail → tutorial → simpan favorit / klik *View Dyson Product*.
+- **Opsi opsional:** *Ubah preferensi* (hair type, hair length, occasion, style preference) dan *Koreksi hasil analisis AI* (warna, gaya outfit/makeup, lipstik).
+- **Role:** Pengguna (tanpa akun, favorit di `localStorage`) dan **Admin** (`#/admin`, sandi demo `admin123`: bobot 6 faktor per jenis analisis, ambang batas, status katalog, statistik funnel).
+- **Halaman:** Homepage (hero foto Dyson), Katalog 20 gaya, Choose Your Style, Upload/Kamera, Analisis, Hasil, Detail, Tutorial, Favorites, Finish, Preferensi, Kebijakan Privasi, Admin.
+
+### Fitur AI (Opsi A — nyata, di browser)
+
+| Komponen | Teknologi | Output |
+|---|---|---|
+| Deteksi wajah | **BlazeFace** (TensorFlow.js Graph Model) | jumlah wajah; 0 wajah → peringatan + keyakinan makeup ≤ 0,66 |
+| Klasifikasi pakaian/adegan | **MobileNet v1 α0,25** (Layers Model, 1.000 kelas ImageNet) | Top-8 label → 36 kelas dipetakan ke 9 gaya berpakaian; dipakai bila label pakaian ada di 3 peringkat teratas |
+| Computer vision klasik | kanvas: kuantisasi warna, area bibir & mata | 3–5 warna dominan + palet; gaya makeup (natural, soft-glam, bold, editorial) |
+| Mesin rekomendasi | aturan berskor berbobot | 3 gaya teratas (0–100), alasan personal, *Alternatif Terdekat* bila syarat tidak terpenuhi |
+
+Library & model di-host lokal di `site/vendor/` (tanpa CDN): `tf.min.js` 4.20, `models/mobilenet` (1,8 MB), `models/blazeface` (0,45 MB). Inferensi 100% di browser; **foto tidak diunggah ke server**.
+
+**Hasil evaluasi AI** (20 foto referensi + kontrol negatif): wajah terdeteksi **19/20 (95%)**; kontrol negatif **0 wajah**; rata-rata inferensi **504 ms** (CPU); makeup non-natural 20/20; sinyal outfit MobileNet dipakai 0/20 pada foto potret (wajar, objek dominan rambut). Detail: `uas/lampiran/Hasil_Evaluasi_AI.md`.
+
+## 3. Menjalankan Aplikasi
+
+```powershell
+cd site
+powershell -ExecutionPolicy Bypass -File serve.ps1      # -> http://localhost:8080
+```
+
+- Buka **http://localhost:8080** (disarankan: model AI & kamera aktif; kamera butuh `localhost`/HTTPS).
+- Alternatif tanpa server: klik dua kali `site/index.html` — semua alur berjalan, tetapi model AI tidak dapat dimuat dari `file://` sehingga analisis memakai heuristik piksel cadangan (ditandai di UI).
+- Halaman pratinjau tanpa mengunggah foto: `http://localhost:8080/?demo=results#/results` (lihat `site/README.md` untuk daftar `?demo=`).
+- Akun admin demo: menu **Panel Admin** di footer, sandi **`admin123`**.
+
+### Pengujian otomatis (Chrome headless via CDP)
+
+```powershell
+cd site
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 92 tes unit   -> 92 lulus
+powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 73 tes e2e    -> 0 gagal
+powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> 0 gagal
+# terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1
+powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 13 tes AI     -> 0 gagal
+# evaluasi model: buka http://localhost:8080/tests/ai-eval.html
+```
+
+Total **201 pemeriksaan otomatis lulus**. Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
+
+## 4. Struktur Folder
+
+```
+.
+├─ README.md                     ← berkas ini (peta luaran UAS)
+├─ PRD_Dyson_AI_StyleMatch.md/.pdf   PRD v2.0 (dokumen kebutuhan produk)
+├─ site/                         APLIKASI (lihat site/README.md)
+│  ├─ index.html, css/, js/ (app, engine, catalog, art, ai), assets/, vendor/
+│  ├─ serve.ps1, server.js       server statis lokal
+│  └─ tests/                     unit, e2e, e2e kamera, e2e AI, ai-eval
+├─ uas/
+│  ├─ laporan/                   laporan.html + laporan.css + img/ (18 screenshot) + PDF 15 halaman
+│  ├─ slides/                    slides.html + PDF 12 slide
+│  └─ lampiran/                  Log_Coding_Agent.md, Tabel_Pengujian_Fungsional.md,
+│                                Hasil_Evaluasi_AI.md/.json, Daftar_Pustaka.md, Lampiran PDF
+├─ build/                        skrip/aset pembuat PDF PRD (tidak di-commit)
+└─ .gitignore
+```
+
+## 5. Membuat Ulang PDF
+
+```powershell
+# Laporan 15 halaman + cover (HTML -> PDF, Chrome headless)
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="uas\laporan\Laporan_UAS_AI_dalam_Bisnis_Dyson_AI_StyleMatch.pdf" "file:///C:/Users/Hetty/Documents/pakk%20yuda%203/uas/laporan/laporan.html"
+
+# Slide presentasi
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="uas\slides\Slide_Presentasi_UAS_Dyson_AI_StyleMatch.pdf" "file:///C:/Users/Hetty/Documents/pakk%20yuda%203/uas/slides/slides.html"
+
+# Lampiran (Markdown -> HTML -> PDF)
+cd uas\lampiran
+pandoc Log_Coding_Agent.md Tabel_Pengujian_Fungsional.md Hasil_Evaluasi_AI.md Daftar_Pustaka.md -f markdown -t html5 -s --css ..\..\build\prd.css --toc --toc-depth=1 -o _lampiran.html
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="Lampiran_UAS_Dyson_AI_StyleMatch.pdf" "file:///C:/Users/Hetty/Documents/pakk%20yuda%203/uas/lampiran/_lampiran.html"
+```
+
+Tangkapan layar di `uas/laporan/img/` dihasilkan otomatis dari aplikasi yang berjalan di `http://localhost:8080` (skrip Node/PowerShell ada di `site/tests/cdp-run.ps1`).
+
+## 6. Mendorong ke GitHub/GitLab
+
+Repositori git lokal sudah berisi riwayat commit pengembangan (branch `main`).
+
+```powershell
+# 1) buat repositori kosong di GitHub/GitLab, mis. https://github.com/<akun>/dyson-ai-stylematch
+git remote add origin https://github.com/<akun>/dyson-ai-stylematch.git
+git push -u origin main
+# 2) salin URL repositori ke laporan (Bagian Implementasi) atau lampiran sebelum dikumpulkan
+```
+
+Jangan pernah menaruh token/API key di repositori. Semua data di aplikasi bersifat dummy/simulasi; tidak ada data pribadi asli.
+
+## 7. Kesesuaian dengan Soal UAS
+
+| Ketentuan soal | Status |
+|---|---|
+| Perusahaan multinasional | Dyson (80+ negara; produk hair care Airwrap, Supersonic, Corrale, Airstrait) |
+| Masalah bisnis nyata + dampak | *Product discovery* hair care: relevansi rendah, waktu pencocokan 12 menit, tiket CS 20–30%, konversi 4% (estimasi baseline dinyatakan) |
+| Opsi A — minimal satu fitur AI benar-benar berjalan | TensorFlow.js MobileNet + BlazeFace + computer vision + mesin aturan; 13/13 e2e AI, evaluasi 20 foto |
+| Aplikasi web dapat dijalankan & didemokan | `site/` berjalan di `http://localhost:8080` (atau `index.html`) |
+| Dikembangkan dengan AI coding agent | OpenCode + DeepSeek V4.1 Flash; log di Lampiran A |
+| Kode di repositori Git dengan riwayat commit | git lokal, branch `main`, 6+ commit |
+| Laporan 15 halaman (5 laporan + 10 screenshot) | `Laporan_UAS_...pdf`: cover + 15 halaman konten |
+| Lampiran: log coding agent, tabel uji, daftar pustaka | `Lampiran_UAS_...pdf` (A–C + Daftar Pustaka) |
+| Slide presentasi | `Slide_Presentasi_UAS_...pdf` (12 slide) |
+| Data dummy/simulasi + sumber disebutkan | Sumber: situs resmi Dyson, vocabineer.com (foto referensi), TensorFlow.js Hub (model); estimasi baseline dinyatakan di laporan |
+| KPI sebelum/sesudah dengan dasar perhitungan | K1–K5 (laporan hlm. 5 & slide 8) |
+| Risiko, etika, privasi | Laporan hlm. 5 & slide 9 (UU PDP, bias model, lisensi) |
+
+## 8. Kredit & Lisensi Aset
+
+- **Foto referensi 20 hairstyle** (`site/assets/hairstyles/*.jpg`): vocabineer.com — infografis *Popular Hairstyle Names for Women*. Kredit tercantum di footer & katalog; untuk komersial ganti dengan aset berlisensi sendiri.
+- **Background hero** (`site/assets/hero-bg.jpg`): disusun dari foto kampanye Dyson Corrale (diedit/diperluas menjadi 1920×700) untuk keperluan demo edukasi; bukan situs resmi Dyson.
+- **Model AI**: MobileNet (Google, Apache-2.0) & BlazeFace (Google, Apache-2.0) via TensorFlow.js Hub.
+- **Ikon produk Dyson**: ilustrasi SVG generik buatan sendiri, bukan foto produk resmi.

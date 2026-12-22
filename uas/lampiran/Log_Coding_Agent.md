@@ -1,0 +1,82 @@
+# Lampiran A — Log Penggunaan Coding Agent
+
+Dokumen ini mencatat penggunaan **AI coding agent** (OpenCode — agen terminal dengan model DeepSeek V4.1 Flash) selama pengerjaan proyek UAS *AI dalam Bisnis*: **Dyson AI StyleMatch**. Seluruh kode aplikasi dikembangkan melalui percakapan dengan agen; mahasiswa berperan sebagai pemberi masalah bisnis, penentu kebutuhan, penguji, dan pemberi koreksi.
+
+## A.1 Alat dan Lingkungan
+
+| Komponen | Keterangan |
+|---|---|
+| Coding agent | OpenCode (CLI/desktop) — mode *code mode* dengan tool baca/tulis berkas, shell PowerShell, dan browser review |
+| Model | DeepSeek V4.1 Flash (`deepseek-flash`) |
+| Sistem operasi | Windows 11, PowerShell 5.1 |
+| Perkakas pendukung | Chrome headless + Chrome DevTools Protocol (uji & tangkapan layar), pandoc + Chrome (PDF), git 2.56, Poppler `pdftotext` |
+| Bahasa/framework aplikasi | HTML, CSS, JavaScript (vanilla, tanpa build step); TensorFlow.js 4.20 (MobileNet + BlazeFace) |
+| Lokasi repositori | folder proyek `pakk yuda 3/` (git, branch `main`) |
+
+## A.2 Alur Kerja Bersama Agent
+
+1. **Memahami soal & memilih kasus** — membaca soal UAS (PDF) menggunakan `pdftotext`, memetakan luaran yang diminta (laporan 15 halaman, kode, log, slide, aplikasi berjalan).
+2. **Menyusun PRD** — meminta agen menulis PRD lengkap (masalah, persona, alur, kebutuhan fungsional bernomor, arsitektur, metrik) dan mengekspornya ke PDF.
+3. **Iterasi alur sistem** — memasukkan alur sistem versi dosen/pengguna (10 langkah + percabangan), meminta PRD ditulis ulang agar konsisten dengan alur.
+4. **Membangun aplikasi** — meminta agen membangun website statis yang bisa dijalankan lokal: katalog, mesin rekomendasi, ilustrasi, halaman, favorit, admin.
+5. **Iterasi fitur berdasarkan umpan balik** — kamera, analisis otomatis setelah foto, katalog 20 gaya + foto referensi, penghapusan FAQ, background hero.
+6. **Verifikasi** — agen menulis tes otomatis (unit, end-to-end, kamera, AI) dan menjalankannya di Chrome headless; setiap kegagalan diperbaiki lalu diuji ulang.
+7. **Memperkuat fitur AI** — mengganti analisis heuristik menjadi model TensorFlow.js nyata (MobileNet + BlazeFace) beserta evaluasi kuantitatif.
+8. **Dokumentasi & luaran** — laporan, slide, log ini, repositori git dengan riwayat commit.
+
+## A.3 Prompt Penting, Hasil, dan Perbaikan
+
+| # | Prompt / instruksi pengguna (ringkas) | Hasil dari agent | Perbaikan / catatan |
+|---|---|---|---|
+| 1 | "Nama Sistem: Dyson AI StyleMatch … buatkan saya PRD-nya" | PRD v1 lengkap (16 bagian) dalam Markdown | Iterasi berikutnya menyesuaikan dengan alur sistem yang diberikan pengguna |
+| 2 | "buat pdfnya" | PDF 17 halaman dari PRD (pandoc → HTML+CSS → Chrome headless print-to-pdf) | Cover & daftar isi ditambahkan; judul ganda dirapikan |
+| 3 | Alur sistem 10 langkah + percabangan + "ulang buat PRD yang benar" | PRD v2.0 (33 halaman): alur utama, alur proses, 8 percabangan (BR-01…BR-08), FR-01…FR-126, matriks ketertelusuran, kontrak API | Bobot rekomendasi per jenis analisis, aturan koreksi manual, skema favorit `localStorage` |
+| 4 | "buatkan saya websitenya" | Aplikasi web statis `site/`: 14 hairstyle, mesin skoring, halaman lengkap, admin, 64 tes unit + 62 tes e2e | Bug ilustrasi SVG tidak tampil (atribut `d` path tidak dibungkus `<path>`) diperbaiki; ikon `tips-box` terlalu besar; tautan produk dirapikan |
+| 5 | "buat agar dapat mengakses kamera dan tidak hanya mengunggah foto saja" | Modal kamera `getUserMedia`: pratinjau, jepret, ganti kamera, Esc/Batal, penanganan izin ditolak; 23 tes e2e kamera dengan kamera palsu Chrome | Batas resolusi hasil kamera dilonggarkan (mengikuti perangkat); stream dihentikan saat modal ditutup |
+| 6 | "buat agar setelah mengunggah foto atau berfoto langsung muncul rekomendasi hairstyle-nya" | Analisis otomatis 0,7 detik setelah foto valid → langsung `#/results`; preferensi jadi opsional (skor netral 0,6); tombol Ubah preferensi & Koreksi hasil analisis di halaman hasil | Tes e2e disesuaikan (64 → 73 pemeriksaan); alur `try-another` tetap menyimpan preferensi |
+| 7 | Gambar "Popular Hairstyle Names for Women" + "mana yang cocok dengan outfit atau makeup mereka" | Katalog 20 gaya (Bob Cut … Bangs) dengan foto referensi per gaya, halaman Katalog berisi filter acara & label "Cocok dengan outfit / makeup", bagian "Cocok untuk" di halaman detail | Foto 300×300 diunduh dari sumber infografis (vocabineer.com) dan disimpan lokal `assets/hairstyles/`; kredit dicantumkan; SVG cadangan dipertahankan |
+| 8 | "hilangkan bagian Pertanyaan yang sering diajukan" | Section FAQ dihapus dari Homepage; halaman privasi tidak lagi memuat FAQ | CSS `.faq` dibersihkan; tes tetap lulus |
+| 9 | "masukkan gambar-gambar itu sesuai yang direkomendasikan AI" | Foto referensi gaya tampil di kartu rekomendasi (rasio 1:1), detail, tutorial, favorit, katalog, dan hero | 3 pemeriksaan e2e baru: foto katalog, kartu hasil, dan detail termuat |
+| 10 | Gambar banner Dyson Corrale + "jadikan background… hilangkan teks Unggah foto outfit…" | Hero memakai background foto (1920×700), teks navy, kolase lama & paragraf lead dihapus | Karena lampiran chat tidak bisa dibaca sebagai berkas, banner disusun dari foto kampanye Dyson yang sama lalu latarnya diperluas; README menjelaskan cara menimpa `assets/hero-bg.jpg` |
+| 11 | "lanjutkan sesuai soal UAS" | (a) Fitur AI nyata: TensorFlow.js MobileNet + BlazeFace; (b) evaluasi model; (c) laporan 15 halaman; (d) slide; (e) log ini; (f) repositori git | Lihat bagian A.4 untuk kendala teknis yang ditemukan dan solusinya |
+
+## A.4 Kendala Teknis dan Solusinya
+
+| Kendala | Penyebab | Solusi |
+|---|---|---|
+| Ilustrasi hairstyle tidak tampil di hero (hanya wajah) | Nilai `back/front` di `art.js` berupa data path (`M200 …`) yang dicetak langsung tanpa elemen `<path>` | Fungsi `hairShape()` membungkus data path menjadi `<path d="…" fill="url(#hair)"/>`; diperiksa lewat halaman galeri tangkapan layar |
+| Ikon informasi raksasa di kotak "Pengaruh koreksi Anda" | SVG inline tanpa ukuran di dalam `.tips-box` | Aturan CSS `.tips-box svg { width:18px; height:18px }` dan `.field-error-msg svg` |
+| Tangkapan layar mobile tampak terpotong | Jendela headless Chrome memiliki lebar minimum ±500 px saat `--window-size=390` | Pengujian mobile memakai emulasi perangkat CDP (`Emulation.setDeviceMetricsOverride`, `mobile=true`); hasil: `scrollWidth = 390` tanpa overflow |
+| Foto katalog bawah tidak termuat pada tes | Atribut `loading="lazy"` menunda pemuatan gambar di luar viewport | `loading="lazy"` dihapus untuk 20 foto katalog (± 20 KB per foto) |
+| Validasi resolusi menolak foto kamera 640×480 | Aturan unggahan minimum 512×512 px | Aturan terpisah untuk hasil kamera (sisi terpanjang ≥ 640, sisi terpendek ≥ 240) |
+| Tes kamera gagal setelah flag GPU diubah | `--use-fake-device-for-media-stream` tidak stabil dengan SwiftShader | Tes kamera dijalankan dengan `--disable-gpu` tambahan; 23/23 lulus |
+| Pemuatan model MobileNet macet di Chrome headless | Model GraphDef tanpa `"format":"graph-model"`; model besar lambat pada backend WebGL perangkat lunak (SwiftShader) | Model diganti ke MobileNet v1 α0.25 format **Layers** (1,8 MB, 55 shard) dan dimuat via `tf.loadLayersModel`; backend otomatis `cpu` bila renderer terdeteksi perangkat lunak/headless |
+| Probabilitas MobileNet α0.25 sangat tersebar (top-1 < 1%) | Kapasitas model kecil (α = 0,25) | Sinyal gaya diambil dari **label pakaian pada 3 peringkat teratas** (bukan ambang probabilitas); bila tidak ada, sistem memakai heuristik piksel dan menuliskannya di UI |
+| `web_search`/situs Dyson memblokir PowerShell (403) | Proteksi bot | Halaman Dyson diambil lewat alat `webfetch`; aset gambar dari `dyson-h.assetsadobe2.com` diunduh langsung |
+| Git dan Node.js belum terpasang | Lingkungan bersih | Git dipasang via `winget` (berhasil). Instalasi Node.js dibatalkan oleh UAC, sehingga server tetap memakai `serve.ps1` (HttpListener). Buffer berlebih dihindari—server terbukti melayani 4 shard paralel dalam 308 ms |
+| PDF soal UAS tidak bisa dibaca langsung oleh model | Keterbatasan input PDF | Soal diekstrak dengan `pdftotext -layout` |
+
+## A.5 Contoh Prompt yang Terstruktur (pola yang dipakai)
+
+Pola instruksi yang paling efektif selama proyek:
+
+```
+Konteks : Aplikasi web statis di folder site/ (index.html, js/app.js, js/engine.js, js/catalog.js, js/art.js).
+Tugas   : <perubahan yang diinginkan, satu kalimat>
+Batasan : Jangan ubah alur lain; pertahankan kompatibilitas file://; jangan tambah dependensi.
+Kriteria selesai : <perilaku yang bisa diuji> + jalankan tests\run-tests.ps1 dan tests\run-e2e.ps1.
+```
+
+Contoh nyata (diringkas): *"Setelah unggah/berfoto, analisis berjalan otomatis dan rekomendasi langsung tampil; preferensi jadi opsional; tes e2e diperbarui."* Hasil: agent mengubah `app.js` (timer otomatis, `save-prefs`), `engine.js` (skor netral 0,6 untuk preferensi kosong), dan memperbarui 73 pemeriksaan e2e.
+
+## A.6 Peran Mahasiswa vs Agent
+
+| Aspek | Mahasiswa | Coding agent |
+|---|---|---|
+| Pemilihan perusahaan & masalah bisnis | ✔ | — |
+| Keputusan fitur (kamera, rekomendasi otomatis, 20 gaya, hero, hapus FAQ) | ✔ | — |
+| Penulisan PRD, kode, tes, laporan awal | mengarahkan & mereview | ✔ |
+| Verifikasi terhadap soal UAS & rubrik | ✔ | membantu (checklist, tes otomatis) |
+| Pemahaman kode untuk tanya jawab | ✔ (wajib) | menjelaskan struktur kode saat diminta |
+
+> Catatan integritas: seluruh penggunaan agent didokumentasikan apa adanya. Tidak ada kode dari proyek mahasiswa lain yang disalin; pustaka pihak ketiga yang dipakai (TensorFlow.js, model MobileNet & BlazeFace, foto referensi vocabineer.com, foto kampanye Dyson) disebutkan sumbernya di laporan dan README.
