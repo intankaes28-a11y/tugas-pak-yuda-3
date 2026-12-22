@@ -104,18 +104,35 @@ pandoc Log_Coding_Agent.md Tabel_Pengujian_Fungsional.md Hasil_Evaluasi_AI.md Da
 
 Tangkapan layar di `uas/laporan/img/` dihasilkan otomatis dari aplikasi yang berjalan di `http://localhost:8080` (skrip Node/PowerShell ada di `site/tests/cdp-run.ps1`).
 
-## 6. Mendorong ke GitHub/GitLab
+## 6. Repositori GitHub & Deploy ke Vercel
 
-Repositori git lokal sudah berisi riwayat commit pengembangan (branch `main`).
+**Repositori:** https://github.com/intankaes28-a11y/tugas-pak-yuda-3 (branch `main`, remote `origin` sudah terpasang).
 
 ```powershell
-# 1) buat repositori kosong di GitHub/GitLab, mis. https://github.com/<akun>/dyson-ai-stylematch
-git remote add origin https://github.com/<akun>/dyson-ai-stylematch.git
-git push -u origin main
-# 2) salin URL repositori ke laporan (Bagian Implementasi) atau lampiran sebelum dikumpulkan
+cd "C:\Users\Hetty\Documents\pakk yuda 3"
+git add -A
+git commit -m "pesan perubahan"
+git push
 ```
 
 Jangan pernah menaruh token/API key di repositori. Semua data di aplikasi bersifat dummy/simulasi; tidak ada data pribadi asli.
+
+### Deploy ke Vercel (tanpa mengubah pengaturan apa pun)
+
+Aplikasi web berada di subfolder **`site/`**, sedangkan root repositori berisi laporan & lampiran. Karena itu repo sudah dilengkapi:
+
+- **`vercel.json`** (root): `"framework": null` (Other) + `"outputDirectory": "site"` → Vercel langsung menyajikan isi folder `site/` sebagai situs statis (tanpa build).
+- **`index.html`** (root): pengalih otomatis ke `site/index.html` sebagai cadangan bila output directory tidak diterapkan.
+
+Langkah di Vercel:
+
+1. Buka https://vercel.com/new → **Import Git Repository** → pilih `intankaes28-a11y/tugas-pak-yuda-3` (jika belum muncul, klik *Adjust GitHub App Permissions* dan beri akses ke repo tersebut).
+2. Pada **Configure Project**: Framework Preset **Other**, Root Directory **`./`** (biarkan), Build Command kosong, Output Directory kosong. Klik **Deploy**.
+3. Setelah selesai, situs tersedia di `https://<nama-proyek>.vercel.app`. Jika ingin memakai nama pendek, ubah di **Settings → Domains**.
+
+**Jika muncul error** `No Output Directory named "public" found` atau halaman 404: buka **Project → Settings → Build and Deployment** lalu ubah **Root Directory** menjadi `site` (klik *Edit* → isi `site` → *Continue* → *Save*), kemudian **Deployments → … → Redeploy**. Dengan Root Directory `site`, semua berkas (termasuk `vendor/` model AI ± 16 MB) disajikan langsung dari root domain.
+
+Catatan: Vercel **tidak memerlukan SSH key** untuk deploy dari GitHub — koneksinya memakai integrasi GitHub (OAuth/App) saat Import Repository. SSH key hanya diperlukan bila ingin `git push` memakai URL `git@github.com:...` (opsional; repo ini memakai HTTPS).
 
 ## 7. Kesesuaian dengan Soal UAS
 
