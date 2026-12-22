@@ -164,6 +164,7 @@
         outfit: { colors: [Object.assign(E.hexMeta('#c0392b'), { share: 0.5 }), Object.assign(E.hexMeta('#f5f0e6'), { share: 0.5 })], style: 'old-money', confidence: 0.85 },
         makeup: { colors: [Object.assign(E.hexMeta('#b3243b'), { role: 'lip', share: 1 }), Object.assign(E.hexMeta('#d9a08a'), { role: 'umum', share: 0.4 })], style: 'soft', lipColor: E.hexMeta('#b3243b'), confidence: 0.82 }
       };
+      const byId = new Map(C.hairstyles.map((h) => [h.id, h]));
       let combos = 0, bad = [];
       ['outfit', 'makeup', 'complete'].forEach((type) => {
         const a = { outfit: type === 'makeup' ? null : analysis.outfit, makeup: type === 'outfit' ? null : analysis.makeup };
@@ -178,6 +179,9 @@
             if (!rec || !Array.isArray(rec.items) || rec.items.length !== 3) problems.push('items != 3');
             if (new Set(rec.items.map((i) => i.hairstyleId)).size !== 3) problems.push('duplikat');
             rec.items.forEach((it) => {
+              const hh = byId.get(it.hairstyleId);
+              // Aturan panjang rambut ketat: gaya yang ditampilkan wajib mendukung panjang terpilih.
+              if (!hh || !hh.hairLengths.includes(hairLength)) problems.push('panjang tidak cocok');
               if (!(it.score >= 0 && it.score <= 100)) problems.push('skor');
               if (!(it.reasons && it.reasons.length >= 2 && it.reasons.length <= 3)) problems.push('alasan');
               if (it.reasons.some((r) => !r || /\{name\}|\{colors\}/.test(r))) problems.push('placeholder');
@@ -189,8 +193,28 @@
             if (problems.length) bad.push({ type, hairType, hairLength, occasion, stylePreference, problems });
           }))));
       });
-      ok('rekomendasi: ' + combos + ' kombinasi menghasilkan 3 item valid', bad.length === 0, bad.slice(0, 3));
+      ok('rekomendasi: ' + combos + ' kombinasi menghasilkan 3 item valid & semuanya sesuai panjang rambut terpilih', bad.length === 0, bad.slice(0, 3));
       ok('rekomendasi: jumlah kombinasi = 540', combos === 540, combos);
+      // Uji khusus: rambut panjang hanya merekomendasikan gaya yang mendukung panjang; rambut pendek hanya yang mendukung pendek.
+      const noType = { hairType: '', occasion: '', stylePreference: '' };
+      const recLong = E.recommend({ analysisType: 'outfit', analysis: { outfit: analysis.outfit, makeup: null }, prefs: Object.assign({ hairLength: 'long' }, noType), catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      const recShort = E.recommend({ analysisType: 'outfit', analysis: { outfit: analysis.outfit, makeup: null }, prefs: Object.assign({ hairLength: 'short' }, noType), catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      const recMedium = E.recommend({ analysisType: 'outfit', analysis: { outfit: analysis.outfit, makeup: null }, prefs: Object.assign({ hairLength: 'medium' }, noType), catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      const lengthsOf = (rec) => rec.items.map((i) => byId.get(i.hairstyleId).hairLengths);
+      ok('panjang ketat: rambut panjang -> 3 gaya semuanya mendukung panjang (long) tanpa gaya short-only',
+        recLong.items.length === 3 && lengthsOf(recLong).every((ls) => ls.includes('long')), recLong.items.map((i) => [i.hairstyleId, byId.get(i.hairstyleId).hairLengths]));
+      ok('panjang ketat: rambut pendek -> 3 gaya semuanya mendukung pendek (short) tanpa gaya long-only',
+        recShort.items.length === 3 && lengthsOf(recShort).every((ls) => ls.includes('short')), recShort.items.map((i) => [i.hairstyleId, byId.get(i.hairstyleId).hairLengths]));
+      ok('panjang ketat: rambut sedang -> 3 gaya semuanya mendukung medium',
+        recMedium.items.length === 3 && lengthsOf(recMedium).every((ls) => ls.includes('medium')), recMedium.items.map((i) => [i.hairstyleId, byId.get(i.hairstyleId).hairLengths]));
+      const recAny = E.recommend({ analysisType: 'outfit', analysis: { outfit: analysis.outfit, makeup: null }, prefs: { hairType: '', hairLength: '', occasion: '', stylePreference: '' }, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig });
+      ok('panjang opsional: tanpa memilih panjang rambut, rekomendasi tetap 3 gaya (tidak difilter)',
+        recAny.items.length === 3 && new Set(C.hairstyles.map((h) => h.hairLengths.join('/'))).size > 1, recAny.items.map((i) => i.hairstyleId));
+      // Mode Alternatif Terdekat tetap menghormati panjang: prefs sulit (curly + short + threshold 99%)
+      const strictCfgTmp = E.cloneConfig(C.defaultConfig); strictCfgTmp.threshold = 99;
+      const trickyPool = E.recommend({ analysisType: 'complete', analysis, prefs: { hairType: 'curly', hairLength: 'short', occasion: 'wedding', stylePreference: 'glamorous' }, catalog: { hairstyles: C.hairstyles, labels }, config: strictCfgTmp });
+      ok('panjang ketat juga berlaku di mode Alternatif Terdekat (semua item mendukung short & catatan menyebut batas panjang)',
+        trickyPool.items.length === 3 && trickyPool.items.every((i) => byId.get(i.hairstyleId).hairLengths.includes('short')) && /dibatasi hanya untuk rambut short/i.test(trickyPool.note), { items: trickyPool.items.map((i) => i.hairstyleId), note: trickyPool.note });
 
       /* ---------- 7. Kondisi alternatif terdekat ---------- */
       const strictCfg = E.cloneConfig(C.defaultConfig); strictCfg.threshold = 99;
@@ -201,22 +225,22 @@
         catalog: { hairstyles: C.hairstyles, labels }, config: strictCfg
       });
       ok('closest: ambang batas 99% memicu closestMode', tricky.closestMode === true, tricky);
-      // Katalog dikurangi + preferensi sulit â†’ kandidat layak < 3
-      const fewCatalog = C.hairstyles.filter((h) => ['straight-hair', 'pixie-cut', 'bob-cut'].includes(h.id));
+      // Katalog dikurangi + preferensi sulit → kandidat layak < 3; Pixie Cut (short-only) tidak boleh muncul untuk rambut panjang
+      const fewCatalog = C.hairstyles.filter((h) => ['straight-hair', 'layered-hair', 'pixie-cut'].includes(h.id));
       const tricky2 = E.recommend({
         analysisType: 'complete', analysis,
         prefs: { hairType: 'straight', hairLength: 'long', occasion: 'wedding', stylePreference: 'glamorous' },
         catalog: { hairstyles: fewCatalog, labels }, config: C.defaultConfig
       });
-      ok('closest: kandidat layak < 3 (dari 3 gaya, Pixie Cut tidak layak untuk rambut panjang) memicu closestMode + label',
-        tricky2.closestMode === true && tricky2.items.length === 3 && tricky2.eligibleCount === 2 && tricky2.items.some((i) => i.closest && i.hairstyleId === 'pixie-cut' && i.eligible === false), tricky2);
+      ok('closest: kandidat layak < 3 memicu closestMode + catatan; Pixie Cut (short) tidak ikut untuk rambut panjang',
+        tricky2.closestMode === true && tricky2.items.length === 2 && tricky2.eligibleCount === 2 && tricky2.items.every((i) => i.hairstyleId !== 'pixie-cut') && tricky2.items.every((i) => byId.get(i.hairstyleId).hairLengths.includes('long')) && /dibatasi hanya untuk rambut long/i.test(tricky2.note), tricky2);
       ok('closest: ada item berlabel Alternatif Terdekat', tricky.items.some((i) => i.closest), tricky.items);
       ok('closest: penjelasan keterbatasan terisi', typeof tricky.note === 'string' && tricky.note.length > 20, tricky.note);
 
       /* ---------- 8. Katalog tidak mencukupi ---------- */
       const few = E.recommend({
         analysisType: 'outfit', analysis: { outfit: analysis.outfit, makeup: null },
-        prefs: { hairType: 'wavy', hairLength: 'medium', occasion: 'daily', stylePreference: 'natural' },
+        prefs: { hairType: 'wavy', hairLength: 'short', occasion: 'daily', stylePreference: 'natural' },
         catalog: { hairstyles: C.hairstyles.slice(0, 2), labels }, config: C.defaultConfig
       });
       ok('katalog < 3: mengembalikan yang tersedia + catatan', few.items.length === 2 && !!few.note, few);

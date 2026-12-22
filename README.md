@@ -60,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File serve.ps1      # -> http://localhost:80
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 164 tes unit  -> 164 lulus
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 169 tes unit  -> 169 lulus
 powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 73 tes e2e    -> 0 gagal
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> 0 gagal
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1
@@ -68,7 +68,7 @@ powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 13 tes AI 
 # evaluasi model: buka http://localhost:8080/tests/ai-eval.html
 ```
 
-Total **273 pemeriksaan otomatis lulus** (164 unit, 73 e2e, 23 kamera, 13 AI). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
+Total **278 pemeriksaan otomatis lulus** (169 unit, 73 e2e, 23 kamera, 13 AI). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
 
 ## 4. Struktur Folder
 

@@ -4,12 +4,12 @@ Pengujian dijalankan otomatis di Chrome 124+ headless melalui Chrome DevTools Pr
 
 | Suite | Berkas | Jumlah | Hasil |
 |---|---|---|---|
-| Tes unit mesin (katalog 50 gaya, warna, analisis piksel, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, integrasi sinyal AI) | `site/tests/engine.test.html` | 164 | 164 lulus |
+| Tes unit mesin (katalog 50 gaya, warna, analisis piksel, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, aturan panjang rambut ketat, integrasi sinyal AI) | `site/tests/engine.test.html` | 169 | 169 lulus |
 | Tes end-to-end alur web (klik nyata di DOM, `file://`, model AI fallback) | `site/tests/e2e.js` | 73 | 73 lulus |
 | Tes end-to-end kamera (kamera palsu Chrome) | `site/tests/e2e-camera.js` | 23 | 23 lulus |
 | Tes end-to-end fitur AI dengan model TensorFlow.js nyata (`http://localhost`) | `site/tests/e2e-ai.js` | 13 | 13 lulus |
 | Evaluasi model AI (50 foto referensi + kontrol negatif) | `site/tests/ai-eval.html` | — | lihat Lampiran C |
-| **Total pemeriksaan otomatis** | — | **273** | **273 lulus, 0 gagal** |
+| **Total pemeriksaan otomatis** | — | **278** | **278 lulus, 0 gagal** |
 
 ## B.1 Tabel Pengujian per Fitur
 
@@ -50,8 +50,9 @@ Pengujian dijalankan otomatis di Chrome 124+ headless melalui Chrome DevTools Pr
 | TC-33 | Klasifikasi 21 gaya outfit | Uji profil ideal tiap gaya + 40 variasi noise ±0,08 per gaya (840 uji) | Semua gaya dikenali; akurasi noise tinggi | Profil ideal 21/21; noise ±0,08 = 821/840 (97,7%); tiap gaya punya ≥ 4 hairstyle | Lulus (unit: 6 tes outfit) |
 | TC-34 | Potongan outfit | Pilih potongan Cargo Pants vs tanpa potongan | Hairstyle yang cocok (Space Buns) naik +8 poin; yang tidak cocok tetap | Space Buns +8; Bob Cut & Straight Hair tetap | Lulus (unit) |
 | TC-35 | Review outfit (UI) | Mode Match My Outfit → halaman Koreksi hasil analisis | Tampil chip ciri outfit, 3 kandidat, dropdown 21 gaya outfit, dropdown 21 potongan, warna dominan | Semua kontrol tampil; mengubah dropdown menghitung ulang rekomendasi | Lulus (e2e + AI e2e) |
-| TC-36 | Penghapusan hairstyle | Buka Katalog & halaman admin setelah Curly Hair dan Afro dihapus | Tidak ada kartu/foto/opsi Curly Hair & Afro; katalog berisi 50 gaya; hasil rekomendasi & analisis tetap benar | 50 kartu, 50 foto termuat, 50 nama sesuai; unit test memeriksa `curly-hair`/`afro` tidak ada di katalog; evaluasi AI 46/50 wajah (92%), 0 deteksi palsu | Lulus (unit 164, e2e 73, kamera 23, AI 13) |
-| TC-37 | 32 hairstyle baru dari 3 lembar referensi 2026 | Buka Katalog setelah mengganti 54 gaya lama dengan 32 gaya dari 3 lembar referensi baru (12 + 5 + 15) | Semua gaya baru tampil dengan foto HD utuh 300×300 (latar blur, tidak ada rambut terpotong), label outfit/makeup, langkah & tips; tidak ada duplikat; rekomendasi tetap 3 kartu valid untuk 540 kombinasi | 50 kartu & 50 foto termuat; 50 nama unik; 540 kombinasi rekomendasi valid; evaluasi AI pada 50 foto (46/50 wajah, 92%) | Lulus (unit 164 + e2e 73) |
+| TC-36 | Penghapusan hairstyle | Buka Katalog & halaman admin setelah Curly Hair dan Afro dihapus | Tidak ada kartu/foto/opsi Curly Hair & Afro; katalog berisi 50 gaya; hasil rekomendasi & analisis tetap benar | 50 kartu, 50 foto termuat, 50 nama sesuai; unit test memeriksa `curly-hair`/`afro` tidak ada di katalog; evaluasi AI 46/50 wajah (92%), 0 deteksi palsu | Lulus (unit 169, e2e 73, kamera 23, AI 13) |
+| TC-37 | 32 hairstyle baru dari 3 lembar referensi 2026 | Buka Katalog setelah mengganti 54 gaya lama dengan 32 gaya dari 3 lembar referensi baru (12 + 5 + 15) | Semua gaya baru tampil dengan foto HD utuh 300×300 (latar blur, tidak ada rambut terpotong), label outfit/makeup, langkah & tips; tidak ada duplikat; rekomendasi tetap 3 kartu valid untuk 540 kombinasi | 50 kartu & 50 foto termuat; 50 nama unik; 540 kombinasi rekomendasi valid; evaluasi AI pada 50 foto (46/50 wajah, 92%) | Lulus (unit 169 + e2e 73) |
+| TC-38 | Aturan panjang rambut ketat | Pilih Hair Length = Long/Short/Medium di Ubah preferensi atau uji 540 kombinasi preferensi (3 mode × 3 jenis rambut × 3 panjang × 5 acara × 4 preferensi gaya) | Jika Long → hanya gaya bertag long; Short → hanya short; Medium → hanya medium; termasuk saat mode Alternatif Terdekat; tanpa pilihan panjang → semua panjang | 540/540 kombinasi: 3 item valid & semuanya mendukung panjang terpilih; rambut panjang tidak pernah menampilkan gaya short-only (mis. Pixie Cut), rambut pendek tidak pernah menampilkan gaya long-only; jumlah gaya per panjang: short 19, medium 47, long 32; catatan Alternatif Terdekat menyebut batas panjang | Lulus (unit: 5 tes baru, total 169) |
 
 ## B.2 Catatan Pengujian
 

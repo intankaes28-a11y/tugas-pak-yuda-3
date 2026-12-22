@@ -635,6 +635,10 @@
     const threshold = config && typeof config.threshold === 'number' ? config.threshold : 60;
     const active = catalog.hairstyles.filter((h) => h.active !== false);
     const labels = catalog.labels;
+    // ATURAN PANJANG RAMBUT KETAT: bila pengguna memilih panjang rambut (Short/Medium/Long),
+    // hanya hairstyle yang tag panjangnya memuat pilihan tersebut yang boleh direkomendasikan
+    // (termasuk saat mode "Alternatif Terdekat"). Preferensi kosong = tanpa batasan panjang.
+    const lengthFilterActive = !!(prefs.hairLength && labels.hairLength && labels.hairLength[prefs.hairLength]);
 
     const all = active.map((h) => {
       const fs = factorScores(h, { analysisType, analysis, prefs });
@@ -648,14 +652,17 @@
       // dengan gaya (mis. Cargo Pants + Space Buns), skor naik +8 poin.
       const chosenItem = (analysisType !== 'makeup' && analysis.outfit && analysis.outfit.item) ? analysis.outfit.item : '';
       const itemHit = !!(chosenItem && Array.isArray(h.outfitItems) && h.outfitItems.includes(chosenItem));
-      const eligible = !(fs.hairType.score === 0 || fs.hairLength.score === 0);
-      return { h, fs, score: Math.round(clamp(score + (itemHit ? 0.08 : 0), 0, 1) * 100), eligible, itemHit, reasons: [] };
+      const lengthMatch = !lengthFilterActive || (Array.isArray(h.hairLengths) && h.hairLengths.includes(prefs.hairLength));
+      const eligible = lengthMatch && !(fs.hairType.score === 0 || fs.hairLength.score === 0);
+      return { h, fs, score: Math.round(clamp(score + (itemHit ? 0.08 : 0), 0, 1) * 100), eligible, itemHit, lengthMatch, reasons: [] };
     }).sort((a, b) => b.score - a.score || a.h.name.localeCompare(b.h.name));
 
-    const eligible = all.filter((x) => x.eligible);
+    // Kandidat yang boleh tampil: hanya yang cocok panjangnya (bila panjang dipilih).
+    const pool = lengthFilterActive ? all.filter((x) => x.lengthMatch) : all;
+    const eligible = pool.filter((x) => x.eligible);
     const topEligible = eligible.length ? eligible[0].score : 0;
     const closestMode = eligible.length < 3 || topEligible < threshold;
-    const picked = closestMode ? all.slice(0, 3) : eligible.slice(0, 3);
+    const picked = closestMode ? pool.slice(0, 3) : eligible.slice(0, 3);
 
     const colorText = (outfit) => {
       const cols = (outfit.colors || []).slice(0, 3).map((c) => c.name.toLowerCase());
@@ -727,12 +734,19 @@
       if (prefs.hairLength && labels.hairLength[prefs.hairLength]) parts.push('panjang ' + labels.hairLength[prefs.hairLength].toLowerCase());
       if (prefs.occasion && labels.occasion[prefs.occasion]) parts.push('acara ' + labels.occasion[prefs.occasion]);
       const condText = parts.length ? parts.join(', ') : 'preferensi Anda';
+      const lengthNote = lengthFilterActive
+        ? ` Rekomendasi dibatasi hanya untuk rambut ${labels.hairLength[prefs.hairLength].toLowerCase()} (panjang lain tidak ditampilkan).`
+        : '';
       if (active.length < 3) {
-        note = `Katalog aktif saat ini hanya memiliki ${active.length} gaya, sehingga rekomendasi ditampilkan seadanya.`;
+        note = `Katalog aktif saat ini hanya memiliki ${active.length} gaya, sehingga rekomendasi ditampilkan seadanya.${lengthNote}`;
+      } else if (pool.length === 0) {
+        note = `Belum ada hairstyle di katalog untuk panjang rambut ${labels.hairLength[prefs.hairLength].toLowerCase()}. Coba ubah preferensi panjang rambut Anda.`;
+      } else if (pool.length < 3) {
+        note = `Hanya ada ${pool.length} gaya di katalog untuk rambut ${labels.hairLength[prefs.hairLength].toLowerCase()}, sehingga rekomendasi ditampilkan seadanya.${lengthNote}`;
       } else if (eligible.length < 3) {
-        note = `Belum ada cukup gaya di katalog yang sepenuhnya cocok dengan ${condText}. Berikut alternatif terdekat yang paling mendekati preferensi Anda.`;
+        note = `Belum ada cukup gaya di katalog yang sepenuhnya cocok dengan ${condText}. Berikut alternatif terdekat yang paling mendekati preferensi Anda.${lengthNote}`;
       } else {
-        note = `Belum ada gaya yang mencapai tingkat kecocokan ideal (≥ ${threshold}%) untuk ${condText}. Berikut alternatif terdekat yang paling mendekati.`;
+        note = `Belum ada gaya yang mencapai tingkat kecocokan ideal (≥ ${threshold}%) untuk ${condText}. Berikut alternatif terdekat yang paling mendekati.${lengthNote}`;
       }
     }
 

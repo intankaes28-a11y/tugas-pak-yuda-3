@@ -924,7 +924,7 @@
   function viewPersonalize() {
     const groups = [
       { key: 'hairType', label: 'Hair Type', hint: 'Jenis tekstur rambut Anda' },
-      { key: 'hairLength', label: 'Hair Length', hint: 'Panjang rambut saat ini' },
+      { key: 'hairLength', label: 'Hair Length', hint: 'Panjang rambut saat ini — rekomendasi hanya untuk panjang ini' },
       { key: 'occasion', label: 'Occasion', hint: 'Acara yang akan Anda hadiri' },
       { key: 'stylePreference', label: 'Style Preference', hint: 'Gaya yang Anda sukai' }
     ];
@@ -954,7 +954,7 @@
         }).join('')}
         <div class="tips-box" style="margin-top:6px">
           <strong>${I.info} Cara kerja preferensi</strong>
-          Preferensi dipakai sebagai bobot tambahan pada skor kecocokan: <em>Hair Type</em> &amp; <em>Hair Length</em> menyaring gaya yang tidak realistis, sedangkan <em>Occasion</em> &amp; <em>Style Preference</em> menyesuaikan suasana. Anda dapat mengubahnya kapan saja—rekomendasi langsung dihitung ulang tanpa perlu mengunggah ulang foto.
+          Preferensi dipakai sebagai bobot tambahan pada skor kecocokan: <em>Hair Type</em> &amp; <em>Hair Length</em> menyaring gaya yang tidak realistis, sedangkan <em>Occasion</em> &amp; <em>Style Preference</em> menyesuaikan suasana. Khusus <em>Hair Length</em> berlaku <strong>ketat</strong>: bila Anda memilih <strong>Short</strong>, <strong>Medium</strong>, atau <strong>Long</strong>, rekomendasi hanya berisi hairstyle untuk panjang tersebut (termasuk saat alternatif terdekat); kosongkan pilihan untuk melihat semua panjang. Anda dapat mengubahnya kapan saja—rekomendasi langsung dihitung ulang tanpa perlu mengunggah ulang foto.
         </div>
         <div class="action-bar">
           <a class="link-back" href="${hasResult ? '#/results' : '#/upload'}">${I.arrowLeft} ${hasResult ? 'Kembali ke rekomendasi' : 'Kembali ke unggah foto'}</a>

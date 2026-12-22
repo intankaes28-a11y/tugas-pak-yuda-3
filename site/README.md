@@ -107,7 +107,7 @@ site/
 │  ├─ ai.js              Model AI: TensorFlow.js MobileNet (gaya pakaian) + BlazeFace (deteksi wajah)
 │  └─ app.js             Router hash, state, view, kamera, favorit, admin, analytics
 └─ tests/
-   ├─ engine.test.html   164 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI)
+   ├─ engine.test.html   169 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI)
    ├─ run-tests.ps1      Jalankan tes mesin di Chrome headless
    ├─ e2e.js             73 pemeriksaan alur end-to-end (klik nyata di DOM, katalog, analisis otomatis, hero)
    ├─ e2e-camera.js      23 pemeriksaan alur kamera (dengan kamera palsu Chrome)
@@ -138,7 +138,7 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 - **Evaluasi model** (`tests/ai-eval.html`, 50 foto referensi + kontrol negatif): wajah terdeteksi **46/50 (92%)**, kontrol negatif **0 wajah**, rata-rata inferensi **478 ms** (maks. 594 ms, CPU); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680); klasifikasi 21 gaya outfit: profil ideal **21/21** benar, noise ±0,08 → **97,7%** (821/840) dan ±0,10 → **95,8%**; 50 foto referensi terklasifikasi ke 11 gaya makeup & 11 gaya outfit berbeda (38/50 foto memakai suara label pakaian MobileNet, 12/50 profil warna saja); hasil lengkap: `uas/lampiran/Hasil_Evaluasi_AI.md`.
 - **Keterbatasan**: MobileNet α0,25 adalah model umum ImageNet dengan probabilitas tersebar (Top-1 < 1%); untuk akurasi gaya outfit yang lebih tinggi diperlukan *fine-tuning* model khusus pakaian. Kontrak produksi: ganti `Engine.analyzeOutfit`/`Engine.analyzeMakeup` atau `AI.analyze` dengan API computer-vision backend.
 
-**Rekomendasi** (`Engine.recommend`) mengikuti PRD Bab 8: bobot per jenis analisis (Outfit 40% outfit; Makeup 40% makeup; Complete 25% + 25%; hair type, hair length, occasion, style preference), filter kelayakan hair type/length, skor 0–100, ambang batas 60% (dapat diubah), tiga teratas, dan mode **Alternatif Terdekat** ketika kandidat layak < 3 atau skor tertinggi < ambang batas. Karena preferensi bersifat opsional, faktor yang tidak diisi (mis. occasion belum dipilih) diberi **skor netral 0,6**—tidak mengeliminasi gaya dan tidak mengarang alasan yang tidak sesuai.
+**Rekomendasi** (`Engine.recommend`) mengikuti PRD Bab 8: bobot per jenis analisis (Outfit 40% outfit; Makeup 40% makeup; Complete 25% + 25%; hair type, hair length, occasion, style preference), filter kelayakan hair type serta **aturan panjang rambut ketat** (bila Hair Length dipilih—Short/Medium/Long—hanya hairstyle dengan tag panjang tersebut yang boleh tampil, termasuk di mode Alternatif Terdekat; bila kosong semua panjang boleh), skor 0–100, ambang batas 60% (dapat diubah), tiga teratas, dan mode **Alternatif Terdekat** ketika kandidat layak < 3 atau skor tertinggi < ambang batas. Karena preferensi bersifat opsional, faktor yang tidak diisi (mis. occasion belum dipilih) diberi **skor netral 0,6**—tidak mengeliminasi gaya dan tidak mengarang alasan yang tidak sesuai.
 
 ## Privasi
 
@@ -151,7 +151,7 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 164 tes mesin -> "HASIL: 164 lulus, 0 gagal"
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 169 tes mesin -> "HASIL: 169 lulus, 0 gagal"
 powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 73 tes alur   -> "failed": 0
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> "failed": 0
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1   (server di http://localhost:8080)
