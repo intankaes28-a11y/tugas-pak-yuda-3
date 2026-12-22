@@ -161,8 +161,16 @@
     return t.charAt(0) === '<' ? t : `<path d="${t}" fill="url(#hair)"/>`;
   };
 
+  const FALLBACK_BG = ['warm', 'cool', 'neutral', 'bold', 'earthy', 'rose', 'mint'];
+  const FALLBACK_HAIR = [['#6b4226', '#3a2314'], ['#8a5a2b', '#5a3416'], ['#2c1d16', '#130c08'], ['#a8794a', '#6b4526'], ['#3a2418', '#1e120c']];
+  function fallbackStyle(kind) {
+    let h = 0;
+    for (let i = 0; i < kind.length; i++) h = (h * 31 + kind.charCodeAt(i)) >>> 0;
+    return Object.assign({}, STYLES['wavy-hair'], { bg: FALLBACK_BG[h % FALLBACK_BG.length], hair: FALLBACK_HAIR[h % FALLBACK_HAIR.length] });
+  }
+
   function portrait(kind) {
-    const S = STYLES[kind] || STYLES['wavy-hair'];
+    const S = STYLES[kind] || fallbackStyle(kind);
     const bg = BG[S.bg] || BG.neutral;
     const shoulder = SHOULDER[S.bg] || SHOULDER.neutral;
     const hair = S.hair || ['#5a3a26', '#2b1a11'];
@@ -170,6 +178,7 @@
     const skinShade = S.skin ? S.skin[1] : '#e3ab84';
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- ${kind} -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/>
@@ -281,9 +290,15 @@
   /* Foto referensi per hairstyle (file lokal di assets/hairstyles/).
      Bila foto tidak tersedia, website otomatis memakai ilustrasi SVG di atas. */
   const PHOTO_IDS = new Set([
-    'bob-cut', 'pixie-cut', 'lob', 'layered-hair', 'straight-hair', 'wavy-hair',
-    'ponytail', 'high-ponytail', 'low-ponytail', 'bun', 'messy-bun', 'top-knot', 'french-braid',
-    'fishtail-braid', 'braided-pigtails', 'half-up-half-down', 'space-buns', 'bangs'
+    'bob-cut', 'pixie-cut', 'lob', 'layered-hair', 'straight-hair', 'wavy-hair', 'ponytail', 'high-ponytail',
+    'low-ponytail', 'bun', 'messy-bun', 'top-knot', 'french-braid', 'fishtail-braid', 'braided-pigtails', 'half-up-half-down',
+    'space-buns', 'bangs', 'textured-bob', 'layered-short-cut', 'soft-pixie', 'blunt-bob', 'side-part-bob', 'tucked-bob',
+    'hair-clip-style', 'headband-style', 'twist-back', 'mini-ponytail', 'pinned-back', 'loose-waves', 'side-swept', 'feathered-cut',
+    'curled-ends', 'choppy-layers', 'retro-style', 'half-tuck', 'boho-braided-headband', 'high-tousled-updo', 'long-straight-hair', 'bow-half-up',
+    'swept-side-braid', 'double-braided-headband', 'wavy-high-ponytail', 'long-wavy-half-up', 'curtain-bangs-waves', 'voluminous-side-waves', 'crown-braid-waves', 'floral-half-up',
+    'double-french-braids', 'curly-high-updo', 'claw-clip-bun', 'braided-half-up', 'star-pin-waves', 'bow-braided-pigtails', 'boho-headband-waves', 'pearl-headband-updo',
+    'braided-halo-half-up', 'twisted-front-braids', 'floral-braided-updo', 'high-half-up-bun', 'half-up-side-braid', 'over-shoulder-braid', 'soft-waves-half-up', 'long-loose-waves',
+    'star-pin-low-updo', 'boho-side-braid', 'twisted-half-up-waves', 'sleek-front-braids', 'long-side-swept-layers', 'accent-braid-waves', 'beaded-double-braids', 'side-braid'
   ]);
 
   const Art = {

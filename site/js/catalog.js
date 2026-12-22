@@ -1,6 +1,6 @@
 /* =========================================================
    Dyson AI StyleMatch — Katalog Data
-   Berisi produk Dyson, aksesori, 20 hairstyle populer,
+   Berisi produk Dyson, aksesori, 72 hairstyle populer,
    label, serta bobot default.
    ========================================================= */
 (function (global) {
@@ -581,7 +581,1357 @@
         'Potong poni secara berkala agar tidak menutupi mata dan tetap ringan.',
         'Gunakan sedikit dry shampoo pada poni berminyak agar kembali bervolume.'
       ]
-    }
+    },
+    {
+      id: 'textured-bob',
+      name: 'Textured Bob',
+      tagline: 'Bob bertekstur dengan gelombang acak yang hidup',
+      description: 'Bob sebatas dagu dengan tekstur gelombang longgar dan ujung yang sedikit dibiarkan acak. Memberi kesan santai, modern, dan penuh karakter tanpa terlihat kaku.',
+      difficulty: 'Sedang', durationMinutes: 12,
+      palettes: ['warm', 'neutral', 'bold', 'cool'],
+      outfitStyles: ['clean-girl', 'soft-casual', 'city-girl', 'stockholm', 'coquette', 'rich-girl', 'y2k', 'cottage-girl'],
+      makeupStyles: ['korean', 'clean-girl', 'soft', 'latte', 'natural', 'coquette'],
+      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'mini-skirt', 'pleated-midi-skirt', 'flare-jeans'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'work', 'party', 'dinner'], stylePrefs: ['natural', 'casual', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'round-brush', 'flat-brush'],
+      highlight: 'Gelombang longgar pada Textured Bob membuat penampilan terlihat santai namun tetap stylish.',
+      steps: [
+        'Keramas dan keringkan rambut hingga 80% kering, lalu semprotkan heat protectant.',
+        'Bagi rambut sesuai belahan yang diinginkan dan ratakan menggunakan sisir ekor.',
+        'Styling bagian ujung dengan Dyson Airwrap dan round brush agar bentuk bob rapi melengkung ke dalam.',
+        'Kunci dengan hairspray ringan dan rapikan flyaway menggunakan sisir.'
+      ],
+      tips: [
+        'Gunakan sedikit hair oil pada ujung rambut agar tampak berkilau.',
+        'Jaga potongan bob setiap 4-6 minggu agar bentuknya tetap tegas.'
+      ]
+    },
+    {
+      id: 'layered-short-cut',
+      name: 'Layered Short Cut',
+      tagline: 'Potongan pendek berlapis yang ringan dan bervolume',
+      description: 'Rambut pendek dengan lapisan-lapisan halus di sekitar mahkota dan ujung yang memberi gerakan serta volume alami. Cocok untuk wajah bulat maupun oval karena mampu menegaskan garis rahang.',
+      difficulty: 'Sedang', durationMinutes: 14,
+      palettes: ['neutral', 'cool', 'warm', 'bold'],
+      outfitStyles: ['stockholm', 'urban-edge', 'city-girl', 'y2k', 'streetwear', 'soft-casual', 'baddie', 'clean-girl'],
+      makeupStyles: ['korean', 'soft', 'natural', 'latte', 'y2k', 'grunge'],
+      outfitItems: ['wide-leg-pants', 'cargo-pants', 'straight-leg-jeans', 'mini-skirt', 'pleated-midi-skirt'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'work', 'party'], stylePrefs: ['casual', 'natural', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['round-brush', 'smoothing-dryer', 'flat-brush'],
+      highlight: 'Lapisan halus pada Layered Short Cut memberi volume dan gerakan pada rambut pendek Anda.',
+      steps: [
+        'Keramas dan keringkan rambut hingga 80% kering, lalu semprotkan heat protectant.',
+        'Bagi rambut sesuai belahan yang diinginkan dan ratakan menggunakan sisir ekor.',
+        'Styling bagian ujung dengan Dyson Airwrap dan round brush agar bentuk bob rapi melengkung ke dalam.',
+        'Kunci dengan hairspray ringan dan rapikan flyaway menggunakan sisir.'
+      ],
+      tips: [
+        'Gunakan sedikit hair oil pada ujung rambut agar tampak berkilau.',
+        'Jaga potongan bob setiap 4-6 minggu agar bentuknya tetap tegas.'
+      ]
+    },
+    {
+      id: 'soft-pixie',
+      name: 'Soft Pixie',
+      tagline: 'Pixie lembut dengan poni samping yang feminin',
+      description: 'Potongan pendek ala pixie dengan lapisan yang lebih lembut dan poni menyamping. Tetap praktis seperti pixie klasik, namun memberi kesan lebih lembut dan mudah dipadukan dengan riasan lembut.',
+      difficulty: 'Mudah', durationMinutes: 8,
+      palettes: ['warm', 'neutral', 'bold'],
+      outfitStyles: ['clean-girl', 'romantic-minimal', 'coquette', 'rich-girl', 'soft-casual', 'vintage', 'cottage-girl', 'old-money'],
+      makeupStyles: ['korean', 'soft', 'natural', 'clean-girl', 'coquette', 'vanilla'],
+      outfitItems: ['mini-dress', 'midi-dress', 'pleated-midi-skirt', 'straight-leg-jeans', 'wide-leg-pants'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short'],
+      occasions: ['daily', 'work', 'party', 'dinner', 'wedding'], stylePrefs: ['natural', 'elegant', 'casual'],
+      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
+      highlight: 'Poni samping yang lembut pada Soft Pixie membingkai wajah dan mempertegas riasan mata.',
+      steps: [
+        'Keringkan rambut dengan tangan sambil mengangkat akar untuk memberi volume.',
+        'Gunakan Dyson Supersonic dengan concentrator atau round brush untuk mengarahkan rambut ke depan atau ke samping.',
+        'Bentuk serpihan rambut di dahi menggunakan sedikit pomade atau wax.',
+        'Kunci dengan hairspray ringan agar gaya tahan seharian.'
+      ],
+      tips: [
+        'Pijat kulit kepala saat mengeringkan untuk volume ekstra di akar.',
+        'Gunakan sedikit produk saja agar rambut tidak tampak lembap.'
+      ]
+    },
+    {
+      id: 'blunt-bob',
+      name: 'Blunt Bob',
+      tagline: 'Bob lurus tegas dengan potongan rata sejajar dagu',
+      description: 'Potongan bob klasik dengan garis ujung yang rata dan tegas tanpa lapisan. Cocok untuk rambut lurus yang sehat karena menonjolkan kilau dan garis geometris yang bersih.',
+      difficulty: 'Sedang', durationMinutes: 12,
+      palettes: ['cool', 'neutral', 'bold', 'warm'],
+      outfitStyles: ['old-money', 'stockholm', 'clean-girl', 'city-girl', 'rich-girl', 'preppy', 'baddie', 'gothic'],
+      makeupStyles: ['clean-girl', 'korean', 'soft', 'latte', 'downtown', 'baddie', 'dark-feminine'],
+      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'pleated-midi-skirt', 'mini-dress', 'midi-dress'],
+      hairTypes: ['straight'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'work', 'dinner', 'party'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airstrait', accessoryIds: ['tail-comb', 'flat-brush', 'round-brush'],
+      highlight: 'Garis ujung rata pada Blunt Bob memberi kesan rapi, modern, dan percaya diri.',
+      steps: [
+        'Keramas dan keringkan rambut hingga 80% kering, lalu semprotkan heat protectant.',
+        'Bagi rambut sesuai belahan yang diinginkan dan ratakan menggunakan sisir ekor.',
+        'Styling bagian ujung dengan Dyson Airstrait dan round brush agar bentuk bob rapi melengkung ke dalam.',
+        'Kunci dengan hairspray ringan dan rapikan flyaway menggunakan sisir.'
+      ],
+      tips: [
+        'Gunakan sedikit hair oil pada ujung rambut agar tampak berkilau.',
+        'Jaga potongan bob setiap 4-6 minggu agar bentuknya tetap tegas.'
+      ]
+    },
+    {
+      id: 'side-part-bob',
+      name: 'Side Part Bob',
+      tagline: 'Bob dengan belahan samping yang memberi kesan elegan',
+      description: 'Bob sebatas dagu dengan belahan samping dalam dan volume di satu sisi. Memberi karakter matang, anggun, dan cocok untuk acara formal maupun kerja.',
+      difficulty: 'Sedang', durationMinutes: 12,
+      palettes: ['warm', 'neutral', 'cool', 'bold'],
+      outfitStyles: ['old-money', 'city-girl', 'rich-girl', 'romantic-minimal', 'stockholm', 'preppy', 'clean-girl', 'coquette'],
+      makeupStyles: ['latte', 'soft', 'korean', 'clean-girl', 'natural', 'vanilla'],
+      outfitItems: ['wide-leg-pants', 'straight-leg-jeans', 'pleated-midi-skirt', 'midi-dress', 'bootcut-jeans'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['work', 'dinner', 'wedding', 'daily'], stylePrefs: ['elegant', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['round-brush', 'smoothing-dryer', 'tail-comb'],
+      highlight: 'Belahan samping pada Side Part Bob memberi volume dan kesan anggun di sekitar wajah.',
+      steps: [
+        'Keramas dan keringkan rambut hingga 80% kering, lalu semprotkan heat protectant.',
+        'Bagi rambut sesuai belahan yang diinginkan dan ratakan menggunakan sisir ekor.',
+        'Styling bagian ujung dengan Dyson Airwrap dan round brush agar bentuk bob rapi melengkung ke dalam.',
+        'Kunci dengan hairspray ringan dan rapikan flyaway menggunakan sisir.'
+      ],
+      tips: [
+        'Gunakan sedikit hair oil pada ujung rambut agar tampak berkilau.',
+        'Jaga potongan bob setiap 4-6 minggu agar bentuknya tetap tegas.'
+      ]
+    },
+    {
+      id: 'tucked-bob',
+      name: 'Tucked Bob',
+      tagline: 'Bob dengan salah satu sisi diselipkan ke belakang telinga',
+      description: 'Bob sebatas dagu yang salah satu sisinya diselipkan ke belakang telinga sehingga anting dan garis rahang terlihat. Gaya ini memberi keseimbangan antara rapi dan santai.',
+      difficulty: 'Mudah', durationMinutes: 10,
+      palettes: ['neutral', 'warm', 'cool'],
+      outfitStyles: ['clean-girl', 'city-girl', 'old-money', 'soft-casual', 'preppy', 'rich-girl', 'romantic-minimal'],
+      makeupStyles: ['clean-girl', 'korean', 'soft', 'natural', 'latte', 'vanilla'],
+      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'pleated-midi-skirt', 'mini-skirt', 'midi-dress'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'work', 'dinner', 'party'], stylePrefs: ['natural', 'elegant', 'casual'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['round-brush', 'flat-brush', 'bobby-pins'],
+      highlight: 'Sisi yang diselipkan pada Tucked Bob memperlihatkan anting dan membuat wajah tampak lebih terbuka.',
+      steps: [
+        'Keramas dan keringkan rambut hingga 80% kering, lalu semprotkan heat protectant.',
+        'Bagi rambut sesuai belahan yang diinginkan dan ratakan menggunakan sisir ekor.',
+        'Styling bagian ujung dengan Dyson Airwrap dan round brush agar bentuk bob rapi melengkung ke dalam.',
+        'Kunci dengan hairspray ringan dan rapikan flyaway menggunakan sisir.'
+      ],
+      tips: [
+        'Gunakan sedikit hair oil pada ujung rambut agar tampak berkilau.',
+        'Jaga potongan bob setiap 4-6 minggu agar bentuknya tetap tegas.'
+      ]
+    },
+    {
+      id: 'hair-clip-style',
+      name: 'Hair Clip Style',
+      tagline: 'Rambut sebatas dagu dengan jepit rambut dekoratif di satu sisi',
+      description: 'Rambut pendek bergelombang lembut yang sisi sampingnya disematkan dengan jepit rambut berhias. Aksesori kecil ini langsung menaikkan kesan feminin dan mempertegas karakter coquette maupun vintage.',
+      difficulty: 'Mudah', durationMinutes: 10,
+      palettes: ['warm', 'bold', 'neutral'],
+      outfitStyles: ['coquette', 'cottage-girl', 'romantic-minimal', 'rich-girl', 'vintage', 'y2k', 'soft-casual', 'dreamy-dress'],
+      makeupStyles: ['coquette', 'doll', 'korean', 'soft', 'vanilla', 'igari', 'latte'],
+      outfitItems: ['mini-dress', 'midi-dress', 'pleated-midi-skirt', 'mini-skirt', 'maxi-dress'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'party', 'wedding', 'dinner'], stylePrefs: ['elegant', 'glamorous', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'bobby-pins', 'round-brush'],
+      highlight: 'Jepit rambut dekoratif pada Hair Clip Style menambah aksen manis yang serasi dengan riasan coquette atau doll.',
+      steps: [
+        'Keringkan dan styling rambut hingga 80% kering.',
+        'Putar atau lipat bagian rambut di sisi wajah, lalu sematkan dengan jepit rambut atau headband.',
+        'Biarkan beberapa helai rambut di depan untuk kesan lembut dan bingkai wajah.',
+        'Semprotkan hairspray ringan agar jepitan tidak bergeser.'
+      ],
+      tips: [
+        'Pilih jepit atau headband yang warnanya senada dengan aksesori outfit.',
+        'Sematkan jepit dengan arah berlawanan agar lebih kuat.'
+      ]
+    },
+    {
+      id: 'headband-style',
+      name: 'Headband Style',
+      tagline: 'Bob bergelombang dengan headband lebar yang merapikan rambut',
+      description: 'Bob sebatas dagu dengan gelombang lembut dan headband lebar yang mendorong rambut menjauh dari wajah. Praktis untuk hari sibuk sekaligus memberi kesan preppy dan terawat.',
+      difficulty: 'Mudah', durationMinutes: 9,
+      palettes: ['warm', 'neutral', 'bold'],
+      outfitStyles: ['preppy', 'coquette', 'cottage-girl', 'clean-girl', 'rich-girl', 'romantic-minimal', 'vintage', 'city-girl'],
+      makeupStyles: ['clean-girl', 'korean', 'soft', 'natural', 'coquette', 'doll', 'vanilla'],
+      outfitItems: ['pleated-midi-skirt', 'mini-dress', 'midi-dress', 'wide-leg-pants', 'straight-leg-jeans'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'work', 'party'], stylePrefs: ['natural', 'casual', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'bobby-pins', 'round-brush'],
+      highlight: 'Headband pada Headband Style merapikan rambut sekaligus memberi bingkai manis di wajah.',
+      steps: [
+        'Keringkan dan styling rambut hingga 80% kering.',
+        'Putar atau lipat bagian rambut di sisi wajah, lalu sematkan dengan jepit rambut atau headband.',
+        'Biarkan beberapa helai rambut di depan untuk kesan lembut dan bingkai wajah.',
+        'Semprotkan hairspray ringan agar jepitan tidak bergeser.'
+      ],
+      tips: [
+        'Pilih jepit atau headband yang warnanya senada dengan aksesori outfit.',
+        'Sematkan jepit dengan arah berlawanan agar lebih kuat.'
+      ]
+    },
+    {
+      id: 'twist-back',
+      name: 'Twist Back',
+      tagline: 'Rambut pendek yang dipilin ke belakang dan disematkan',
+      description: 'Rambut sebatas dagu yang bagian depannya dipilin lembut ke belakang lalu disematkan, menyisakan beberapa helai di sisi wajah. Cocok untuk tampilan rapi namun tetap romantis.',
+      difficulty: 'Sedang', durationMinutes: 12,
+      palettes: ['warm', 'neutral', 'cool'],
+      outfitStyles: ['romantic-minimal', 'coquette', 'clean-girl', 'cottage-girl', 'old-money', 'rich-girl', 'stockholm', 'preppy'],
+      makeupStyles: ['korean', 'soft', 'clean-girl', 'natural', 'coquette', 'latte'],
+      outfitItems: ['pleated-midi-skirt', 'midi-dress', 'straight-leg-jeans', 'mini-dress', 'wide-leg-pants'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['work', 'wedding', 'dinner', 'daily'], stylePrefs: ['elegant', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['bobby-pins', 'barrel-30', 'tail-comb'],
+      highlight: 'Pilinan pada Twist Back memberi kesan rapi dan elegan tanpa menghilangkan kesan lembut.',
+      steps: [
+        'Keringkan dan styling rambut hingga 80% kering.',
+        'Putar atau lipat bagian rambut di sisi wajah, lalu sematkan dengan jepit rambut atau headband.',
+        'Biarkan beberapa helai rambut di depan untuk kesan lembut dan bingkai wajah.',
+        'Semprotkan hairspray ringan agar jepitan tidak bergeser.'
+      ],
+      tips: [
+        'Pilih jepit atau headband yang warnanya senada dengan aksesori outfit.',
+        'Sematkan jepit dengan arah berlawanan agar lebih kuat.'
+      ]
+    },
+    {
+      id: 'mini-ponytail',
+      name: 'Mini Ponytail',
+      tagline: 'Ponytail kecil di bagian atas dengan sisa rambut bergelombang',
+      description: 'Rambut sebatas dagu dengan sebagian rambut atas diikat menjadi ponytail mini, sementara sisa rambut dibiarkan bergelombang di sekitar wajah. Gaya ini memberi kesan ceria dan kekinian.',
+      difficulty: 'Mudah', durationMinutes: 9,
+      palettes: ['warm', 'bold', 'neutral'],
+      outfitStyles: ['y2k', 'coquette', 'soft-casual', 'city-girl', 'rich-girl', 'preppy', 'casual-cool', 'clean-girl'],
+      makeupStyles: ['korean', 'y2k', 'doll', 'coquette', 'soft', 'latte', 'igari'],
+      outfitItems: ['mini-skirt', 'pleated-midi-skirt', 'mini-dress', 'straight-leg-jeans', 'bootcut-jeans'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'party', 'dinner'], stylePrefs: ['casual', 'natural', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Ponytail mini pada Mini Ponytail menambah sentuhan playful yang cocok dengan riasan Y2K atau coquette.',
+      steps: [
+        'Sisir rambut hingga rata dan tentukan posisi ikatan (tinggi, sedang, atau rendah).',
+        'Ikat rambut dengan karet rambut, lalu ambil sehelai rambut dan lilitkan untuk menyembunyikan karet.',
+        'Beri volume di akar dengan mengangkat sedikit rambut di depan ikatan.',
+        'Styling ujung ponytail dengan Dyson Airwrap untuk hasil melengkung atau bergelombang.'
+      ],
+      tips: [
+        'Jangan mengikat terlalu kencang agar akar rambut tidak tegang.',
+        'Semprotkan hairspray pada sisir sebelum merapikan flyaway.'
+      ]
+    },
+    {
+      id: 'pinned-back',
+      name: 'Pinned Back',
+      tagline: 'Rambut bergelombang dengan sisi yang disematkan rapi',
+      description: 'Rambut pendek bergelombang yang salah satu atau kedua sisinya disematkan ke belakang dengan jepit kecil. Memberi kesan bersih, rapi, dan elegan untuk acara maupun kerja.',
+      difficulty: 'Mudah', durationMinutes: 10,
+      palettes: ['warm', 'neutral', 'cool'],
+      outfitStyles: ['romantic-minimal', 'clean-girl', 'old-money', 'rich-girl', 'preppy', 'coquette', 'stockholm', 'city-girl'],
+      makeupStyles: ['soft', 'korean', 'latte', 'clean-girl', 'natural', 'vanilla'],
+      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'pleated-midi-skirt', 'midi-dress', 'bootcut-jeans'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['work', 'dinner', 'wedding', 'daily'], stylePrefs: ['elegant', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'bobby-pins', 'flat-brush'],
+      highlight: 'Sisi yang disematkan pada Pinned Back membuat wajah tampak lebih bersih dan anggun.',
+      steps: [
+        'Keringkan dan styling rambut hingga 80% kering.',
+        'Putar atau lipat bagian rambut di sisi wajah, lalu sematkan dengan jepit rambut atau headband.',
+        'Biarkan beberapa helai rambut di depan untuk kesan lembut dan bingkai wajah.',
+        'Semprotkan hairspray ringan agar jepitan tidak bergeser.'
+      ],
+      tips: [
+        'Pilih jepit atau headband yang warnanya senada dengan aksesori outfit.',
+        'Sematkan jepit dengan arah berlawanan agar lebih kuat.'
+      ]
+    },
+    {
+      id: 'loose-waves',
+      name: 'Loose Waves',
+      tagline: 'Gelombang longgar sebatas bahu yang bervolume dan bergerak',
+      description: 'Rambut sebatas bahu dengan gelombang longgar acak yang memberi volume dan gerakan. Salah satu gaya paling serbaguna karena cocok untuk kerja, acara santai, hingga pesta.',
+      difficulty: 'Sedang', durationMinutes: 15,
+      palettes: ['warm', 'cool', 'neutral', 'bold'],
+      outfitStyles: ['clean-girl', 'soft-casual', 'city-girl', 'rich-girl', 'romantic-minimal', 'dreamy-dress', 'cottage-girl', 'vintage'],
+      makeupStyles: ['korean', 'soft', 'natural', 'latte', 'igari', 'vanilla', 'clean-girl'],
+      outfitItems: ['flare-jeans', 'wide-leg-pants', 'midi-dress', 'maxi-dress', 'maxi-skirt', 'bootcut-pants'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'work', 'party', 'dinner', 'wedding'], stylePrefs: ['natural', 'elegant', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'round-brush', 'smoothing-dryer'],
+      highlight: 'Gelombang longgar pada Loose Waves memberi volume dan gerakan alami yang lembut.',
+      steps: [
+        'Keramas lalu keringkan rambut hingga 80% kering dan semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan gulung dengan Dyson Airwrap menggunakan barrel 30-40 mm.',
+        'Tahan setiap gulungan 5-8 detik, lepaskan, lalu biarkan gelombang dingin sebelum disisir jari.',
+        'Semprotkan hairspray ringan atau sea salt spray untuk hasil lebih bertekstur.'
+      ],
+      tips: [
+        'Gunakan panas rendah dan akhiri dengan udara dingin untuk mengunci gelombang.',
+        'Jangan menyisir gelombang saat masih panas agar tidak cepat lurus kembali.'
+      ]
+    },
+    {
+      id: 'side-swept',
+      name: 'Side Swept',
+      tagline: 'Bob dengan rambut yang disapu ke satu sisi',
+      description: 'Bob sebatas dagu dengan belahan dalam dan rambut depan yang disapu ke samping menutupi sebagian dahi. Memberi kesan misterius, dewasa, dan cocok dengan riasan bergaya downtown maupun latte.',
+      difficulty: 'Sedang', durationMinutes: 12,
+      palettes: ['warm', 'neutral', 'cool', 'bold'],
+      outfitStyles: ['city-girl', 'old-money', 'rich-girl', 'stockholm', 'romantic-minimal', 'gothic', 'baddie', 'preppy'],
+      makeupStyles: ['latte', 'downtown', 'soft', 'korean', 'baddie', 'dark-feminine', 'natural'],
+      outfitItems: ['wide-leg-pants', 'straight-leg-jeans', 'pleated-midi-skirt', 'midi-dress', 'bootcut-jeans'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['work', 'dinner', 'party', 'daily'], stylePrefs: ['elegant', 'glamorous', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['round-brush', 'smoothing-dryer', 'tail-comb'],
+      highlight: 'Sapuan rambut ke samping pada Side Swept memberi kesan dewasa dan elegan.',
+      steps: [
+        'Keramas dan keringkan rambut hingga 80% kering, lalu semprotkan heat protectant.',
+        'Bagi rambut sesuai belahan yang diinginkan dan ratakan menggunakan sisir ekor.',
+        'Styling bagian ujung dengan Dyson Airwrap dan round brush agar bentuk bob rapi melengkung ke dalam.',
+        'Kunci dengan hairspray ringan dan rapikan flyaway menggunakan sisir.'
+      ],
+      tips: [
+        'Gunakan sedikit hair oil pada ujung rambut agar tampak berkilau.',
+        'Jaga potongan bob setiap 4-6 minggu agar bentuknya tetap tegas.'
+      ]
+    },
+    {
+      id: 'feathered-cut',
+      name: 'Feathered Cut',
+      tagline: 'Bob dengan lapisan bulu yang ringan dan bervolume',
+      description: 'Rambut pendek sebatas dagu dengan lapisan tipis menyerupai bulu di bagian ujung dan samping. Memberi tekstur ringan, volume, dan kesan vintage yang sedang kembali tren.',
+      difficulty: 'Sedang', durationMinutes: 13,
+      palettes: ['warm', 'earthy', 'bold', 'neutral'],
+      outfitStyles: ['vintage', 'cottage-girl', 'city-girl', 'coquette', 'casual-cool', 'old-money', 'y2k', 'stockholm'],
+      makeupStyles: ['korean', 'latte', 'soft', 'vanilla', 'natural', 'igari', 'grunge'],
+      outfitItems: ['flare-jeans', 'bootcut-jeans', 'wide-leg-pants', 'mini-skirt', 'pleated-midi-skirt'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'party', 'dinner'], stylePrefs: ['natural', 'casual', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['round-brush', 'barrel-30', 'flat-brush'],
+      highlight: 'Lapisan bulu pada Feathered Cut memberi gerakan ringan dan volume pada rambut pendek.',
+      steps: [
+        'Keramas dan keringkan rambut hingga 80% kering, lalu semprotkan heat protectant.',
+        'Bagi rambut sesuai belahan yang diinginkan dan ratakan menggunakan sisir ekor.',
+        'Styling bagian ujung dengan Dyson Airwrap dan round brush agar bentuk bob rapi melengkung ke dalam.',
+        'Kunci dengan hairspray ringan dan rapikan flyaway menggunakan sisir.'
+      ],
+      tips: [
+        'Gunakan sedikit hair oil pada ujung rambut agar tampak berkilau.',
+        'Jaga potongan bob setiap 4-6 minggu agar bentuknya tetap tegas.'
+      ]
+    },
+    {
+      id: 'curled-ends',
+      name: 'Curled Ends',
+      tagline: 'Rambut sebatas bahu dengan ujung menggulung keluar',
+      description: 'Rambut sebatas bahu yang ujungnya digulung keluar atau melengkung lembut, memberi siluet playful dan retro. Cocok untuk rambut yang ingin tampak lebih bervolume tanpa menambah panjang.',
+      difficulty: 'Sedang', durationMinutes: 12,
+      palettes: ['warm', 'bold', 'neutral'],
+      outfitStyles: ['coquette', 'cottage-girl', 'rich-girl', 'romantic-minimal', 'y2k', 'vintage', 'preppy', 'dreamy-dress'],
+      makeupStyles: ['korean', 'coquette', 'doll', 'soft', 'vanilla', 'igari', 'latte'],
+      outfitItems: ['mini-skirt', 'pleated-midi-skirt', 'mini-dress', 'midi-dress', 'flare-jeans'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'party', 'wedding', 'dinner'], stylePrefs: ['glamorous', 'elegant', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'round-brush', 'hair-tie'],
+      highlight: 'Ujung menggulung pada Curled Ends memberi kesan manis dan retro yang langsung terlihat.',
+      steps: [
+        'Keramas lalu keringkan rambut hingga 80% kering dan semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan gulung dengan Dyson Airwrap menggunakan barrel 30-40 mm.',
+        'Tahan setiap gulungan 5-8 detik, lepaskan, lalu biarkan gelombang dingin sebelum disisir jari.',
+        'Semprotkan hairspray ringan atau sea salt spray untuk hasil lebih bertekstur.'
+      ],
+      tips: [
+        'Gunakan panas rendah dan akhiri dengan udara dingin untuk mengunci gelombang.',
+        'Jangan menyisir gelombang saat masih panas agar tidak cepat lurus kembali.'
+      ]
+    },
+    {
+      id: 'choppy-layers',
+      name: 'Choppy Layers',
+      tagline: 'Bob berlapis potongan acak yang bertekstur dan berani',
+      description: 'Rambut pendek sebatas dagu dengan lapisan potongan tidak seragam yang menciptakan tekstur tegas. Gaya ini cocok untuk rambut tebal dan tampilan yang lebih berani.',
+      difficulty: 'Sedang', durationMinutes: 14,
+      palettes: ['bold', 'cool', 'earthy', 'neutral'],
+      outfitStyles: ['urban-edge', 'streetwear', 'y2k', 'baddie', 'gothic', 'stockholm', 'casual-cool'],
+      makeupStyles: ['grunge', 'y2k', 'baddie', 'dark-feminine', 'downtown', 'latte'],
+      outfitItems: ['wide-leg-jeans', 'cargo-pants', 'mini-skirt', 'low-rise-pants', 'straight-leg-jeans'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'party', 'work'], stylePrefs: ['casual', 'glamorous', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'flat-brush', 'smoothing-dryer'],
+      highlight: 'Potongan berlapis acak pada Choppy Layers memberi karakter berani dan penuh tekstur.',
+      steps: [
+        'Keramas dan keringkan rambut hingga 80% kering, lalu semprotkan heat protectant.',
+        'Bagi rambut sesuai belahan yang diinginkan dan ratakan menggunakan sisir ekor.',
+        'Styling bagian ujung dengan Dyson Airwrap dan round brush agar bentuk bob rapi melengkung ke dalam.',
+        'Kunci dengan hairspray ringan dan rapikan flyaway menggunakan sisir.'
+      ],
+      tips: [
+        'Gunakan sedikit hair oil pada ujung rambut agar tampak berkilau.',
+        'Jaga potongan bob setiap 4-6 minggu agar bentuknya tetap tegas.'
+      ]
+    },
+    {
+      id: 'retro-style',
+      name: 'Retro Style',
+      tagline: 'Bob bergelombang dengan headband ala tahun 60-an',
+      description: 'Bob sebatas dagu dengan gelombang terstruktur dan headband lebar yang mendorong rambut ke belakang, terinspirasi gaya tahun 60-an. Memberi kesan klasik, feminin, dan vintage.',
+      difficulty: 'Sulit', durationMinutes: 16,
+      palettes: ['warm', 'bold', 'earthy'],
+      outfitStyles: ['vintage', 'coquette', 'cottage-girl', 'old-money', 'rich-girl', 'romantic-minimal', 'dreamy-dress', 'preppy'],
+      makeupStyles: ['vanilla', 'korean', 'doll', 'coquette', 'igari', 'soft', 'latte'],
+      outfitItems: ['mini-dress', 'midi-dress', 'pleated-midi-skirt', 'maxi-dress', 'flare-jeans'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['party', 'wedding', 'dinner', 'daily'], stylePrefs: ['glamorous', 'elegant', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'bobby-pins', 'round-brush'],
+      highlight: 'Gelombang terstruktur dan headband pada Retro Style menghadirkan pesona klasik tahun 60-an.',
+      steps: [
+        'Keramas dan keringkan rambut hingga 80% kering, lalu semprotkan heat protectant.',
+        'Bagi rambut sesuai belahan yang diinginkan dan ratakan menggunakan sisir ekor.',
+        'Styling bagian ujung dengan Dyson Airwrap dan round brush agar bentuk bob rapi melengkung ke dalam.',
+        'Kunci dengan hairspray ringan dan rapikan flyaway menggunakan sisir.'
+      ],
+      tips: [
+        'Gunakan sedikit hair oil pada ujung rambut agar tampak berkilau.',
+        'Jaga potongan bob setiap 4-6 minggu agar bentuknya tetap tegas.'
+      ]
+    },
+    {
+      id: 'half-tuck',
+      name: 'Half Tuck',
+      tagline: 'Bob dengan sebagian rambut diselipkan di belakang telinga',
+      description: 'Bob sebatas dagu yang sebagian rambutnya diselipkan ke belakang telinga, memberi kesan santai namun tetap rapi. Salah satu gaya paling praktis untuk aktivitas sehari-hari.',
+      difficulty: 'Mudah', durationMinutes: 8,
+      palettes: ['neutral', 'warm', 'cool'],
+      outfitStyles: ['clean-girl', 'old-money', 'soft-casual', 'city-girl', 'preppy', 'coquette', 'rich-girl', 'romantic-minimal'],
+      makeupStyles: ['clean-girl', 'korean', 'soft', 'natural', 'latte', 'vanilla'],
+      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'mini-dress', 'pleated-midi-skirt', 'midi-dress'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'work', 'dinner'], stylePrefs: ['casual', 'natural', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['round-brush', 'flat-brush', 'bobby-pins'],
+      highlight: 'Sapuan setengah ke belakang pada Half Tuck memberi kesan santai yang tetap terawat.',
+      steps: [
+        'Keramas dan keringkan rambut hingga 80% kering, lalu semprotkan heat protectant.',
+        'Bagi rambut sesuai belahan yang diinginkan dan ratakan menggunakan sisir ekor.',
+        'Styling bagian ujung dengan Dyson Airwrap dan round brush agar bentuk bob rapi melengkung ke dalam.',
+        'Kunci dengan hairspray ringan dan rapikan flyaway menggunakan sisir.'
+      ],
+      tips: [
+        'Gunakan sedikit hair oil pada ujung rambut agar tampak berkilau.',
+        'Jaga potongan bob setiap 4-6 minggu agar bentuknya tetap tegas.'
+      ]
+    },
+    {
+      id: 'boho-braided-headband',
+      name: 'Boho Braided Headband',
+      tagline: 'Kepang mahkota di atas rambut panjang bergelombang',
+      description: 'Rambut panjang bergelombang dengan dua kepang yang dipertemukan di bagian atas kepala menyerupai headband. Memberi kesan bohemian, romantis, dan sangat cocok untuk acara luar ruang.',
+      difficulty: 'Sulit', durationMinutes: 22,
+      palettes: ['earthy', 'warm', 'bold', 'cool'],
+      outfitStyles: ['cottage-girl', 'dreamy-dress', 'romantic-minimal', 'vintage', 'cowgirl', 'coquette', 'clean-girl', 'soft-casual'],
+      makeupStyles: ['igari', 'latte', 'soft', 'korean', 'natural', 'vanilla', 'coquette'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'maxi-skirt', 'flare-pants', 'flare-jeans', 'pleated-midi-skirt'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'party', 'daily', 'dinner'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Kepang mahkota pada Boho Braided Headband memberi kesan romantis bohemian yang memukau.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'high-tousled-updo',
+      name: 'High Tousled Updo',
+      tagline: 'Sanggul tinggi berantakan dengan helai rambut di depan',
+      description: 'Rambut panjang yang dikumpulkan ke atas kepala menjadi sanggul tinggi bertekstur dengan helai tipis di sekitar wajah. Memberi volume, kesan anggun, dan sentuhan modern yang effortless.',
+      difficulty: 'Sedang', durationMinutes: 18,
+      palettes: ['warm', 'bold', 'neutral'],
+      outfitStyles: ['coquette', 'rich-girl', 'romantic-minimal', 'cottage-girl', 'dreamy-dress', 'vintage', 'y2k', 'clean-girl'],
+      makeupStyles: ['korean', 'coquette', 'doll', 'soft', 'igari', 'latte', 'vanilla'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'maxi-skirt', 'flare-pants', 'pleated-midi-skirt'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['long'],
+      occasions: ['party', 'wedding', 'dinner', 'daily'], stylePrefs: ['glamorous', 'elegant', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['hair-tie', 'bobby-pins', 'hair-donut'],
+      highlight: 'Sanggul tinggi bertekstur pada High Tousled Updo memberi kesan anggun sekaligus modern.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'long-straight-hair',
+      name: 'Long Straight Hair',
+      tagline: 'Rambut panjang lurus dengan belahan tengah yang rapi',
+      description: 'Rambut panjang yang lurus, halus, dan berkilau dengan belahan tengah simetris. Memberi kesan bersih, elegan, dan menjadi kanvas sempurna untuk riasan apa pun.',
+      difficulty: 'Sedang', durationMinutes: 16,
+      palettes: ['neutral', 'cool', 'bold', 'warm'],
+      outfitStyles: ['old-money', 'clean-girl', 'stockholm', 'rich-girl', 'city-girl', 'gothic', 'baddie', 'preppy'],
+      makeupStyles: ['clean-girl', 'korean', 'latte', 'downtown', 'natural', 'dark-feminine', 'baddie'],
+      outfitItems: ['wide-leg-pants', 'palazzo-pants', 'straight-leg-jeans', 'maxi-skirt', 'bootcut-pants', 'midi-dress'],
+      hairTypes: ['straight'], hairLengths: ['medium', 'long'],
+      occasions: ['work', 'dinner', 'party', 'daily'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airstrait', accessoryIds: ['tail-comb', 'flat-brush', 'round-brush'],
+      highlight: 'Belahan tengah dan kilau pada Long Straight Hair memberi kesan bersih dan berkelas.',
+      steps: [
+        'Keramas dan keringkan rambut, lalu semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan jepit bagian atas.',
+        'Luruskan rambut per bagian menggunakan Dyson Airstrait dengan gerakan perlahan dari akar ke ujung.',
+        'Rapikan dengan sisir rata dan kunci dengan sedikit hair serum atau hairspray.'
+      ],
+      tips: [
+        'Gunakan panas sedang dan jangan mengulang di bagian yang sama berkali-kali.',
+        'Akhiri dengan udara dingin agar hasil lurus bertahan lebih lama.'
+      ]
+    },
+    {
+      id: 'bow-half-up',
+      name: 'Bow Half-Up',
+      tagline: 'Rambut panjang bergelombang setengah diikat dengan pita hitam',
+      description: 'Rambut panjang bergelombang dengan bagian atas diikat dan dihiasi pita hitam besar di belakang kepala. Memberi kesan coquette, dramatis, dan sangat fotogenik.',
+      difficulty: 'Sedang', durationMinutes: 18,
+      palettes: ['warm', 'bold', 'neutral'],
+      outfitStyles: ['coquette', 'dreamy-dress', 'romantic-minimal', 'cottage-girl', 'vintage', 'rich-girl', 'gothic', 'preppy'],
+      makeupStyles: ['coquette', 'doll', 'korean', 'soft', 'vanilla', 'igari', 'latte'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'mini-dress', 'maxi-skirt', 'pleated-midi-skirt'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['party', 'wedding', 'dinner', 'daily'], stylePrefs: ['glamorous', 'elegant', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Pita hitam pada Bow Half-Up memberi aksen coquette yang kuat dan berkelas.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'swept-side-braid',
+      name: 'Swept Side Braid',
+      tagline: 'Rambut panjang dikepang menyamping melewati bahu',
+      description: 'Rambut panjang bergelombang yang dikepang menyamping dari satu sisi kepala dan dijatuhkan di depan bahu. Memberi kesan lembut, feminin, dan cocok untuk acara santai maupun formal.',
+      difficulty: 'Sedang', durationMinutes: 18,
+      palettes: ['earthy', 'warm', 'bold'],
+      outfitStyles: ['cottage-girl', 'romantic-minimal', 'dreamy-dress', 'cowgirl', 'vintage', 'coquette', 'soft-casual', 'clean-girl'],
+      makeupStyles: ['igari', 'latte', 'soft', 'coquette', 'korean', 'natural', 'vanilla'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'flare-pants', 'flare-jeans', 'maxi-skirt'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'party', 'daily', 'dinner'], stylePrefs: ['natural', 'elegant', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Kepang menyamping pada Swept Side Braid memberi kesan lembut yang memikat.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'double-braided-headband',
+      name: 'Double Braided Headband',
+      tagline: 'Dua kepang di dahi menyatu menjadi mahkota rambut',
+      description: 'Rambut panjang bergelombang dengan dua kepang tipis di sisi dahi yang dipertemukan di tengah atas kepala. Memberi bingkai wajah yang unik dan romantis.',
+      difficulty: 'Sulit', durationMinutes: 20,
+      palettes: ['earthy', 'warm', 'bold'],
+      outfitStyles: ['dreamy-dress', 'romantic-minimal', 'cottage-girl', 'coquette', 'vintage', 'clean-girl', 'cowgirl', 'soft-casual'],
+      makeupStyles: ['korean', 'soft', 'igari', 'latte', 'coquette', 'natural', 'vanilla'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'maxi-skirt', 'flare-jeans', 'pleated-midi-skirt'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'party', 'daily', 'dinner'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Dua kepang di dahi pada Double Braided Headband membingkai wajah dengan manis dan unik.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'wavy-high-ponytail',
+      name: 'Wavy High Ponytail',
+      tagline: 'Ponytail tinggi dengan gelombang panjang yang bervolume',
+      description: 'Rambut panjang bergelombang yang dikumpulkan tinggi di atas kepala dengan ekor yang bervolume. Memberi kesan energik, muda, dan menegaskan garis wajah.',
+      difficulty: 'Sedang', durationMinutes: 14,
+      palettes: ['bold', 'warm', 'cool'],
+      outfitStyles: ['baddie', 'y2k', 'streetwear', 'sporty-luxe', 'city-girl', 'rich-girl', 'urban-edge', 'coquette'],
+      makeupStyles: ['latina', 'baddie', 'y2k', 'doll', 'korean', 'soft', 'grunge'],
+      outfitItems: ['high-waist-flare', 'low-rise-pants', 'mini-shorts', 'hot-pants', 'cargo-pants', 'bootcut-pants'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['party', 'work', 'daily'], stylePrefs: ['glamorous', 'casual', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'round-brush', 'hair-tie'],
+      highlight: 'Ponytail tinggi bervolume pada Wavy High Ponytail memberi kesan energik dan menegaskan garis wajah.',
+      steps: [
+        'Sisir rambut hingga rata dan tentukan posisi ikatan (tinggi, sedang, atau rendah).',
+        'Ikat rambut dengan karet rambut, lalu ambil sehelai rambut dan lilitkan untuk menyembunyikan karet.',
+        'Beri volume di akar dengan mengangkat sedikit rambut di depan ikatan.',
+        'Styling ujung ponytail dengan Dyson Airwrap untuk hasil melengkung atau bergelombang.'
+      ],
+      tips: [
+        'Jangan mengikat terlalu kencang agar akar rambut tidak tegang.',
+        'Semprotkan hairspray pada sisir sebelum merapikan flyaway.'
+      ]
+    },
+    {
+      id: 'long-wavy-half-up',
+      name: 'Long Wavy Half-Up',
+      tagline: 'Rambut panjang bergelombang dengan bagian atas diikat longgar',
+      description: 'Rambut panjang bergelombang yang bagian atasnya diikat longgar ke belakang, sementara sisa rambut dibiarkan mengalir di bahu. Seimbang antara rapi dan santai.',
+      difficulty: 'Sedang', durationMinutes: 16,
+      palettes: ['warm', 'cool', 'neutral'],
+      outfitStyles: ['romantic-minimal', 'clean-girl', 'dreamy-dress', 'coquette', 'cottage-girl', 'rich-girl', 'soft-casual', 'city-girl'],
+      makeupStyles: ['korean', 'soft', 'latte', 'igari', 'coquette', 'natural', 'clean-girl'],
+      outfitItems: ['midi-dress', 'maxi-dress', 'flare-jeans', 'wide-leg-pants', 'maxi-skirt', 'bootcut-jeans'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'dinner', 'party', 'daily'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Ikatan longgar pada Long Wavy Half-Up memberi keseimbangan antara rapi dan santai.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'curtain-bangs-waves',
+      name: 'Curtain Bangs Waves',
+      tagline: 'Gelombang panjang dengan poni tirai yang membelah dua sisi dahi',
+      description: 'Rambut panjang bergelombang dengan poni tirai yang membuka dahi di tengah dan melengkung ke kedua sisi wajah. Gaya kekinian yang memberi kesan lembut dan bervolume.',
+      difficulty: 'Sedang', durationMinutes: 16,
+      palettes: ['warm', 'bold', 'cool'],
+      outfitStyles: ['clean-girl', 'city-girl', 'y2k', 'soft-casual', 'romantic-minimal', 'rich-girl', 'coquette', 'stockholm'],
+      makeupStyles: ['korean', 'latte', 'soft', 'y2k', 'igari', 'natural', 'clean-girl'],
+      outfitItems: ['wide-leg-pants', 'flare-jeans', 'straight-leg-jeans', 'mini-skirt', 'midi-dress'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['medium', 'long'],
+      occasions: ['daily', 'work', 'party', 'dinner'], stylePrefs: ['natural', 'elegant', 'casual'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-40', 'round-brush', 'smoothing-dryer'],
+      highlight: 'Poni tirai pada Curtain Bangs Waves membuka dahi dengan lembut dan memberi kesan kekinian.',
+      steps: [
+        'Keramas lalu keringkan rambut hingga 80% kering dan semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan gulung dengan Dyson Airwrap menggunakan barrel 30-40 mm.',
+        'Tahan setiap gulungan 5-8 detik, lepaskan, lalu biarkan gelombang dingin sebelum disisir jari.',
+        'Semprotkan hairspray ringan atau sea salt spray untuk hasil lebih bertekstur.'
+      ],
+      tips: [
+        'Gunakan panas rendah dan akhiri dengan udara dingin untuk mengunci gelombang.',
+        'Jangan menyisir gelombang saat masih panas agar tidak cepat lurus kembali.'
+      ]
+    },
+    {
+      id: 'voluminous-side-waves',
+      name: 'Voluminous Side Waves',
+      tagline: 'Gelombang panjang bergaya Hollywood dengan volume samping',
+      description: 'Rambut panjang dengan gelombang besar bergaya Hollywood yang disapu ke satu sisi untuk volume maksimal. Memberi kesan mewah dan sangat cocok untuk acara formal.',
+      difficulty: 'Sulit', durationMinutes: 20,
+      palettes: ['bold', 'warm', 'cool'],
+      outfitStyles: ['old-money', 'rich-girl', 'vintage', 'baddie', 'romantic-minimal', 'gothic', 'city-girl', 'preppy'],
+      makeupStyles: ['latina', 'baddie', 'downtown', 'vanilla', 'korean', 'soft'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'pleated-midi-skirt', 'flare-pants', 'maxi-skirt'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['long'],
+      occasions: ['dinner', 'party', 'wedding'], stylePrefs: ['glamorous', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-40', 'round-brush', 'smoothing-dryer'],
+      highlight: 'Gelombang besar bergaya Hollywood pada Voluminous Side Waves memberi kesan mewah dan penuh volume.',
+      steps: [
+        'Keramas lalu keringkan rambut hingga 80% kering dan semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan gulung dengan Dyson Airwrap menggunakan barrel 30-40 mm.',
+        'Tahan setiap gulungan 5-8 detik, lepaskan, lalu biarkan gelombang dingin sebelum disisir jari.',
+        'Semprotkan hairspray ringan atau sea salt spray untuk hasil lebih bertekstur.'
+      ],
+      tips: [
+        'Gunakan panas rendah dan akhiri dengan udara dingin untuk mengunci gelombang.',
+        'Jangan menyisir gelombang saat masih panas agar tidak cepat lurus kembali.'
+      ]
+    },
+    {
+      id: 'crown-braid-waves',
+      name: 'Crown Braid Waves',
+      tagline: 'Rambut panjang bergelombang dengan kepang mahkota',
+      description: 'Rambut panjang bergelombang dengan kepang mahkota yang melingkar di garis rambut, memberi kesan seperti mahkota. Romantis dan cocok untuk acara istimewa.',
+      difficulty: 'Sulit', durationMinutes: 22,
+      palettes: ['warm', 'earthy', 'bold'],
+      outfitStyles: ['dreamy-dress', 'cottage-girl', 'romantic-minimal', 'vintage', 'coquette', 'clean-girl', 'soft-casual'],
+      makeupStyles: ['igari', 'latte', 'soft', 'korean', 'vanilla', 'coquette', 'natural'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'maxi-skirt', 'flare-jeans', 'pleated-midi-skirt'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'party', 'dinner', 'daily'], stylePrefs: ['elegant', 'glamorous', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Kepang mahkota pada Crown Braid Waves memberi sentuhan anggun seperti bangsawan.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'floral-half-up',
+      name: 'Floral Half-Up',
+      tagline: 'Rambut bergelombang setengah diikat dengan jepit bunga',
+      description: 'Rambut panjang bergelombang yang bagian atasnya dipilin dan dikunci dengan jepit berhias bunga di belakang kepala. Memberi kesan romantis, manis, dan kekinian.',
+      difficulty: 'Sedang', durationMinutes: 16,
+      palettes: ['warm', 'earthy', 'bold'],
+      outfitStyles: ['coquette', 'romantic-minimal', 'cottage-girl', 'dreamy-dress', 'rich-girl', 'vintage', 'clean-girl', 'soft-casual'],
+      makeupStyles: ['coquette', 'igari', 'soft', 'korean', 'latte', 'vanilla', 'doll'],
+      outfitItems: ['midi-dress', 'maxi-dress', 'pleated-midi-skirt', 'mini-dress', 'maxi-skirt'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'party', 'dinner', 'daily'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'bobby-pins', 'hair-tie'],
+      highlight: 'Jepit bunga pada Floral Half-Up menambah aksen romantis yang manis dan elegan.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'double-french-braids',
+      name: 'Double French Braids',
+      tagline: 'Dua kepang Prancis panjang yang simetris di kedua sisi',
+      description: 'Rambut panjang yang dikepang Prancis dari bagian atas kepala di kedua sisi hingga ujung, menghasilkan dua kepang simetris. Rapi, tahan lama, dan cocok untuk aktivitas maupun acara santai.',
+      difficulty: 'Sulit', durationMinutes: 24,
+      palettes: ['earthy', 'warm', 'bold'],
+      outfitStyles: ['cowgirl', 'cottage-girl', 'dreamy-dress', 'romantic-minimal', 'vintage', 'coquette', 'y2k', 'soft-casual'],
+      makeupStyles: ['igari', 'latte', 'korean', 'soft', 'coquette', 'natural', 'vanilla'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'flare-jeans', 'flare-pants', 'maxi-skirt', 'mini-dress'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['daily', 'party', 'wedding'], stylePrefs: ['natural', 'casual', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['tail-comb', 'hair-tie', 'bobby-pins'],
+      highlight: 'Dua kepang simetris pada Double French Braids memberi tampilan rapi yang tahan lama seharian.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'curly-high-updo',
+      name: 'Curly High Updo',
+      tagline: 'Sanggul tinggi dari rambut bergelombang dengan helai depan melengkung',
+      description: 'Rambut bergelombang atau keriting yang dikumpulkan tinggi ke atas kepala dengan helai tipis melengkung di sekitar wajah. Volume alami membuatnya tampak mewah dan hidup.',
+      difficulty: 'Sulit', durationMinutes: 20,
+      palettes: ['bold', 'warm', 'cool'],
+      outfitStyles: ['baddie', 'coquette', 'rich-girl', 'dreamy-dress', 'vintage', 'gothic', 'romantic-minimal'],
+      makeupStyles: ['latina', 'baddie', 'doll', 'coquette', 'korean', 'soft'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'mini-dress', 'maxi-skirt', 'pleated-midi-skirt'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['long'],
+      occasions: ['party', 'wedding', 'dinner', 'daily'], stylePrefs: ['glamorous', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins', 'hair-donut'],
+      highlight: 'Volume alami pada Curly High Updo membuat sanggul tampak hidup dan mewah.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'claw-clip-bun',
+      name: 'Claw Clip Bun',
+      tagline: 'Sanggul rendah yang dikunci dengan jepit capit besar',
+      description: 'Rambut panjang yang digulung menjadi sanggul rendah dan dikunci dengan jepit capit besar. Cepat, praktis, namun tetap terlihat rapi dan sedang tren.',
+      difficulty: 'Mudah', durationMinutes: 8,
+      palettes: ['neutral', 'warm', 'bold'],
+      outfitStyles: ['clean-girl', 'old-money', 'city-girl', 'soft-casual', 'preppy', 'stockholm', 'rich-girl', 'coquette'],
+      makeupStyles: ['clean-girl', 'korean', 'latte', 'soft', 'natural', 'downtown'],
+      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'midi-dress', 'maxi-dress', 'pleated-midi-skirt'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['work', 'daily', 'dinner'], stylePrefs: ['casual', 'elegant', 'natural'],
+      deviceId: 'dyson-corrale', accessoryIds: ['tail-comb', 'bobby-pins', 'hair-tie'],
+      highlight: 'Jepit capit pada Claw Clip Bun membuat sanggul rendah praktis namun tetap terlihat rapi dan tren.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'braided-half-up',
+      name: 'Braided Half-Up',
+      tagline: 'Rambut panjang bergelombang dengan kepang sebagai pengikat setengah',
+      description: 'Rambut panjang bergelombang yang bagian atasnya dikepang dari kedua sisi lalu dipertemukan di belakang kepala. Memberi kesan manis, rapi, dan penuh detail.',
+      difficulty: 'Sulit', durationMinutes: 20,
+      palettes: ['warm', 'bold', 'earthy'],
+      outfitStyles: ['coquette', 'dreamy-dress', 'romantic-minimal', 'cottage-girl', 'rich-girl', 'vintage', 'clean-girl', 'preppy'],
+      makeupStyles: ['korean', 'soft', 'coquette', 'igari', 'latte', 'vanilla', 'natural'],
+      outfitItems: ['midi-dress', 'maxi-dress', 'maxi-skirt', 'pleated-midi-skirt', 'flare-jeans'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'party', 'dinner', 'daily'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Kepang sebagai pengikat pada Braided Half-Up memberi detail manis di bagian belakang rambut.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'star-pin-waves',
+      name: 'Star Pin Waves',
+      tagline: 'Gelombang panjang dengan hiasan pin bintang berkilau',
+      description: 'Rambut panjang bergelombang yang dihiasi deretan pin bintang kecil di satu sisi, memberi kesan dreamy dan playful. Cocok untuk konser, pesta, atau foto yang ceria.',
+      difficulty: 'Sedang', durationMinutes: 16,
+      palettes: ['bold', 'warm', 'cool'],
+      outfitStyles: ['y2k', 'baddie', 'coquette', 'dreamy-dress', 'streetwear', 'rich-girl', 'urban-edge'],
+      makeupStyles: ['y2k', 'doll', 'gyaru', 'coquette', 'baddie', 'latina', 'soft'],
+      outfitItems: ['low-rise-pants', 'mini-skirt', 'mini-dress', 'flare-jeans', 'hot-pants'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['party', 'daily', 'dinner'], stylePrefs: ['glamorous', 'natural', 'casual'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'bobby-pins', 'round-brush'],
+      highlight: 'Pin bintang pada Star Pin Waves memberi kilau playful yang cocok untuk tampilan pesta.',
+      steps: [
+        'Keramas lalu keringkan rambut hingga 80% kering dan semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan gulung dengan Dyson Airwrap menggunakan barrel 30-40 mm.',
+        'Tahan setiap gulungan 5-8 detik, lepaskan, lalu biarkan gelombang dingin sebelum disisir jari.',
+        'Semprotkan hairspray ringan atau sea salt spray untuk hasil lebih bertekstur.'
+      ],
+      tips: [
+        'Gunakan panas rendah dan akhiri dengan udara dingin untuk mengunci gelombang.',
+        'Jangan menyisir gelombang saat masih panas agar tidak cepat lurus kembali.'
+      ]
+    },
+    {
+      id: 'bow-braided-pigtails',
+      name: 'Bow Braided Pigtails',
+      tagline: 'Dua kepang panjang dengan pita hitam di ujungnya',
+      description: 'Rambut panjang yang dikepang dua dari belakang telinga dan diikat dengan pita hitam kecil di dekat ujung. Manis, coquette, dan sangat fotogenik.',
+      difficulty: 'Sedang', durationMinutes: 20,
+      palettes: ['warm', 'bold', 'neutral'],
+      outfitStyles: ['coquette', 'y2k', 'dreamy-dress', 'romantic-minimal', 'cottage-girl', 'preppy', 'rich-girl', 'vintage'],
+      makeupStyles: ['coquette', 'doll', 'y2k', 'korean', 'soft', 'vanilla', 'igari'],
+      outfitItems: ['mini-dress', 'midi-dress', 'mini-skirt', 'pleated-midi-skirt', 'flare-jeans'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['party', 'wedding', 'daily'], stylePrefs: ['glamorous', 'elegant', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['tail-comb', 'hair-tie', 'bobby-pins'],
+      highlight: 'Pita hitam pada Bow Braided Pigtails mempertegas kesan coquette yang manis dan playful.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'boho-headband-waves',
+      name: 'Boho Headband Waves',
+      tagline: 'Gelombang panjang dengan headband lebar dan poni tirai',
+      description: 'Rambut panjang bergelombang dengan headband lebar berwarna gelap dan poni tirai lembut. Memberi kesan bohemian, santai, dan fashionable.',
+      difficulty: 'Sedang', durationMinutes: 16,
+      palettes: ['earthy', 'warm', 'bold', 'cool'],
+      outfitStyles: ['cottage-girl', 'dreamy-dress', 'vintage', 'cowgirl', 'soft-casual', 'romantic-minimal', 'city-girl', 'coquette'],
+      makeupStyles: ['igari', 'latte', 'natural', 'soft', 'korean', 'vanilla', 'gyaru'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'maxi-skirt', 'flare-pants', 'flare-jeans'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['daily', 'party', 'wedding'], stylePrefs: ['natural', 'glamorous', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-40', 'round-brush', 'bobby-pins'],
+      highlight: 'Headband lebar pada Boho Headband Waves memperkuat kesan bohemian yang santai.',
+      steps: [
+        'Keramas lalu keringkan rambut hingga 80% kering dan semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan gulung dengan Dyson Airwrap menggunakan barrel 30-40 mm.',
+        'Tahan setiap gulungan 5-8 detik, lepaskan, lalu biarkan gelombang dingin sebelum disisir jari.',
+        'Semprotkan hairspray ringan atau sea salt spray untuk hasil lebih bertekstur.'
+      ],
+      tips: [
+        'Gunakan panas rendah dan akhiri dengan udara dingin untuk mengunci gelombang.',
+        'Jangan menyisir gelombang saat masih panas agar tidak cepat lurus kembali.'
+      ]
+    },
+    {
+      id: 'pearl-headband-updo',
+      name: 'Pearl Headband Updo',
+      tagline: 'Sanggul rendah dengan hiasan headband mutiara',
+      description: 'Rambut panjang yang disanggul rendah di belakang kepala dengan headband berhias mutiara atau bunga kecil melintang di atas kepala. Elegan dan romantis untuk acara istimewa.',
+      difficulty: 'Sulit', durationMinutes: 22,
+      palettes: ['warm', 'bold', 'earthy'],
+      outfitStyles: ['romantic-minimal', 'dreamy-dress', 'coquette', 'rich-girl', 'vintage', 'cottage-girl', 'old-money'],
+      makeupStyles: ['korean', 'soft', 'coquette', 'igari', 'vanilla', 'latte', 'natural'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'pleated-midi-skirt', 'maxi-skirt', 'mini-dress'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'dinner', 'party'], stylePrefs: ['elegant', 'glamorous', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['hair-tie', 'bobby-pins', 'hair-donut'],
+      highlight: 'Headband mutiara pada Pearl Headband Updo memberi sentuhan mewah dan romantis pada sanggul.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'braided-halo-half-up',
+      name: 'Braided Halo Half-Up',
+      tagline: 'Kepang mahkota yang diikat setengah dengan gelombang panjang',
+      description: 'Rambut panjang bergelombang dengan kepang melingkar seperti halo di bagian atas kepala, sementara sisa rambut dibiarkan mengalir. Elegan sekaligus natural.',
+      difficulty: 'Sulit', durationMinutes: 22,
+      palettes: ['earthy', 'warm', 'bold'],
+      outfitStyles: ['dreamy-dress', 'cottage-girl', 'romantic-minimal', 'coquette', 'vintage', 'clean-girl', 'cowgirl', 'soft-casual'],
+      makeupStyles: ['korean', 'soft', 'igari', 'latte', 'coquette', 'natural', 'vanilla'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'maxi-skirt', 'flare-jeans', 'pleated-midi-skirt'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'party', 'dinner', 'daily'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Kepang halo pada Braided Halo Half-Up memberi bingkai anggun di atas wajah.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'twisted-front-braids',
+      name: 'Twisted Front Braids',
+      tagline: 'Gelombang panjang dengan dua kepang tipis dari pelipis ke belakang',
+      description: 'Rambut panjang bergelombang dengan dua kepang tipis yang diambil dari bagian depan dan dipertemukan di belakang kepala. Memberi kesan manis dan rapi.',
+      difficulty: 'Sulit', durationMinutes: 20,
+      palettes: ['warm', 'bold', 'cool'],
+      outfitStyles: ['coquette', 'dreamy-dress', 'romantic-minimal', 'cottage-girl', 'rich-girl', 'vintage', 'clean-girl', 'soft-casual'],
+      makeupStyles: ['korean', 'soft', 'coquette', 'latte', 'igari', 'vanilla', 'natural'],
+      outfitItems: ['midi-dress', 'maxi-dress', 'flare-jeans', 'maxi-skirt', 'pleated-midi-skirt'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'party', 'dinner', 'daily'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Dua kepang depan pada Twisted Front Braids menambah detail manis pada gelombang panjang.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'floral-braided-updo',
+      name: 'Floral Braided Updo',
+      tagline: 'Sanggul rendah dari kepang dengan hiasan bunga di sisi',
+      description: 'Rambut panjang yang dikepang lalu digulung menjadi sanggul rendah, dihias bunga kecil di salah satu sisi. Romantis, elegan, dan cocok untuk pesta taman maupun pernikahan.',
+      difficulty: 'Sulit', durationMinutes: 24,
+      palettes: ['earthy', 'warm', 'bold'],
+      outfitStyles: ['dreamy-dress', 'romantic-minimal', 'vintage', 'cottage-girl', 'coquette', 'rich-girl', 'old-money'],
+      makeupStyles: ['igari', 'soft', 'latte', 'korean', 'coquette', 'vanilla', 'natural'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'pleated-midi-skirt', 'maxi-skirt', 'mini-dress'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'dinner', 'party'], stylePrefs: ['elegant', 'glamorous', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['tail-comb', 'hair-tie', 'bobby-pins', 'hair-donut'],
+      highlight: 'Hiasan bunga pada Floral Braided Updo memperkuat kesan romantis dan elegan.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'high-half-up-bun',
+      name: 'High Half-Up Bun',
+      tagline: 'Setengah rambut diikat menjadi sanggul kecil di atas kepala',
+      description: 'Rambut panjang bergelombang yang bagian atasnya diikat menjadi sanggul kecil tinggi, sementara sisa rambut dibiarkan mengalir dengan poni tipis. Manis, muda, dan bervolume.',
+      difficulty: 'Sedang', durationMinutes: 16,
+      palettes: ['warm', 'bold', 'neutral'],
+      outfitStyles: ['coquette', 'rich-girl', 'dreamy-dress', 'romantic-minimal', 'cottage-girl', 'y2k', 'preppy', 'clean-girl'],
+      makeupStyles: ['korean', 'coquette', 'doll', 'soft', 'igari', 'latte', 'y2k'],
+      outfitItems: ['midi-dress', 'maxi-dress', 'mini-dress', 'maxi-skirt', 'pleated-midi-skirt'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['party', 'wedding', 'dinner', 'daily'], stylePrefs: ['glamorous', 'elegant', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['hair-tie', 'bobby-pins', 'barrel-30'],
+      highlight: 'Sanggul kecil di atas kepala pada High Half-Up Bun memberi kesan manis dan bervolume.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'half-up-side-braid',
+      name: 'Half-Up Side Braid',
+      tagline: 'Sebagian rambut dikepang menyamping dengan sisa rambut mengalir',
+      description: 'Rambut panjang yang sisi atasnya dikepang menyamping dari pelipis ke belakang telinga, sementara sisa rambut dibiarkan bergelombang. Rapi dan romantis.',
+      difficulty: 'Sulit', durationMinutes: 20,
+      palettes: ['earthy', 'warm', 'bold'],
+      outfitStyles: ['dreamy-dress', 'romantic-minimal', 'cottage-girl', 'coquette', 'vintage', 'cowgirl', 'soft-casual', 'clean-girl'],
+      makeupStyles: ['korean', 'soft', 'igari', 'latte', 'coquette', 'natural', 'vanilla'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'flare-jeans', 'maxi-skirt', 'pleated-midi-skirt'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'party', 'daily', 'dinner'], stylePrefs: ['natural', 'elegant', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['tail-comb', 'hair-tie', 'bobby-pins'],
+      highlight: 'Kepang samping pada Half-Up Side Braid memberi detail rapi tanpa menutupi gelombang rambut.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'over-shoulder-braid',
+      name: 'Over-Shoulder Braid',
+      tagline: 'Satu kepang tebal panjang yang dijatuhkan di depan bahu',
+      description: 'Rambut panjang yang dikepang menjadi satu kepang tebal dan dijatuhkan di depan salah satu bahu. Sederhana, klasik, namun tetap elegan dan romantis.',
+      difficulty: 'Sedang', durationMinutes: 18,
+      palettes: ['earthy', 'warm', 'bold'],
+      outfitStyles: ['cottage-girl', 'romantic-minimal', 'dreamy-dress', 'coquette', 'vintage', 'cowgirl', 'soft-casual', 'preppy'],
+      makeupStyles: ['igari', 'latte', 'soft', 'korean', 'coquette', 'natural', 'vanilla'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'flare-pants', 'flare-jeans', 'maxi-skirt'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['daily', 'wedding', 'party', 'dinner'], stylePrefs: ['natural', 'elegant', 'casual'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['wide-tooth-comb', 'hair-tie', 'bobby-pins'],
+      highlight: 'Kepang tebal di depan bahu pada Over-Shoulder Braid memberi kesan klasik yang romantis.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'soft-waves-half-up',
+      name: 'Soft Waves Half-Up',
+      tagline: 'Gelombang lembut setengah diikat dengan belahan tengah',
+      description: 'Rambut panjang bergelombang lembut dengan belahan tengah, bagian atas diikat ke belakang, dan helai tipis di sekitar wajah. Lembut, feminin, dan natural.',
+      difficulty: 'Sedang', durationMinutes: 16,
+      palettes: ['warm', 'cool', 'neutral'],
+      outfitStyles: ['romantic-minimal', 'clean-girl', 'dreamy-dress', 'rich-girl', 'coquette', 'cottage-girl', 'soft-casual', 'city-girl'],
+      makeupStyles: ['korean', 'soft', 'latte', 'igari', 'natural', 'coquette', 'clean-girl'],
+      outfitItems: ['midi-dress', 'maxi-dress', 'flare-jeans', 'wide-leg-pants', 'pleated-midi-skirt'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'dinner', 'party', 'daily'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Gelombang lembut pada Soft Waves Half-Up memberi kesan feminin yang natural.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'long-loose-waves',
+      name: 'Long Loose Waves',
+      tagline: 'Gelombang panjang longgar dengan belahan tengah',
+      description: 'Rambut panjang dengan gelombang longgar dan belahan tengah yang mengalir bebas. Gaya serbaguna yang cocok untuk hampir semua acara dan riasan.',
+      difficulty: 'Sedang', durationMinutes: 18,
+      palettes: ['warm', 'cool', 'neutral', 'bold'],
+      outfitStyles: ['clean-girl', 'rich-girl', 'dreamy-dress', 'romantic-minimal', 'soft-casual', 'city-girl', 'cottage-girl', 'old-money'],
+      makeupStyles: ['korean', 'latte', 'soft', 'natural', 'igari', 'clean-girl', 'vanilla'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'flare-jeans', 'wide-leg-pants', 'maxi-skirt', 'bootcut-jeans'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['daily', 'work', 'party', 'wedding', 'dinner'], stylePrefs: ['natural', 'elegant', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-40', 'round-brush', 'smoothing-dryer'],
+      highlight: 'Gelombang panjang longgar pada Long Loose Waves memberi kesan anggun yang effortless.',
+      steps: [
+        'Keramas lalu keringkan rambut hingga 80% kering dan semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan gulung dengan Dyson Airwrap menggunakan barrel 30-40 mm.',
+        'Tahan setiap gulungan 5-8 detik, lepaskan, lalu biarkan gelombang dingin sebelum disisir jari.',
+        'Semprotkan hairspray ringan atau sea salt spray untuk hasil lebih bertekstur.'
+      ],
+      tips: [
+        'Gunakan panas rendah dan akhiri dengan udara dingin untuk mengunci gelombang.',
+        'Jangan menyisir gelombang saat masih panas agar tidak cepat lurus kembali.'
+      ]
+    },
+    {
+      id: 'star-pin-low-updo',
+      name: 'Star Pin Low Updo',
+      tagline: 'Sanggul rendah bertekstur dengan hiasan pin bintang',
+      description: 'Rambut panjang yang digulung menjadi sanggul rendah agak longgar dengan pin bintang berkilau di bagian atas. Dreamy, playful, dan tetap elegan.',
+      difficulty: 'Sedang', durationMinutes: 18,
+      palettes: ['bold', 'warm', 'cool'],
+      outfitStyles: ['y2k', 'coquette', 'dreamy-dress', 'rich-girl', 'romantic-minimal', 'cottage-girl', 'baddie', 'soft-casual'],
+      makeupStyles: ['y2k', 'doll', 'coquette', 'korean', 'soft', 'igari', 'latte'],
+      outfitItems: ['midi-dress', 'maxi-dress', 'mini-dress', 'pleated-midi-skirt', 'maxi-skirt'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['party', 'wedding', 'dinner', 'daily'], stylePrefs: ['glamorous', 'elegant', 'natural'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['hair-tie', 'bobby-pins', 'hair-donut'],
+      highlight: 'Pin bintang pada Star Pin Low Updo memberi kesan dreamy yang elegan pada sanggul rendah.',
+      steps: [
+        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
+        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
+        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
+        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
+      ],
+      tips: [
+        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
+        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
+      ]
+    },
+    {
+      id: 'boho-side-braid',
+      name: 'Boho Side Braid',
+      tagline: 'Kepang samping longgar dengan gelombang di sekitar wajah',
+      description: 'Rambut panjang bergelombang yang dikepang longgar menyamping di satu sisi tanpa terlalu kencang, memberi kesan bohemian yang santai. Cocok untuk taman, pantai, atau acara luar ruang.',
+      difficulty: 'Sedang', durationMinutes: 18,
+      palettes: ['earthy', 'warm', 'bold'],
+      outfitStyles: ['cottage-girl', 'dreamy-dress', 'cowgirl', 'vintage', 'romantic-minimal', 'coquette', 'soft-casual', 'clean-girl'],
+      makeupStyles: ['igari', 'latte', 'soft', 'korean', 'natural', 'coquette', 'vanilla'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'flare-pants', 'flare-jeans', 'maxi-skirt'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'party', 'daily', 'dinner'], stylePrefs: ['natural', 'glamorous', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'hair-tie', 'bobby-pins'],
+      highlight: 'Kepang longgar pada Boho Side Braid memberi kesan santai yang romantis dan natural.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'twisted-half-up-waves',
+      name: 'Twisted Half-Up Waves',
+      tagline: 'Gelombang panjang dengan bagian atas dipilin ke belakang',
+      description: 'Rambut panjang bergelombang yang kedua sisi atasnya dipilin lalu dipertemukan di belakang kepala. Rapi, elegan, dan memperlihatkan volume gelombang di bagian bawah.',
+      difficulty: 'Sedang', durationMinutes: 18,
+      palettes: ['warm', 'cool', 'bold'],
+      outfitStyles: ['romantic-minimal', 'dreamy-dress', 'clean-girl', 'rich-girl', 'coquette', 'cottage-girl', 'old-money', 'soft-casual'],
+      makeupStyles: ['korean', 'soft', 'latte', 'coquette', 'igari', 'natural', 'vanilla'],
+      outfitItems: ['midi-dress', 'maxi-dress', 'flare-jeans', 'maxi-skirt', 'pleated-midi-skirt'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['wedding', 'dinner', 'party', 'daily'], stylePrefs: ['elegant', 'natural', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'bobby-pins', 'hair-tie'],
+      highlight: 'Pilinan bagian atas pada Twisted Half-Up Waves memberi kesan rapi tanpa menutupi volume gelombang.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'sleek-front-braids',
+      name: 'Sleek Front Braids',
+      tagline: 'Rambut lurus panjang dengan dua kepang tipis di bagian depan',
+      description: 'Rambut panjang lurus halus dengan dua kepang tipis yang diambil dari garis rambut dan dipertemukan di belakang, memberi sentuhan etnik yang modern. Cocok untuk rambut lurus yang sangat rapi.',
+      difficulty: 'Sulit', durationMinutes: 20,
+      palettes: ['cool', 'neutral', 'bold', 'earthy'],
+      outfitStyles: ['stockholm', 'clean-girl', 'urban-edge', 'y2k', 'vintage', 'old-money', 'city-girl', 'baddie'],
+      makeupStyles: ['clean-girl', 'downtown', 'latte', 'korean', 'baddie', 'dark-feminine'],
+      outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'mini-skirt', 'maxi-skirt', 'midi-dress'],
+      hairTypes: ['straight'], hairLengths: ['long'],
+      occasions: ['work', 'party', 'daily', 'dinner'], stylePrefs: ['elegant', 'glamorous', 'natural'],
+      deviceId: 'dyson-airstrait', accessoryIds: ['tail-comb', 'flat-brush', 'bobby-pins'],
+      highlight: 'Dua kepang tipis pada Sleek Front Braids memberi detail etnik yang modern pada rambut lurus.',
+      steps: [
+        'Keramas dan keringkan rambut, lalu semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan jepit bagian atas.',
+        'Luruskan rambut per bagian menggunakan Dyson Airstrait dengan gerakan perlahan dari akar ke ujung.',
+        'Rapikan dengan sisir rata dan kunci dengan sedikit hair serum atau hairspray.'
+      ],
+      tips: [
+        'Gunakan panas sedang dan jangan mengulang di bagian yang sama berkali-kali.',
+        'Akhiri dengan udara dingin agar hasil lurus bertahan lebih lama.'
+      ]
+    },
+    {
+      id: 'long-side-swept-layers',
+      name: 'Long Side-Swept Layers',
+      tagline: 'Rambut panjang berlapis yang disapu ke samping dengan ujung melengkung',
+      description: 'Rambut panjang berlapis dengan belahan samping dalam dan rambut yang disapu ke satu sisi, berakhir dengan ujung melengkung keluar. Memberi volume dan kesan mewah.',
+      difficulty: 'Sulit', durationMinutes: 20,
+      palettes: ['warm', 'bold', 'cool', 'neutral'],
+      outfitStyles: ['old-money', 'rich-girl', 'vintage', 'baddie', 'city-girl', 'preppy', 'romantic-minimal', 'gothic'],
+      makeupStyles: ['latina', 'baddie', 'vanilla', 'latte', 'korean', 'downtown'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'flare-pants', 'bootcut-jeans', 'wide-leg-pants'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['long'],
+      occasions: ['dinner', 'party', 'work'], stylePrefs: ['glamorous', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-40', 'round-brush', 'smoothing-dryer'],
+      highlight: 'Sapuan samping dan ujung melengkung pada Long Side-Swept Layers memberi volume yang mewah.',
+      steps: [
+        'Keramas lalu keringkan rambut hingga 80% kering dan semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan gulung dengan Dyson Airwrap menggunakan barrel 30-40 mm.',
+        'Tahan setiap gulungan 5-8 detik, lepaskan, lalu biarkan gelombang dingin sebelum disisir jari.',
+        'Semprotkan hairspray ringan atau sea salt spray untuk hasil lebih bertekstur.'
+      ],
+      tips: [
+        'Gunakan panas rendah dan akhiri dengan udara dingin untuk mengunci gelombang.',
+        'Jangan menyisir gelombang saat masih panas agar tidak cepat lurus kembali.'
+      ]
+    },
+    {
+      id: 'accent-braid-waves',
+      name: 'Accent Braid Waves',
+      tagline: 'Gelombang panjang dengan kepang aksen kecil di sisi wajah',
+      description: 'Rambut panjang bergelombang dengan satu atau dua kepang aksen tipis di bagian depan dekat wajah. Memberi detail manis tanpa mengorbankan volume gelombang.',
+      difficulty: 'Sedang', durationMinutes: 18,
+      palettes: ['warm', 'earthy', 'bold'],
+      outfitStyles: ['coquette', 'dreamy-dress', 'cottage-girl', 'romantic-minimal', 'vintage', 'clean-girl', 'soft-casual'],
+      makeupStyles: ['coquette', 'igari', 'latte', 'soft', 'korean', 'vanilla', 'natural'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'flare-jeans', 'maxi-skirt', 'pleated-midi-skirt'],
+      hairTypes: ['wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['party', 'wedding', 'daily', 'dinner'], stylePrefs: ['natural', 'glamorous', 'elegant'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'bobby-pins', 'hair-tie'],
+      highlight: 'Kepang aksen kecil pada Accent Braid Waves mempermanis gelombang panjang tanpa mengurangi volumenya.',
+      steps: [
+        'Keramas lalu keringkan rambut hingga 80% kering dan semprotkan heat protectant.',
+        'Bagi rambut menjadi beberapa bagian dan gulung dengan Dyson Airwrap menggunakan barrel 30-40 mm.',
+        'Tahan setiap gulungan 5-8 detik, lepaskan, lalu biarkan gelombang dingin sebelum disisir jari.',
+        'Semprotkan hairspray ringan atau sea salt spray untuk hasil lebih bertekstur.'
+      ],
+      tips: [
+        'Gunakan panas rendah dan akhiri dengan udara dingin untuk mengunci gelombang.',
+        'Jangan menyisir gelombang saat masih panas agar tidak cepat lurus kembali.'
+      ]
+    },
+    {
+      id: 'beaded-double-braids',
+      name: 'Beaded Double Braids',
+      tagline: 'Dua kepang panjang dengan hiasan manik dan liontin kecil',
+      description: 'Rambut panjang yang dikepang dua di kedua sisi dan dihiasi manik-manik atau liontin kecil di sepanjang kepang. Bohemian, playful, dan penuh karakter.',
+      difficulty: 'Sulit', durationMinutes: 24,
+      palettes: ['earthy', 'bold', 'warm', 'cool'],
+      outfitStyles: ['cottage-girl', 'cowgirl', 'y2k', 'streetwear', 'vintage', 'dreamy-dress'],
+      makeupStyles: ['igari', 'y2k', 'latte', 'grunge', 'soft', 'gyaru', 'natural'],
+      outfitItems: ['maxi-dress', 'midi-dress', 'flare-jeans', 'maxi-skirt', 'cargo-pants', 'mini-dress'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
+      occasions: ['party', 'daily'], stylePrefs: ['glamorous', 'natural', 'casual'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['tail-comb', 'hair-tie', 'bobby-pins'],
+      highlight: 'Manik dan liontin pada Beaded Double Braids menambah kesan bohemian yang playful.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
+    {
+      id: 'side-braid',
+      name: 'Side Braid',
+      tagline: 'Kepang samping lembut pada rambut sebahu',
+      description: 'Rambut sebahu yang dikepang longgar menyamping dari pelipis hingga ujung, memberi kesan manis dan feminin. Cocok dipadukan dengan dress maupun outfit santai.',
+      difficulty: 'Sedang', durationMinutes: 15,
+      palettes: ['warm', 'earthy', 'neutral'],
+      outfitStyles: ['coquette', 'cottage-girl', 'romantic-minimal', 'dreamy-dress', 'vintage', 'soft-casual', 'clean-girl', 'cowgirl'],
+      makeupStyles: ['korean', 'soft', 'coquette', 'igari', 'latte', 'natural', 'vanilla'],
+      outfitItems: ['midi-dress', 'maxi-dress', 'flare-jeans', 'pleated-midi-skirt', 'maxi-skirt'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['short', 'medium'],
+      occasions: ['daily', 'party', 'wedding', 'dinner'], stylePrefs: ['natural', 'elegant', 'glamorous'],
+      deviceId: 'dyson-airwrap', accessoryIds: ['tail-comb', 'hair-tie', 'bobby-pins'],
+      highlight: 'Kepang samping pada Side Braid memberi kesan manis dan feminin pada rambut sebahu.',
+      steps: [
+        'Sisir rambut hingga bebas simpul dan semprotkan sedikit hair mist agar mudah dikepang.',
+        'Buat kepang sesuai gaya (kepang samping, kepang Prancis, atau kepang mahkota) dengan ketegangan merata.',
+        'Tarik perlahan setiap ruas kepang untuk memberi kesan lebih tebal dan bervolume.',
+        'Kunci ujung kepang dengan karet rambut lalu semprotkan hairspray tipis.'
+      ],
+      tips: [
+        'Kepang pada rambut hari kedua lebih mudah diatur dan tahan lama.',
+        'Gunakan jepit rambut kecil untuk menyembunyikan ujung kepang.'
+      ]
+    },
   ];
 
   const CATALOG = {

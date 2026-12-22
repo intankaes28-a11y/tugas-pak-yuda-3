@@ -22,12 +22,12 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 
 ## 2. Ringkasan Aplikasi
 
-**Dyson AI StyleMatch** mengubah foto outfit/makeup konsumen menjadi **3 rekomendasi gaya rambut** (dari 18 gaya populer) beserta alasan, **produk Dyson** + aksesori, dan **panduan styling**.
+**Dyson AI StyleMatch** mengubah foto outfit/makeup konsumen menjadi **3 rekomendasi gaya rambut** (dari 72 gaya populer) beserta alasan, **produk Dyson** + aksesori, dan **panduan styling**.
 
 - **Alur:** pilih mode (Outfit / Makeup / Complete Look) → unggah foto atau **ambil foto dengan kamera** → analisis berjalan **otomatis** → 3 rekomendasi langsung tampil → detail → tutorial → simpan favorit / klik *View Dyson Product*.
 - **Opsi opsional:** *Ubah preferensi* (hair type, hair length, occasion, style preference) dan *Koreksi hasil analisis AI* (warna, gaya outfit/makeup, lipstik).
 - **Role:** Pengguna (tanpa akun, favorit di `localStorage`) dan **Admin** (`#/admin`, sandi demo `admin123`: bobot 6 faktor per jenis analisis, ambang batas, status katalog, statistik funnel).
-- **Halaman:** Homepage (hero foto Dyson), Katalog 18 gaya, Choose Your Style, Upload/Kamera, Analisis, Hasil, Detail, Tutorial, Favorites, Finish, Preferensi, Kebijakan Privasi, Admin.
+- **Halaman:** Homepage (hero foto Dyson), Katalog 72 gaya, Choose Your Style, Upload/Kamera, Analisis, Hasil, Detail, Tutorial, Favorites, Finish, Preferensi, Kebijakan Privasi, Admin.
 
 ### Fitur AI (Opsi A — nyata, di browser)
 
@@ -42,7 +42,7 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 
 Library & model di-host lokal di `site/vendor/` (tanpa CDN): `tf.min.js` 4.20, `models/mobilenet` (1,8 MB), `models/blazeface` (0,45 MB). Inferensi 100% di browser; **foto tidak diunggah ke server**.
 
-**Hasil evaluasi AI** (18 foto referensi + kontrol negatif): wajah terdeteksi **17/18 (94,4%)**; kontrol negatif **0 wajah**; rata-rata inferensi **313 ms** (CPU, maks. 391 ms); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680); klasifikasi 21 gaya outfit: profil ideal **21/21** benar, noise ±0,08 → **97,7%** (821/840); 18 foto referensi terklasifikasi ke 10 gaya makeup & 7 gaya outfit berbeda (10/18 foto memakai suara label pakaian MobileNet, 8/18 profil warna saja). Detail: `uas/lampiran/Hasil_Evaluasi_AI.md`.
+**Hasil evaluasi AI** (72 foto referensi + kontrol negatif): wajah terdeteksi **60/72 (83,3%)**; kontrol negatif **0 wajah**; rata-rata inferensi **328 ms** (CPU, maks. 374 ms); klasifikasi 17 gaya makeup: profil ideal **17/17** benar, noise fitur ±0,08 → **99%** (673/680); klasifikasi 21 gaya outfit: profil ideal **21/21** benar, noise ±0,08 → **97,7%** (821/840); 72 foto referensi terklasifikasi ke 11 gaya makeup & 14 gaya outfit berbeda (42/72 foto memakai suara label pakaian MobileNet, 30/72 profil warna saja). Detail: `uas/lampiran/Hasil_Evaluasi_AI.md`.
 
 ## 3. Menjalankan Aplikasi
 
@@ -60,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File serve.ps1      # -> http://localhost:80
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 100 tes unit  -> 100 lulus
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 208 tes unit  -> 208 lulus
 powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 73 tes e2e    -> 0 gagal
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> 0 gagal
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1
@@ -68,7 +68,7 @@ powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 13 tes AI 
 # evaluasi model: buka http://localhost:8080/tests/ai-eval.html
 ```
 
-Total **209 pemeriksaan otomatis lulus** (100 unit, 73 e2e, 23 kamera, 13 AI). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
+Total **317 pemeriksaan otomatis lulus** (208 unit, 73 e2e, 23 kamera, 13 AI). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
 
 ## 4. Struktur Folder
 
@@ -155,7 +155,7 @@ Catatan: Vercel **tidak memerlukan SSH key** untuk deploy dari GitHub — koneks
 
 ## 8. Kredit & Lisensi Aset
 
-- **Foto referensi 18 hairstyle** (`site/assets/hairstyles/*.jpg`; Curly Hair & Afro dihapus dari katalog): vocabineer.com — infografis *Popular Hairstyle Names for Women*. Kredit tercantum di footer & katalog; untuk komersial ganti dengan aset berlisensi sendiri.
+- **Foto referensi 72 hairstyle** (`site/assets/hairstyles/*.jpg`): 18 foto lama dari vocabineer.com - infografis *Popular Hairstyle Names for Women*; 54 foto gaya baru dipotong dari 3 lembar referensi pengguna (25 Styling Short Hair, Velora Beauty, referensi long/updo). Kredit tercantum di footer & katalog; untuk komersial ganti dengan aset berlisensi sendiri.
 - **Background hero** (`site/assets/hero-bg.jpg`): disusun dari foto kampanye Dyson Corrale (diedit/diperluas menjadi 1920×700) untuk keperluan demo edukasi; bukan situs resmi Dyson.
 - **Model AI**: MobileNet (Google, Apache-2.0) & BlazeFace (Google, Apache-2.0) via TensorFlow.js Hub.
 - **Ikon produk Dyson**: ilustrasi SVG generik buatan sendiri, bukan foto produk resmi.
