@@ -892,7 +892,6 @@
         <div>
           <span class="kicker">Langkah 2 · Choose Your Style</span>
           <h1>Pilih jenis analisis</h1>
-          <p>Tidak perlu memilih <b>Wanita</b> atau <b>Pria</b>—gender dan panjang rambut Anda dideteksi otomatis dari foto. Mesin memakai katalog yang sesuai: pengguna pria hanya menerima hairstyle pria, dan rambut panjang tidak akan diubah menjadi pendek (begitu pula sebaliknya). Setelah foto diunggah atau diambil dengan kamera, rekomendasi muncul dan rambut di foto Anda langsung diubah sesuai rekomendasi teratas — tanpa API key sebagai pratinjau lokal di browser, atau lewat AI generatif bila API key tersimpan. Foto berhijab/penutup rambut ditolak karena rambut asli tidak terlihat.</p>
         </div>
       </div>
       ${stepsBar(0)}
