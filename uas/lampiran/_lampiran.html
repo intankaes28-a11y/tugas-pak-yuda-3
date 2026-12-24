@@ -952,6 +952,27 @@ pratinjau lokal simulasi); payload multi-gambar diuji via stub
 &amp; prompt tersembunyi diuji e2e (<code>19d</code>,
 <code>AI16b</code>); total <strong>384 pemeriksaan lulus</strong> (229
 unit - 111 e2e - 23 kamera - 21 AI) |</div>
+<div class="line-block">31 | “oke beri saya yang A” (pilihan:
+sembunyikan/nonaktifkan pratinjau lokal 2D agar tidak menyesatkan &amp;
+langsung mengarahkan ke jalur AI) | <strong>Pratinjau lokal 2D
+dinonaktifkan di UI</strong> (<code>app.js</code>,
+<code>styles.css</code>): <code>openTryOn</code> tanpa API key tidak
+lagi memanggil <code>tryon-local</code>; <code>renderTryOn</code>
+mengabaikan <code>tryon.local</code>
+(<code>resUrl = res ? res.imageDataUrl : ''</code>), menambahkan gerbang
+<code>#tryonGate</code> (“Hasil AI realistis membutuhkan API key …”) +
+<code>#tryonSettings</code> otomatis terbuka + tombol utama <em>Isi API
+Key untuk Edit Rambut</em> yang memfokuskan <code>#tryonKey</code> (0
+panggilan API, tanpa hasil lokal); <code>maybeAutoTryon</code> berhenti
+lebih awal bila API key belum tersimpan (try-on otomatis hanya dengan
+API key); teks catatan modal, fallback <code>rec-footnote</code>,
+halaman Kebijakan Privasi diperbarui; <code>TryOn.localPreview</code>
+tetap ada di modul untuk pengujian unit | Pratinjau lokal 2D
+dinonaktifkan dari UI; e2e 19d2/19d diubah memeriksa gerbang API key +
+pengaturan terbuka + 0 panggilan API + tidak ada hasil lokal; e2e-ai
+AI16b memeriksa try-on otomatis tidak berjalan tanpa API key &amp; AI17
+memeriksa gerbang + klausa referensi; total <strong>384 pemeriksaan
+lulus</strong> (229 unit - 111 e2e - 23 kamera - 21 AI) |</div>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
 Solusinya</h2>
 <table>
@@ -1166,7 +1187,14 @@ menampilkan prompt/pengaturan/panel setelah hasil jadi | Kirim foto
 referensi sebagai gambar kedua ke provider +
 <code>REFERENCE_CLAUSE</code> yang melarang menyalin wajah referensi;
 modal beralih ke <code>.result-only</code> (hanya gambar hasil +
-Unduh/tutup); payload &amp; tampilan diuji e2e |</div>
+Unduh/tutup); payload &amp; tampilan diuji e2e |<br />
+Pratinjau lokal 2D tampak seperti tempelan &amp; menyesatkan pengguna |
+Kompositor 2D tidak bisa membuat helai rambut/bayangan realistis;
+latar/pose berbeda menghasilkan patch &amp; hairline kaku | Pratinjau
+lokal dinonaktifkan di UI; tanpa API key modal menampilkan gerbang API
+key + pengaturan + Salin Prompt manual; jalur AI generatif mengirim foto
+pengguna + gambar referensi hairstyle + <code>REFERENCE_CLAUSE</code>;
+try-on otomatis hanya dengan API key |</div>
 <h2 id="a.5-contoh-prompt-yang-terstruktur-pola-yang-dipakai">A.5 Contoh
 Prompt yang Terstruktur (pola yang dipakai)</h2>
 <p>Pola instruksi yang paling efektif selama proyek:</p>
@@ -1948,18 +1976,20 @@ jadi)</td>
 Akhir</strong> (terbuka otomatis) atau klik <strong>Try On — Coba di
 Foto Saya</strong>; klik <em>Tampilkan/Buat Ulang Pratinjau Lokal</em>;
 pilih chip gaya lain; klik <em>Unduh Hasil</em></td>
-<td>Pratinjau lokal disusun di browser
-(<code>TryOn.localPreview</code>): panel Hasil menampilkan PNG lossless
-<code>data:image/png</code>, info “Pratinjau lokal · tanpa API key · X,X
-dtk · dibuat di browser Anda”, figcaption “· pratinjau lokal”, tombol
-unduh <code>-lokal.png</code>, <strong>0 panggilan jaringan</strong>;
-berhasil = <code>ok:true</code> + <code>method:'local'</code> +
-<code>format:'png'</code> + <code>facePreserved:true</code> +
-<code>tinted</code>; galat jelas untuk <code>no-photo</code>,
-<code>no-ref</code>, <code>hair-not-detected</code>,
-<code>no-face-user</code>; pengaturan API key di
-<code>&lt;details&gt;</code> default tertutup; tombol <em>Salin
-Prompt</em> tetap ada</td>
+<td><strong>Sejak v2.6 pratinjau lokal 2D dinonaktifkan di UI</strong>:
+tanpa API key modal menampilkan gerbang API key + pengaturan terbuka +
+tombol Salin Prompt, tanpa hasil lokal &amp; 0 panggilan API. Riwayat:
+pratinjau lokal disusun di browser (<code>TryOn.localPreview</code>):
+panel Hasil menampilkan PNG lossless <code>data:image/png</code>, info
+“Pratinjau lokal · tanpa API key · X,X dtk · dibuat di browser Anda”,
+figcaption “· pratinjau lokal”, tombol unduh <code>-lokal.png</code>,
+<strong>0 panggilan jaringan</strong>; berhasil = <code>ok:true</code> +
+<code>method:'local'</code> + <code>format:'png'</code> +
+<code>facePreserved:true</code> + <code>tinted</code>; galat jelas untuk
+<code>no-photo</code>, <code>no-ref</code>,
+<code>hair-not-detected</code>, <code>no-face-user</code>; pengaturan
+API key di <code>&lt;details&gt;</code> default tertutup; tombol
+<em>Salin Prompt</em> tetap ada</td>
 <td>Unit: <code>localPreview</code> sintetis ok (PNG, target panjang
 long/short, tint, piksel wajah 0 selisih), 4 jalur galat,
 <code>AI.detectFaces</code> asli dipasang kembali. E2E: 19d2/19d (stub
@@ -2012,21 +2042,21 @@ AI16b memeriksa <code>.result-only</code> dan <code>#tryonPrompt</code>
 tidak terlihat | Lulus (unit 229; e2e 19d/19g/19i/19j; AI 16b) |</div>
 <h2 id="b.2-catatan-pengujian">B.2 Catatan Pengujian</h2>
 <ul>
-<li>Pengujian <code>e2e.js</code> dan <code>e2e-camera.js</code>
+<li><p>Pengujian <code>e2e.js</code> dan <code>e2e-camera.js</code>
 dijalankan dari <code>file://</code> sehingga <strong>model AI tidak
 dimuat</strong> (fetch lokal dibatasi browser); aplikasi otomatis
 memakai heuristik piksel cadangan dan menampilkan pemberitahuan di
-halaman review — alur tetap berjalan.</li>
-<li>Pengujian <code>e2e-ai.js</code> dijalankan dari
+halaman review — alur tetap berjalan.</p></li>
+<li><p>Pengujian <code>e2e-ai.js</code> dijalankan dari
 <code>http://localhost:8080</code> (server <code>serve.ps1</code>)
 sehingga model TensorFlow.js dimuat dari folder
-<code>vendor/</code>.</li>
-<li>Waktu inferensi pada pengujian memakai backend <strong>CPU</strong>
-(Chrome headless tanpa GPU). Pada browser pengguna dengan WebGL,
-inferensi berjalan lebih cepat.</li>
-<li>Pengujian <strong>Virtual Try-On</strong> (TC-46–TC-48, TC-51–TC-52)
-memakai <em>stub</em> <code>window.TryOn._fetch</code> sehingga tidak
-ada panggilan jaringan nyata; <strong>API key nyata
+<code>vendor/</code>.</p></li>
+<li><p>Waktu inferensi pada pengujian memakai backend
+<strong>CPU</strong> (Chrome headless tanpa GPU). Pada browser pengguna
+dengan WebGL, inferensi berjalan lebih cepat.</p></li>
+<li><p>Pengujian <strong>Virtual Try-On</strong> (TC-46–TC-48,
+TC-51–TC-52) memakai <em>stub</em> <code>window.TryOn._fetch</code>
+sehingga tidak ada panggilan jaringan nyata; <strong>API key nyata
 (Gemini/OpenAI/OpenRouter) belum diuji</strong> karena tidak tersedia
 saat pengembangan. Yang diverifikasi: susunan prompt untuk 50 gaya
 (termasuk klausa gender &amp; panjang rambut), penyimpanan API key &amp;
@@ -2035,9 +2065,9 @@ provider, alur mode manual, pemicu otomatis setelah upload, serta
 pemetaan galat API menjadi pesan berbahasa Indonesia. Foto &amp; prompt
 pada mode nyata hanya dikirim ke penyedia pilihan pengguna saat try-on
 berjalan (otomatis bila API key tersimpan dan mode otomatis aktif, atau
-saat menekan <em>Edit Rambut Sekarang</em>).</li>
-<li><strong>Deteksi otomatis profil rambut</strong> (TC-44, TC-49-TC-50)
-dikalibrasi terhadap 29 foto referensi di
+saat menekan <em>Edit Rambut Sekarang</em>).</p></li>
+<li><p><strong>Deteksi otomatis profil rambut</strong> (TC-44,
+TC-49-TC-50) dikalibrasi terhadap 29 foto referensi di
 <code>assets/hairstyles/</code>: gender benar 28/29 (satu kasus
 <code>low-ponytail.jpg</code> terbaca pria), panjang rambut sesuai untuk
 aset ber-<code>faceBox</code> (tanpa <code>faceBox</code> → panjang
@@ -2047,17 +2077,17 @@ prompt try-on pria); foto wanita nyata <code>bob-cut.jpg</code> diuji di
 bagian A. Karena hasil heuristik dapat keliru pada foto tertentu, kartu
 <strong>Profil Rambut Terdeteksi Otomatis</strong> menyediakan koreksi
 manual gender &amp; panjang rambut yang langsung dipakai untuk
-rekomendasi dan try-on.</li>
-<li><strong>Validasi penutup rambut</strong> (TC-54) memakai heuristik
-piksel (<code>detectHeadCover</code> + <code>headCoverHairLike</code>)
-dengan kotak wajah BlazeFace sebagai acuan; dikalibrasi pada 60 gambar
-(50 foto katalog + 4 foto hijab + variasi). Keterbatasan yang diakui:
-hijab hitam polos netral bisa lolos (terbukti pada uji sintetis
-<code>#1b1b1f</code> → <code>covered=false</code>), rambut
-putih/kerudung tipis bisa <em>false positive</em>, dan foto tanpa wajah
-tidak diperiksa. Karena itu tersedia tombol override manual per
-foto.</li>
-<li><strong>Pratinjau lokal Virtual Try-On</strong> (TC-53) berjalan
+rekomendasi dan try-on.</p></li>
+<li><p><strong>Validasi penutup rambut</strong> (TC-54) memakai
+heuristik piksel (<code>detectHeadCover</code> +
+<code>headCoverHairLike</code>) dengan kotak wajah BlazeFace sebagai
+acuan; dikalibrasi pada 60 gambar (50 foto katalog + 4 foto hijab +
+variasi). Keterbatasan yang diakui: hijab hitam polos netral bisa lolos
+(terbukti pada uji sintetis <code>#1b1b1f</code> →
+<code>covered=false</code>), rambut putih/kerudung tipis bisa <em>false
+positive</em>, dan foto tanpa wajah tidak diperiksa. Karena itu tersedia
+tombol override manual per foto.</p></li>
+<li><p><strong>Pratinjau lokal Virtual Try-On</strong> (TC-53) berjalan
 100% di browser tanpa API key (BlazeFace + kanvas 2D: jangkar pusat oval
 wajah, skala gabungan tinggi wajah + jarak mata, referensi dicerminkan
 bila yaw berlawanan, flood fill latar kontinuitas warna + masker rambut
@@ -2071,7 +2101,16 @@ sangat berbeda (profil vs frontal) &amp; rambut bervolume besar dapat
 kurang menyatu. Di <code>e2e.js</code> kompositor di-stub karena model
 AI tidak dimuat dari <code>file://</code>; jalur nyata diuji di
 <code>e2e-ai.js</code> (AI16b) dan foto nyata (6/6 kombinasi
-menghasilkan PNG ~0,6-2 dtk).</li>
+menghasilkan PNG ~0,6-2 dtk).</p></li>
+<li><p><strong>Pratinjau lokal 2D dinonaktifkan di UI (v2.6):</strong>
+tombol utama tanpa API key mengarahkan ke pengaturan API key
+(<code>#tryonGate</code>, <code>#tryonSettings</code> terbuka, fokus
+<code>#tryonKey</code>), try-on otomatis tidak dijalankan tanpa API key,
+dan <code>tryon.local</code> tidak pernah ditampilkan;
+<code>TryOn.localPreview</code> dipertahankan hanya untuk pengujian unit
+(229 unit). Jalur yang disarankan: AI generatif dengan API key (foto
+pengguna + gambar referensi hairstyle) atau <em>Salin Prompt</em> manual
+ke Gemini/ChatGPT.</p></li>
 </ul>
 <h1 id="lampiran-c---hasil-evaluasi-fitur-ai">Lampiran C - Hasil
 Evaluasi Fitur AI</h1>
@@ -2945,6 +2984,14 @@ info, dan catatan disembunyikan (diuji e2e <code>19d</code> dan
 fotorealistis tetap bergantung pada model AI generatif provider yang
 dipilih pengguna dan API key nyata belum diuji dalam pengembangan
 ini.</p>
+<p><strong>Catatan v2.6:</strong> pratinjau lokal 2D di atas
+<strong>dinonaktifkan di UI</strong> karena hasilnya tidak realistis
+(patch latar, hairline kaku, pose berbeda). Tanpa API key modal Try On
+menampilkan gerbang API key + pengaturan terbuka (0 panggilan API);
+hasil realistis memakai jalur AI generatif dengan API key (foto pengguna
++ gambar referensi hairstyle + <code>REFERENCE_CLAUSE</code>). Unit test
+<code>localPreview</code> tetap dipertahankan sebagai riwayat pengujian
+modul.</p>
 <h1 id="daftar-pustaka">Daftar Pustaka</h1>
 <ol type="1">
 <li>Dyson. (2026). <em>Dyson Corrale™ straightener — Overview</em>.

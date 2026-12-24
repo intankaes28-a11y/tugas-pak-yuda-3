@@ -177,13 +177,14 @@
     localStorage.removeItem(window.TryOn.STORAGE_KEY);
     await click('#tryonDialog [data-action="tryon-generate"]');
     await sleep(200);
-    check('19d2 try-on: tanpa API key -> pratinjau lokal tampil langsung di browser (tanpa pesan error API key)',
-      /Pratinjau lokal/.test(($('.tryon-info') || {}).textContent || '') && ($('#tryonResultPane > img') || {}).src && $('#tryonResultPane > img').src.indexOf('data:image/png;base64,') === 0 && !$('#tryonError') && !!$('#tryonDialog [data-action="tryon-download"]') && !!lastLocalOpts && /^assets\/hairstyles\/[a-z-]+\.jpg$/.test(lastLocalOpts.referenceUrl || '') && /^(short|medium|long)$/.test(lastLocalOpts.targetHairLength || '') && /Pratinjau lokal · tanpa API key/.test(($('.tryon-info') || {}).textContent || ''), { info: ($('.tryon-info') || {}).textContent, err: ($('#tryonError') || {}).textContent, opts: lastLocalOpts && { ref: lastLocalOpts.referenceUrl, len: lastLocalOpts.targetHairLength } });
+    check('19d2 try-on: tanpa API key -> pratinjau lokal 2D dinonaktifkan; modal menampilkan gerbang API key + pengaturan terbuka, tanpa hasil & tanpa panggilan API',
+      !!$('#tryonGate') && /membutuhkan API key/i.test($('#tryonGate').textContent) && $('#tryonSettings').hasAttribute('open') && !$('#tryonResultPane > img') && !$('#tryonError') && fetchCalls === 0 && lastLocalOpts === null && document.activeElement === $('#tryonKey') && !$('#tryonResultView'),
+      { gate: !!$('#tryonGate'), open: $('#tryonSettings') && $('#tryonSettings').hasAttribute('open'), calls: fetchCalls, localCalled: lastLocalOpts !== null, active: document.activeElement && document.activeElement.id });
     await click('#tryonDialog [data-action="tryon-generate"]');
-    const localDone = await waitFor(() => /Pratinjau lokal/.test(($('.tryon-info') || {}).textContent || '') && $('#tryonResultPane > img') && !$('.tryon-busy'), 7000);
-    check('19d try-on: tanpa API key -> tombol utama menyusun pratinjau lokal (data:image/png), tidak ada panggilan API, modal hasil hanya menampilkan gambar tanpa teks prompt',
-      !!localDone && fetchCalls === 0 && $('#tryonResultPane > img').src.indexOf('data:image/png;base64,') === 0 && !!$('#tryonResultView') && $('#tryonDialog').classList.contains('result-only') && $('#tryonPrompt').offsetParent === null && getComputedStyle($('.tryon-prompt')).display === 'none' && getComputedStyle($('#tryonResultView')).display !== 'none' && /^data:image\/png;base64,/.test(($('.tryon-result-img') || {}).src || ''),
-      { calls: fetchCalls, info: ($('.tryon-info') || {}).textContent, resultOnly: !!$('#tryonResultView'), promptDisplay: $('#tryonPrompt') ? getComputedStyle($('#tryonPrompt')).display : 'none' });
+    await sleep(150);
+    check('19d try-on: tanpa API key -> tombol utama hanya mengarahkan ke API key (0 panggilan API, tidak ada hasil lokal/result-only)',
+      fetchCalls === 0 && !!$('#tryonGate') && !$('#tryonResultView') && !$('#tryonDialog').classList.contains('result-only') && !$('#tryonResultPane > img') && lastLocalOpts === null && /Isi API Key/i.test($('#tryonDialog [data-action="tryon-generate"]').textContent),
+      { calls: fetchCalls, gate: !!$('#tryonGate'), localCalled: lastLocalOpts !== null, label: ($('#tryonDialog [data-action="tryon-generate"]') || {}).textContent });
     $('#tryonKey').value = 'AIza-test-key';
     $('#tryonKey').dispatchEvent(new Event('input', { bubbles: true }));
     check('19e try-on: API key tersimpan di localStorage & status berubah', /tersimpan/.test(($('#tryonKeyState') || {}).textContent || '') && window.TryOn.getSettings().keys.gemini === 'AIza-test-key');

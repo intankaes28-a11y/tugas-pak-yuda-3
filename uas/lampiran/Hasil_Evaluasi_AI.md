@@ -135,3 +135,5 @@ Saat pengguna memakai API key, `TryOn.generate` mengirim **dua gambar** ke provi
 | OpenAI `gpt-image-1` | multipart `model`, `prompt`, dan dua field `image[]` (foto pengguna + referensi hairstyle) |
 
 Tampilan hasil: begitu hasil siap (lokal atau AI, tanpa error), modal berkelas `.result-only` hanya menampilkan gambar hasil + tombol Unduh + tombol tutup; teks prompt, pengaturan API key, chip gaya, info, dan catatan disembunyikan (diuji e2e `19d` dan `AI16b`: `#tryonResultView` tampil, `#tryonPrompt` tidak terlihat). Catatan: kualitas fotorealistis tetap bergantung pada model AI generatif provider yang dipilih pengguna dan API key nyata belum diuji dalam pengembangan ini.
+
+**Catatan v2.6:** pratinjau lokal 2D di atas **dinonaktifkan di UI** karena hasilnya tidak realistis (patch latar, hairline kaku, pose berbeda). Tanpa API key modal Try On menampilkan gerbang API key + pengaturan terbuka (0 panggilan API); hasil realistis memakai jalur AI generatif dengan API key (foto pengguna + gambar referensi hairstyle + `REFERENCE_CLAUSE`). Unit test `localPreview` tetap dipertahankan sebagai riwayat pengujian modul.

@@ -722,6 +722,9 @@ body.tryon-open { overflow: hidden; }
 .tryon-settings-body label.tryon-auto-toggle input { width: 16px; height: 16px; flex: none; margin: 2px 0 0; padding: 0; accent-color: var(--blue-dark); }
 .tryon-hint { grid-column: 1 / -1; margin: 0; font-size: .78rem; color: var(--muted); line-height: 1.5; }
 .tryon-hint a { color: var(--blue-dark); font-weight: 700; word-break: break-all; }
+.tryon-gate { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 11px 13px; border-radius: 14px; background: #fff7e8; border: 1px solid #f0d6a4; color: #6b4a12; font-size: .86rem; line-height: 1.55; }
+.tryon-gate svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: #b87912; }
+.tryon-gate strong { display: block; color: #4a3208; }
 .tryon-error, .tryon-info { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; font-size: .86rem; line-height: 1.5; }
 .tryon-error { background: #fff1f2; border: 1px solid #ffd3d8; color: #8c1d2d; }
 .tryon-info { background: #ecfdf3; border: 1px solid #c5efd7; color: #17603a; }
