@@ -692,6 +692,13 @@
     } else if (r.name === 'results') {
       if (!state.recommendations) redirect = state.analysis ? 'review' : 'style';
     } else if ((r.name === 'hairstyle' || r.name === 'tutorial') && !hsById[r.param]) redirect = 'home';
+    // Pengaman sesi lama: bila profil tersimpan menandai penutup rambut, jangan pernah tampilkan rekomendasi.
+    if (state.hairProfile && state.hairProfile.headCover && state.hairProfile.headCover.covered &&
+        (r.name === 'results' || r.name === 'review' || r.name === 'personalize' || r.name === 'finish' || r.name === 'analyzing')) {
+      state.recommendations = null; state.analysis = null; state.rawAnalysis = null; state.currentHairstyle = null;
+      state.analyzingInvalid = true; state.analyzingError = null; persist();
+      redirect = state.analysisType ? 'upload' : 'style';
+    }
     if (redirect) { location.hash = '#/' + redirect; return; }
 
     const views = {
