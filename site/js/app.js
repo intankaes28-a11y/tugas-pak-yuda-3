@@ -1751,7 +1751,7 @@
           ${resUrl ? `<button class="btn btn-dark btn-lg" type="button" data-action="tryon-download" data-kind="${res ? 'ai' : 'local'}">${I.download} Unduh Hasil</button>` : ''}
           ${photo ? `<button class="btn btn-outline btn-lg" type="button" data-action="tryon-manual" title="Salin prompt lalu buka editor AI favorit Anda untuk ditempeli bersama foto">${I.external} Salin Prompt &amp; Buka Gemini</button>` : ''}
         </div>
-        <p class="tryon-note">${I.shield}<span><b>Tanpa API key:</b> hasil akhir disusun langsung di browser Anda sebagai <b>pratinjau lokal</b> (simulasi pemindahan rambut dari foto referensi gaya) — tidak ada foto yang dikirim ke mana pun. <b>Dengan API key:</b> foto dikirim ke provider AI editor gambar yang Anda pilih (Gemini/OpenAI/OpenRouter) memakai API key Anda sendiri, tidak pernah ke server Dyson AI StyleMatch. <b>Salin Prompt</b> tetap tersedia sebagai opsi manual ke Gemini/ChatGPT.</span></p>`}
+        <p class="tryon-note">${I.shield}<span><b>Tanpa API key:</b> hasil akhir disusun langsung di browser Anda sebagai <b>pratinjau lokal</b> (simulasi pemindahan rambut dari foto referensi gaya; wajah Anda tidak diubah sama sekali, hasil PNG) - tidak ada foto yang dikirim ke mana pun. <b>Dengan API key:</b> foto dikirim ke provider AI editor gambar yang Anda pilih (Gemini/OpenAI/OpenRouter) memakai API key Anda sendiri, tidak pernah ke server Dyson AI StyleMatch. <b>Salin Prompt</b> tetap tersedia sebagai opsi manual ke Gemini/ChatGPT.</span></p>`}
       </div>`;
     if (tryon.forceError && $('#tryonError') && $('#tryonError').scrollIntoView) {
       try { $('#tryonError').scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
@@ -2122,7 +2122,7 @@
       if (!url) return;
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'dyson-stylematch-' + tryon.id + (useLocal ? '-lokal.jpg' : '.png');
+      a.download = 'dyson-stylematch-' + tryon.id + (useLocal ? '-lokal.png' : '.png');
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       track('tryon_download', { id: tryon.id, kind: useLocal ? 'local' : 'ai' });
       toast(useLocal ? 'Pratinjau lokal diunduh.' : 'Hasil try-on diunduh.');

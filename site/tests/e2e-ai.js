@@ -91,8 +91,8 @@
     const autoLocal = await waitFor(() => $('#tryonModal.open') && $('#tryonResultPane > img') && /Pratinjau lokal/.test(($('.tryon-info') || {}).textContent || '') && !$('.tryon-busy'), 20000);
     const localSrc = ($('#tryonResultPane > img') || {}).src || '';
     const localInfo = ($('.tryon-info') || {}).textContent || '';
-    check('AI16b try-on lokal OTOMATIS tanpa API key: pratinjau lokal (JPEG) tampil di panel Hasil + info + tombol unduh + opsi Salin Prompt',
-      !!autoLocal && /^data:image\/jpeg;base64,/.test(localSrc) && localSrc.length > 5000 && /Pratinjau lokal · tanpa API key/.test(localInfo) && !!$('#tryonDialog [data-action="tryon-download"]') && !!$('#tryonDialog [data-action="tryon-manual"]') && /pratinjau lokal/i.test(($('.tryon-note') || {}).textContent || ''),
+    check('AI16b try-on lokal OTOMATIS tanpa API key: pratinjau lokal (PNG) tampil di panel Hasil + info + tombol unduh + opsi Salin Prompt',
+      !!autoLocal && /^data:image\/png;base64,/.test(localSrc) && localSrc.length > 5000 && /Pratinjau lokal · tanpa API key/.test(localInfo) && !!$('#tryonDialog [data-action="tryon-download"]') && !!$('#tryonDialog [data-action="tryon-manual"]') && /pratinjau lokal/i.test(($('.tryon-note') || {}).textContent || ''),
       { open: !!$('#tryonModal.open'), info: localInfo, srcLen: localSrc.length, note: (($('.tryon-note') || {}).textContent || '').slice(0, 120) });
     if ($('#tryonModal.open')) { await click('#tryonDialog [data-action="tryon-close"]'); await sleep(200); }
     await click($$('.rec-card [data-action="tryon"]')[0]);

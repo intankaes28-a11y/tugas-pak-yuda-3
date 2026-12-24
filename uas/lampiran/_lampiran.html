@@ -639,11 +639,11 @@ outfit pria (8 gaya terdaftar, terpisah dari wanita, cakupan ≥ 5
 hairstyle pria/gaya, profil ideal 8/8, noise ±0,08, pemetaan label,
 analyzeOutfit pria vs wanita, fallback profil, alasan outfit pria) + 1
 e2e (mode nonaktif sebelum gender dipilih) + penyesuaian e2e kamera/AI
-memilih Wanita; total <strong>339 pemeriksaan lulus</strong> (228 unit ·
+memilih Wanita; total <strong>339 pemeriksaan lulus</strong> (229 unit ·
 75 e2e · 23 kamera · 13 AI). Evaluasi AI tidak berubah (70 foto, 67/70
 wajah, 95,7%). Laporan, slide, tabel uji (TC-44, TC-45), README
 diperbarui</td>
-<td>8 gaya outfit pria; 228 unit + 75 e2e + 23 kamera + 13 AI = 339
+<td>8 gaya outfit pria; 229 unit + 75 e2e + 23 kamera + 13 AI = 339
 lulus</td>
 </tr>
 <tr>
@@ -828,17 +828,18 @@ user 2,8 × fh); lubang highlight diisi 2 pass + blur 3×3 2 pass; warna
 rambut digeser ke warna rambut pengguna (tint); rambut lama dihapus via
 penyebaran warna latar BFS dari tepi area hapus + 14 pass smoothing;
 oval wajah &amp; kulit pengguna dilindungi (<code>protectAt</code>);
-keluaran JPEG 0,9 maks. 768 px (~300–650 ms). UI (<code>app.js</code>):
+keluaran PNG lossless maks. 768 px (~0,6-2 dtk). UI
+(<code>app.js</code>):
 <code>tryon.local</code>/<code>tryon.busyKind</code>, modal
 <strong>Hasil Akhir</strong> terbuka otomatis tanpa API key lalu
 <code>actions['tryon-local']</code> dijalankan (panel Hasil menampilkan
-JPEG, info “Pratinjau lokal · tanpa API key · X,X dtk · dibuat di
-browser Anda”, tombol utama <em>Tampilkan/Buat Ulang Pratinjau
-Lokal</em>, unduh <code>-lokal.jpg</code>); tombol
-<code>tryon-generate</code> tanpa API key mengarah ke pratinjau lokal
-(bukan error); jalur API key &amp; mode manual <em>Salin Prompt</em>
-tetap ada; label <em>pratinjau lokal</em> di figcaption &amp; catatan
-privasi. Tes: unit <code>localPreview</code> sintetis sukses + galat
+PNG, info “Pratinjau lokal · tanpa API key · X,X dtk · dibuat di browser
+Anda”, tombol utama <em>Tampilkan/Buat Ulang Pratinjau Lokal</em>, unduh
+<code>-lokal.png</code>); tombol <code>tryon-generate</code> tanpa API
+key mengarah ke pratinjau lokal (bukan error); jalur API key &amp; mode
+manual <em>Salin Prompt</em> tetap ada; label <em>pratinjau lokal</em>
+di figcaption &amp; catatan privasi. Tes: unit <code>localPreview</code>
+sintetis sukses + galat
 <code>no-photo</code>/<code>no-ref</code>/<code>hair-not-detected</code>/<code>no-face-user</code>;
 e2e 19d/19d2 jalur UI dengan stub <code>localPreview</code> (0 panggilan
 API, opsi <code>referenceUrl</code> &amp; <code>targetHairLength</code>
@@ -848,8 +849,8 @@ benar, 19b/38c menunggu <code>#tryonPrompt</code>),
 fotorealistis): ghosting/halo dapat muncul pada pemendekan rambut/pose
 3/4; masker leher diperbaiki dengan menyaring <code>neckPx</code>
 (rambut cokelat yang lolos <code>isSkinYC</code> tidak lagi jadi acuan
-kulit leher); debug export dihapus; total <strong>383 pemeriksaan
-lulus</strong> (228 unit · 111 e2e · 23 kamera · 21 AI)</td>
+kulit leher); debug export dihapus; total <strong>384 pemeriksaan
+lulus</strong> (229 unit · 111 e2e · 23 kamera · 21 AI)</td>
 </tr>
 <tr>
 <td>28</td>
@@ -881,11 +882,42 @@ ditandai)</td>
 polos netral bisa lolos, rambut putih/kerudung tipis bisa false
 positive, foto tanpa wajah tidak diperiksa → tersedia override manual;
 foto kalibrasi sementara <code>site/tests/_calib/</code> dihapus sebelum
-commit; total <strong>383 pemeriksaan lulus</strong> (228 unit · 111 e2e
+commit; total <strong>384 pemeriksaan lulus</strong> (229 unit · 111 e2e
 · 23 kamera · 21 AI)</td>
 </tr>
 </tbody>
 </table>
+<div class="line-block">29 | “sesuaikan wajah dengan rekomendasi
+hairstyle-nya, buat agar menyatu &amp; nampak riil, presisi, dan tidak
+mengubah wajah sama sekali” | <strong>Penyempurnaan pratinjau
+lokal</strong> ( ryon.js): jangkar transformasi dipindah ke
+<strong>pusat oval wajah</strong> (nchorOf = (cx, y0+0,60fh)) agar garis
+rambut/dahi referensi jatuh tepat di oval wajah pengguna; skala gabungan
+tinggi kotak wajah + jarak mata (geometric mean bila rasionya wajar);
+rotasi dari garis mata; foto referensi <strong>dicerminkan
+otomatis</strong> (yawOf landmark hidung) bila arah hadap pengguna &amp;
+referensi berlawanan; grid dinaikkan ke 260 px; masker latar diekstrak
+via flood fill kontinuitas warna dari seluruh tepi gambar (syarat ganda:
+mirip tetangga &lt;24 DAN dekat warna latar acuan &lt;115, sehingga
+latar bergradasi terpisah tanpa merembes ke rambut); LEN_EXTENT short
+0,12 / medium 0,9 / long 1,85 / user 2,5; <strong>warna rambut referensi
+diperluas ke luar masker</strong> via BFS nearest-hair-color lalu
+sampling bilinear (menghapus halo latar); pencocokan warna gain
+multiplikatif + shift aditif; difusi penghapusan rambut lama 48 pass;
+<strong>perlindungan wajah berlapis</strong> (protectAt): inti wajah
+(pd&lt;=0,86; mata/alis/hidung/mulut/dagu) dan seluruh kulit wajah di
+dalam oval (pd&lt;=1,0 via isUserSkin) mengembalikan 0 (tidak disentuh),
+tepi rambut lama di-feather; keluaran <strong>PNG lossless</strong> (
+oDataURL(‘image/png’), ormat:‘png’, acePreserved:true, modified),
+unduhan -lokal.png, teks catatan modal diperbarui. Tes: unit baru
+membandingkan piksel inti wajah hasil vs foto asli (0 selisih, PNG
+lossless) sementara rambut berubah; 19d/19d2/AI16b diperbarui ke PNG;
+total <strong>384 pemeriksaan lulus</strong> (229 unit - 111 e2e - 23
+kamera - 21 AI) | Kualitas tetap <strong>simulasi pemindahan
+rambut</strong> (bukan fotorealistis); pose sangat berbeda (profil vs
+frontal) &amp; rambut bervolume besar masih dapat kurang menyatu; wajah
+pengguna kini 100% utuh (diverifikasi piksel); jalur API key tetap untuk
+hasil fotorealistis |</div>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
 Solusinya</h2>
 <table>
@@ -1084,6 +1116,15 @@ smoothing</td>
 </tr>
 </tbody>
 </table>
+<div class="line-block">Pratinjau lokal try-on: rambut terlihat seperti
+tempelan &amp; wajah ikut tertimpa di tepi | Latar referensi terbawa di
+tepi masker (halo), arah hadap pengguna vs referensi berlawanan, jangkar
+di titik mata melenceng dari garis dahi, dan perlindungan wajah lama
+masih mengizinkan overlay di 0,82-1,04 oval wajah | Latar dipisah flood
+fill kontinuitas warna + warna rambut referensi diperluas ke tepi (tanpa
+halo); referensi dicerminkan bila yaw berlawanan; jangkar pusat oval
+wajah + skala gabungan; protectAt berlapis (inti &amp; kulit wajah 0
+selisih, teruji) + PNG lossless; difusi 48 pass |</div>
 <h2 id="a.5-contoh-prompt-yang-terstruktur-pola-yang-dipakai">A.5 Contoh
 Prompt yang Terstruktur (pola yang dipakai)</h2>
 <p>Pola instruksi yang paling efektif selama proyek:</p>
@@ -1174,11 +1215,12 @@ pria 8 gaya, rekomendasi, aturan panjang rambut &amp; gender ketat,
 integrasi sinyal AI, deteksi otomatis profil rambut (gender + panjang)
 sintetis, <strong>validasi penutup rambut sintetis</strong>,
 <strong>pratinjau lokal try-on (<code>TryOn.localPreview</code>)
-sintetis + jalur galat</strong>, prompt try-on 50 gaya + klausa
-gender/panjang, builder, pesan galat API, opsi auto)</td>
+sintetis + verifikasi piksel wajah tidak berubah + jalur galat</strong>,
+prompt try-on 50 gaya + klausa gender/panjang, builder, pesan galat API,
+opsi auto)</td>
 <td><code>site/tests/engine.test.html</code></td>
-<td>228</td>
-<td>228 lulus</td>
+<td>229</td>
+<td>229 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
@@ -1215,8 +1257,8 @@ try-on otomatis nyata</strong> (BlazeFace sungguhan)</td>
 <tr>
 <td><strong>Total pemeriksaan otomatis</strong></td>
 <td>—</td>
-<td><strong>383</strong></td>
-<td><strong>383 lulus, 0 gagal</strong></td>
+<td><strong>384</strong></td>
+<td><strong>384 lulus, 0 gagal</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1577,7 +1619,7 @@ gaya; hasil rekomendasi &amp; analisis tetap benar</td>
 <td>50 kartu, 50 foto termuat, 50 nama sesuai; unit test memeriksa
 <code>curly-hair</code>/<code>afro</code> tidak ada di katalog; evaluasi
 AI 47/50 wajah (94%), 0 deteksi palsu</td>
-<td>Lulus (unit 228, e2e 111, kamera 23, AI 21)</td>
+<td>Lulus (unit 229, e2e 111, kamera 23, AI 21)</td>
 </tr>
 <tr>
 <td>TC-37</td>
@@ -1591,7 +1633,7 @@ terpotong), label outfit/makeup, langkah &amp; tips; tidak ada duplikat;
 rekomendasi tetap 3 kartu valid untuk 540 kombinasi</td>
 <td>50 kartu &amp; 50 foto termuat; 50 nama unik; 540 kombinasi
 rekomendasi valid; evaluasi AI pada 50 foto (47/50 wajah, 92,5%)</td>
-<td>Lulus (unit 228 + e2e 111)</td>
+<td>Lulus (unit 229 + e2e 111)</td>
 </tr>
 <tr>
 <td>TC-38</td>
@@ -1625,7 +1667,7 @@ hairstyle</td>
 <td>50 kartu, 50 foto termuat, 50 nama unik; 10 id terhapus tidak ada di
 katalog/foto; 540 kombinasi rekomendasi valid; evaluasi AI 47/50 wajah
 (92,5%)</td>
-<td>Lulus (unit 228 + e2e 111)</td>
+<td>Lulus (unit 229 + e2e 111)</td>
 </tr>
 <tr>
 <td>TC-40</td>
@@ -1639,7 +1681,7 @@ outfit, 17 gaya makeup, 21 potongan, jenis &amp; panjang rambut, acara,
 preferensi, Dyson, langkah, tips)</td>
 <td>10 kartu pria, 10 foto pria termuat, nama unik, tiap gaya outfit
 pria punya ≥ 3 hairstyle; rekomendasi pria selalu 3 kartu</td>
-<td>Lulus (unit 228 + e2e 111)</td>
+<td>Lulus (unit 229 + e2e 111)</td>
 </tr>
 <tr>
 <td>TC-41</td>
@@ -1682,7 +1724,7 @@ tetap memakai kecocokan makeup</td>
 unit baru lulus; koreksi profil ke Pria saat mode makeup → diarahkan
 memilih mode lain; kartu makeup hilang saat profil Pria; AI #16 (foto
 pria nyata) tanpa kartu makeup</td>
-<td>Lulus (unit 228 + e2e #30d, #30h; AI #16)</td>
+<td>Lulus (unit 229 + e2e #30d, #30h; AI #16)</td>
 </tr>
 <tr>
 <td>TC-44</td>
@@ -1865,25 +1907,26 @@ Akhir</strong> (terbuka otomatis) atau klik <strong>Try On — Coba di
 Foto Saya</strong>; klik <em>Tampilkan/Buat Ulang Pratinjau Lokal</em>;
 pilih chip gaya lain; klik <em>Unduh Hasil</em></td>
 <td>Pratinjau lokal disusun di browser
-(<code>TryOn.localPreview</code>): panel Hasil menampilkan JPEG
-<code>data:image/jpeg</code>, info “Pratinjau lokal · tanpa API key ·
-X,X dtk · dibuat di browser Anda”, figcaption “· pratinjau lokal”,
-tombol unduh <code>-lokal.jpg</code>, <strong>0 panggilan
-jaringan</strong>; berhasil = <code>ok:true</code> +
-<code>method:'local'</code> + <code>tinted</code>; galat jelas untuk
-<code>no-photo</code>, <code>no-ref</code>,
-<code>hair-not-detected</code>, <code>no-face-user</code>; pengaturan
-API key di <code>&lt;details&gt;</code> default tertutup; tombol
-<em>Salin Prompt</em> tetap ada</td>
-<td>Unit: <code>localPreview</code> sintetis ok (JPEG, target panjang
-long/short, tint), 4 jalur galat, <code>AI.detectFaces</code> asli
-dipasang kembali. E2E: 19d2/19d (stub <code>localPreview</code>, 0
-fetch, opsi <code>referenceUrl</code> &amp;
+(<code>TryOn.localPreview</code>): panel Hasil menampilkan PNG lossless
+<code>data:image/png</code>, info “Pratinjau lokal · tanpa API key · X,X
+dtk · dibuat di browser Anda”, figcaption “· pratinjau lokal”, tombol
+unduh <code>-lokal.png</code>, <strong>0 panggilan jaringan</strong>;
+berhasil = <code>ok:true</code> + <code>method:'local'</code> +
+<code>format:'png'</code> + <code>facePreserved:true</code> +
+<code>tinted</code>; galat jelas untuk <code>no-photo</code>,
+<code>no-ref</code>, <code>hair-not-detected</code>,
+<code>no-face-user</code>; pengaturan API key di
+<code>&lt;details&gt;</code> default tertutup; tombol <em>Salin
+Prompt</em> tetap ada</td>
+<td>Unit: <code>localPreview</code> sintetis ok (PNG, target panjang
+long/short, tint, piksel wajah 0 selisih), 4 jalur galat,
+<code>AI.detectFaces</code> asli dipasang kembali. E2E: 19d2/19d (stub
+<code>localPreview</code>, 0 fetch, opsi <code>referenceUrl</code> &amp;
 <code>targetHairLength</code> benar, tombol unduh ada). AI: AI16b
-pratinjau lokal otomatis nyata dengan BlazeFace (JPEG &gt; 5 KB, info
-&amp; tombol). Foto nyata: 6/6 kombinasi gaya menghasilkan JPEG ~300–650
-ms</td>
-<td>Lulus (unit 228; e2e 19d2-19d, 38e; AI 16b)</td>
+pratinjau lokal otomatis nyata dengan BlazeFace (PNG &gt; 5 KB, info
+&amp; tombol). Foto nyata: 6/6 kombinasi gaya menghasilkan PNG ~0,6-2
+dtk</td>
+<td>Lulus (unit 229; e2e 19d2-19d, 38e; AI 16b)</td>
 </tr>
 <tr>
 <td>TC-54</td>
@@ -1957,16 +2000,20 @@ putih/kerudung tipis bisa <em>false positive</em>, dan foto tanpa wajah
 tidak diperiksa. Karena itu tersedia tombol override manual per
 foto.</li>
 <li><strong>Pratinjau lokal Virtual Try-On</strong> (TC-53) berjalan
-100% di browser tanpa API key (BlazeFace + kanvas 2D: transformasi
-similaritas, flood fill masker rambut referensi, tint warna rambut
-pengguna, penghapusan rambut lama BFS + smoothing; keluaran JPEG maks.
-768 px). Hasilnya adalah <strong>simulasi/kolase</strong> (bukan
-fotorealistis) dan diberi label <em>pratinjau lokal</em>; ghosting/halo
-dapat muncul pada pose 3/4 atau pemendekan rambut ekstrem. Di
-<code>e2e.js</code> kompositor di-stub karena model AI tidak dimuat dari
-<code>file://</code>; jalur nyata diuji di <code>e2e-ai.js</code>
-(AI16b) dan foto nyata (6/6 kombinasi menghasilkan JPEG ~300–650
-ms).</li>
+100% di browser tanpa API key (BlazeFace + kanvas 2D: jangkar pusat oval
+wajah, skala gabungan tinggi wajah + jarak mata, referensi dicerminkan
+bila yaw berlawanan, flood fill latar kontinuitas warna + masker rambut
+referensi, warna rambut referensi diperluas (tanpa halo), pencocokan
+warna gain + shift, penghapusan rambut lama BFS + difusi 48 pass,
+perlindungan wajah berlapis; keluaran <strong>PNG lossless</strong>
+maks. 768 px; piksel inti wajah &amp; kulit wajah identik dengan foto
+asli 0 selisih). Hasil tetap <strong>simulasi pemindahan rambut</strong>
+(bukan fotorealistis) dan diberi label <em>pratinjau lokal</em>; pose
+sangat berbeda (profil vs frontal) &amp; rambut bervolume besar dapat
+kurang menyatu. Di <code>e2e.js</code> kompositor di-stub karena model
+AI tidak dimuat dari <code>file://</code>; jalur nyata diuji di
+<code>e2e-ai.js</code> (AI16b) dan foto nyata (6/6 kombinasi
+menghasilkan PNG ~0,6-2 dtk).</li>
 </ul>
 <h1 id="lampiran-c---hasil-evaluasi-fitur-ai">Lampiran C - Hasil
 Evaluasi Fitur AI</h1>
@@ -2040,8 +2087,9 @@ wajah) tidak ditandai</td>
 </tr>
 <tr>
 <td>Pratinjau lokal Virtual Try-On (foto nyata, 6 kombinasi gaya)</td>
-<td><strong>6/6 menghasilkan JPEG</strong> (±300–650 ms per gaya; 0
-panggilan jaringan)</td>
+<td><strong>6/6 menghasilkan PNG lossless</strong> (~0,6-2 dtk per gaya;
+0 panggilan jaringan); piksel inti wajah identik dengan foto asli (0
+selisih)</td>
 </tr>
 </tbody>
 </table>
@@ -2646,7 +2694,8 @@ Chrome; halaman menampilkan JSON hasil lengkap dan mengisi
 <code>buzz-cut.jpg</code> dan pratinjau lokal try-on otomatis nyata
 dengan BlazeFace).</li>
 </ol>
-<h2 id="c.5-evaluasi-tambahan-v2.3">C.5 Evaluasi Tambahan (v2.3)</h2>
+<h2 id="c.5-evaluasi-tambahan-v2.3v2.4">C.5 Evaluasi Tambahan
+(v2.3–v2.4)</h2>
 <h3 id="c.5.1-validasi-penutup-rambut-engine.detectheadcover">C.5.1
 Validasi penutup rambut (<code>Engine.detectHeadCover</code>)</h3>
 <p>Deteksi foto berhijab/kerudung/topi memakai kotak wajah BlazeFace
@@ -2710,13 +2759,22 @@ dengan foto ini”</em>.</p>
 Pratinjau lokal Virtual Try-On (<code>TryOn.localPreview</code>)</h3>
 <p>Kompositor kanvas 2D di browser (tanpa API key, 0 panggilan
 jaringan): BlazeFace mendeteksi wajah pengguna &amp; foto referensi
-gaya; transformasi similaritas dari tinggi kotak wajah + landmark mata;
-masker rambut referensi via flood fill warna rambut dengan perlindungan
-oval wajah, kulit wajah/leher, latar, amplop kepala, dan batas panjang
-<code>LEN_EXTENT</code> (short 0,5 / medium 1,2 / long 2,2 × tinggi
-wajah); tint ke warna rambut pengguna; penghapusan rambut lama via
-penyebaran warna latar BFS + 14 pass smoothing; keluaran JPEG maks. 768
-px.</p>
+gaya; jangkar transformasi = pusat oval wajah (agar garis rambut/dahi
+referensi jatuh tepat di oval wajah pengguna); skala gabungan tinggi
+kotak wajah + jarak mata; rotasi dari garis mata; foto referensi
+dicerminkan otomatis bila arah hadap (yaw landmark hidung) berlawanan;
+grid 260 px; masker latar via flood fill kontinuitas warna dari tepi
+gambar; masker rambut referensi via flood fill dari mahkota dengan
+perlindungan oval wajah, kulit wajah/leher, latar, amplop kepala, dan
+batas panjang <code>LEN_EXTENT</code> (short 0,12 / medium 0,9 / long
+1,85 / user 2,5 x tinggi wajah); warna rambut referensi diperluas ke
+luar masker dengan warna rambut terdekat (BFS) agar sampling bilinear
+tidak menarik warna latar (tanpa halo); pencocokan warna rambut pengguna
+dengan campuran gain multiplikatif + shift aditif; penghapusan rambut
+lama via penyebaran warna latar BFS + difusi 48 pass; perlindungan wajah
+berlapis: piksel inti wajah (mata, alis, hidung, mulut, dagu) dan
+seluruh kulit wajah di dalam oval tidak diubah sama sekali, tepi rambut
+lama di-feather; keluaran PNG lossless maks. 768 px.</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -2731,44 +2789,53 @@ px.</p>
 <tbody>
 <tr>
 <td>Uji unit sintetis (sukses)</td>
-<td><code>ok:true</code>, <code>method:'local'</code>, JPEG &gt; 2 KB,
-target <code>long</code> &amp; fallback <code>short</code>,
+<td><code>ok:true</code>, <code>method:'local'</code>,
+<code>format:'png'</code>, <code>facePreserved:true</code>, PNG &gt; 2
+KB, target <code>long</code> &amp; fallback <code>short</code>,
 <code>tinted:true</code></td>
+</tr>
+<tr>
+<td>Uji unit wajah tidak berubah</td>
+<td>Perbandingan piksel inti wajah hasil vs foto asli: <strong>0
+selisih</strong> (PNG lossless) sementara area rambut berubah (&gt;500
+piksel berbeda)</td>
 </tr>
 <tr>
 <td>Uji unit jalur galat</td>
 <td><code>no-photo</code>, <code>no-ref</code>,
-<code>hair-not-detected</code>, <code>no-face-user</code> — semua
+<code>hair-not-detected</code>, <code>no-face-user</code> - semua
 mengembalikan <code>ok:false</code> + pesan jelas</td>
 </tr>
 <tr>
-<td>Foto nyata (6 kombinasi referensi × foto pengguna)</td>
-<td>6/6 <code>ok:true</code>; waktu <strong>±300–650 ms</strong> per
-gaya</td>
+<td>Foto nyata (6 kombinasi referensi x foto pengguna)</td>
+<td>6/6 <code>ok:true</code>; waktu <strong>~0,6-2 dtk</strong> per gaya
+(CPU headless)</td>
 </tr>
 <tr>
 <td>Uji e2e alur UI (<code>e2e.js</code>, stub
 <code>localPreview</code>)</td>
-<td>Modal Hasil Akhir otomatis menampilkan JPEG, info “Pratinjau lokal ·
-tanpa API key”, tombol unduh <code>-lokal.jpg</code>, opsi
+<td>Modal Hasil Akhir otomatis menampilkan PNG lossless, info “Pratinjau
+lokal - tanpa API key”, tombol unduh <code>-lokal.png</code>, opsi
 <code>referenceUrl</code> &amp; <code>targetHairLength</code> benar, 0
 panggilan API</td>
 </tr>
 <tr>
 <td>Uji e2e AI nyata (<code>e2e-ai.js</code> AI16b, BlazeFace
 sungguhan)</td>
-<td>Pratinjau lokal otomatis tampil (JPEG &gt; 5 KB) + tombol unduh +
+<td>Pratinjau lokal otomatis tampil (PNG &gt; 5 KB) + tombol unduh +
 info</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Keterbatasan kualitas yang diakui:</strong> hasil adalah
-<strong>simulasi/kolase</strong> (bukan fotorealistis); ghosting/halo
-dapat muncul saat memendekkan rambut drastis (mis. quiff → buzz cut)
-atau pada pose 3/4; sebagian sisa rambut lama/warna kulit leher masih
-mungkin tampak. Karena itu hasil diberi label jelas <em>pratinjau
-lokal</em> di UI, dan jalur API key (AI generatif) tetap tersedia untuk
-hasil fotorealistis.</p>
+<p><strong>Keterbatasan kualitas yang diakui:</strong> hasil tetap
+<strong>simulasi pemindahan rambut</strong> (bukan fotorealistis); pose
+yang sangat berbeda (mis. foto profil vs referensi frontal) atau rambut
+referensi bervolume besar dapat tampak kurang menyatu, dan sisa rambut
+lama di area yang tidak tertutup masih mungkin terlihat. Wajah pengguna
+sendiri tidak diubah (piksel inti wajah &amp; kulit wajah identik dengan
+foto asli, diverifikasi tes unit). Karena itu hasil diberi label jelas
+<em>pratinjau lokal</em> di UI, dan jalur API key (AI generatif) tetap
+tersedia untuk hasil fotorealistis.</p>
 <h1 id="daftar-pustaka">Daftar Pustaka</h1>
 <ol type="1">
 <li>Dyson. (2026). <em>Dyson Corrale™ straightener — Overview</em>.

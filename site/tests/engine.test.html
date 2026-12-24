@@ -532,10 +532,28 @@
       window.AI.detectFaces = async () => ({ available: true, faces: 1, faceBox: { x0: 0.34, y0: 0.24, x1: 0.66, y1: 0.70 }, landmarks: [{ x: 0.43, y: 0.42 }, { x: 0.57, y: 0.42 }, { x: 0.50, y: 0.52 }, { x: 0.50, y: 0.60 }] });
       try {
         const lp = await T.localPreview({ imageDataUrl: userPhotoUrl, referenceUrl: refPhotoUrl, targetHairLength: 'long' });
-        ok('try-on lokal: foto + referensi valid → ok=true, hasil data URL JPEG, method=local, target panjang long',
-          lp.ok === true && /^data:image\/jpeg;base64,/.test(lp.imageDataUrl || '') && lp.imageDataUrl.length > 2000 && lp.method === 'local' && lp.targetHairLength === 'long' && lp.size && lp.size.width === 240 && lp.size.height === 240 && typeof lp.ms === 'number' && lp.ms >= 0, { ok: lp.ok, reason: lp.reason, ms: lp.ms, tinted: lp.tinted, removed: lp.removed });
+        ok('try-on lokal: foto + referensi valid -> ok=true, hasil data URL PNG lossless, method=local, target panjang long',
+          lp.ok === true && /^data:image\/png;base64,/.test(lp.imageDataUrl || '') && lp.imageDataUrl.length > 2000 && lp.method === 'local' && lp.format === 'png' && lp.facePreserved === true && lp.modified === true && lp.targetHairLength === 'long' && lp.size && lp.size.width === 240 && lp.size.height === 240 && typeof lp.ms === 'number' && lp.ms >= 0, { ok: lp.ok, reason: lp.reason, ms: lp.ms, tinted: lp.tinted, removed: lp.removed });
         ok('try-on lokal: warna rambut pengguna diterapkan (tinted) & rambut referensi terdeteksi',
           lp.tinted === true, lp);
+        const decodePx = (url) => new Promise((res, rej) => {
+          const im = new Image();
+          im.onload = () => { const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0); res(cx.getImageData(0, 0, cv.width, cv.height)); };
+          im.onerror = rej; im.src = url;
+        });
+        const outPx = await decodePx(lp.imageDataUrl), inPx = await decodePx(userPhotoUrl);
+        let diffFace = 0, checkedFace = 0;
+        for (let y = 80; y < 149; y++) for (let x = 104; x < 136; x++) {
+          const i = (y * 240 + x) * 4; checkedFace++;
+          for (let k = 0; k < 4; k++) if (outPx.data[i + k] !== inPx.data[i + k]) { diffFace++; break; }
+        }
+        let diffHair = 0;
+        for (let y = 8; y < 30; y++) for (let x = 90; x < 150; x++) {
+          const i = (y * 240 + x) * 4;
+          for (let k = 0; k < 3; k++) if (outPx.data[i + k] !== inPx.data[i + k]) { diffHair++; break; }
+        }
+        ok('try-on lokal: wajah pengguna tidak berubah sama sekali -> piksel inti wajah identik dengan foto asli (PNG lossless), rambut berubah',
+          diffFace === 0 && checkedFace > 2000 && diffHair > 500, { diffFace: diffFace, checkedFace: checkedFace, diffHair: diffHair });
         const lpDefault = await T.localPreview({ imageDataUrl: userPhotoUrl, referenceUrl: refPhotoUrl, targetHairLength: 'ngawur' });
         ok('try-on lokal: targetHairLength tidak valid jatuh ke short', lpDefault.ok === true && lpDefault.targetHairLength === 'short', lpDefault.targetHairLength);
         const lpNoPhoto = await T.localPreview({ referenceUrl: refPhotoUrl });

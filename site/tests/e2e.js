@@ -137,7 +137,7 @@
     window.TryOn.localPreview = async (opts) => {
       lastLocalOpts = opts || {};
       await sleep(60);
-      return { ok: true, imageDataUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', ms: 420, method: 'local', size: { width: 640, height: 640 }, targetHairLength: (opts && opts.targetHairLength) || 'short', tinted: true, removed: true };
+      return { ok: true, imageDataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', ms: 420, method: 'local', size: { width: 640, height: 640 }, targetHairLength: (opts && opts.targetHairLength) || 'short', tinted: true, removed: true };
     };
     const tryonBtns = $$('.rec-card [data-action="tryon"]');
     check('19a results: tiap kartu punya tombol Try On — Coba di Foto Saya', tryonBtns.length === 3 && tryonBtns.every((b) => /Try On/.test(b.textContent) && b.dataset.id === b.closest('.rec-card').dataset.rec), tryonBtns.length);
@@ -173,10 +173,10 @@
     await click('#tryonDialog [data-action="tryon-generate"]');
     await sleep(200);
     check('19d2 try-on: tanpa API key -> pratinjau lokal tampil langsung di browser (tanpa pesan error API key)',
-      /Pratinjau lokal/.test(($('.tryon-info') || {}).textContent || '') && ($('#tryonResultPane > img') || {}).src && $('#tryonResultPane > img').src.indexOf('data:image/jpeg;base64,') === 0 && !$('#tryonError') && !!$('#tryonDialog [data-action="tryon-download"]') && !!lastLocalOpts && /^assets\/hairstyles\/[a-z-]+\.jpg$/.test(lastLocalOpts.referenceUrl || '') && /^(short|medium|long)$/.test(lastLocalOpts.targetHairLength || '') && /Pratinjau lokal · tanpa API key/.test(($('.tryon-info') || {}).textContent || ''), { info: ($('.tryon-info') || {}).textContent, err: ($('#tryonError') || {}).textContent, opts: lastLocalOpts && { ref: lastLocalOpts.referenceUrl, len: lastLocalOpts.targetHairLength } });
+      /Pratinjau lokal/.test(($('.tryon-info') || {}).textContent || '') && ($('#tryonResultPane > img') || {}).src && $('#tryonResultPane > img').src.indexOf('data:image/png;base64,') === 0 && !$('#tryonError') && !!$('#tryonDialog [data-action="tryon-download"]') && !!lastLocalOpts && /^assets\/hairstyles\/[a-z-]+\.jpg$/.test(lastLocalOpts.referenceUrl || '') && /^(short|medium|long)$/.test(lastLocalOpts.targetHairLength || '') && /Pratinjau lokal · tanpa API key/.test(($('.tryon-info') || {}).textContent || ''), { info: ($('.tryon-info') || {}).textContent, err: ($('#tryonError') || {}).textContent, opts: lastLocalOpts && { ref: lastLocalOpts.referenceUrl, len: lastLocalOpts.targetHairLength } });
     await click('#tryonDialog [data-action="tryon-generate"]');
     const localDone = await waitFor(() => /Pratinjau lokal/.test(($('.tryon-info') || {}).textContent || '') && $('#tryonResultPane > img') && !$('.tryon-busy'), 7000);
-    check('19d try-on: tanpa API key -> tombol utama menyusun pratinjau lokal (data:image/jpeg) & tidak ada panggilan API', !!localDone && fetchCalls === 0 && $('#tryonResultPane > img').src.indexOf('data:image/jpeg;base64,') === 0, { calls: fetchCalls, info: ($('.tryon-info') || {}).textContent });
+    check('19d try-on: tanpa API key -> tombol utama menyusun pratinjau lokal (data:image/png) & tidak ada panggilan API', !!localDone && fetchCalls === 0 && $('#tryonResultPane > img').src.indexOf('data:image/png;base64,') === 0, { calls: fetchCalls, info: ($('.tryon-info') || {}).textContent });
     $('#tryonKey').value = 'AIza-test-key';
     $('#tryonKey').dispatchEvent(new Event('input', { bubbles: true }));
     check('19e try-on: API key tersimpan di localStorage & status berubah', /tersimpan/.test(($('#tryonKeyState') || {}).textContent || '') && window.TryOn.getSettings().keys.gemini === 'AIza-test-key');
