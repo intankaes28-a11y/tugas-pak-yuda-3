@@ -12,7 +12,7 @@
   <script src="../js/ai.js"></script>
   <script src="../js/tryon.js"></script>
   <script>
-    (function () {
+    (async function () {
       const out = [];
       let pass = 0, fail = 0;
       const ok = (name, cond, extra) => {
@@ -479,6 +479,80 @@
       localStorage.removeItem(T.STORAGE_KEY);
       ok('try-on: tanpa localStorage → default provider gemini, auto=true, semua key kosong',
         (function () { const s = T.getSettings(); return s.provider === 'gemini' && s.auto === true && s.keys.gemini === '' && s.keys.openai === '' && s.keys.openrouter === ''; })());
+
+      /* ---------- 10c. Validasi penutup rambut (hijab/kerudung/topi) ---------- */
+      const hcNoFace = E.detectHeadCover(synthImg(100, 100, '#222222'), { available: true, faces: 1, faceBox: null });
+      ok('hijab: tanpa faceBox → tidak ditandai penutup rambut (covered=false, confidence 0)',
+        hcNoFace.covered === false && hcNoFace.confidence === 0 && /tidak ada wajah/.test(hcNoFace.reason), hcNoFace);
+      function coverSynth(color) {
+        return synthImg(160, 160, '#dddddd', (c) => {
+          const bx0 = 0.35 * 160, by0 = 0.30 * 160, bx1 = 0.65 * 160, by1 = 0.70 * 160;
+          const fw = bx1 - bx0, fh = by1 - by0;
+          c.fillStyle = color;
+          c.fillRect(bx0 - fw * 0.5, by0 - fh * 0.6, fw * 2.0, fh * 0.62);   // kain di mahkota
+          c.fillRect(bx0 - fw * 0.40, by0 - fh * 0.1, fw * 0.46, fh * 0.95); // kain sisi kiri
+          c.fillRect(bx1 - fw * 0.06, by0 - fh * 0.1, fw * 0.46, fh * 0.95); // kain sisi kanan
+          c.fillRect(bx0 + fw * 0.10, by1, fw * 0.8, fh * 0.5);              // kain di bawah dagu
+          c.fillStyle = '#e3ab88';
+          c.beginPath(); c.ellipse((bx0 + bx1) / 2, (by0 + by1) / 2 + 4, fw * 0.40, fh * 0.46, 0, 0, Math.PI * 2); c.fill();
+        });
+      }
+      const hcBox = { x0: 0.35, y0: 0.30, x1: 0.65, y1: 0.70 };
+      const hcHijab = E.detectHeadCover(coverSynth('#22385f'), { available: true, faces: 1, faceBox: hcBox });
+      ok('hijab: kain biru menutup mahkota, sisi wajah, & bawah dagu → covered=true + sinyal lengkap',
+        hcHijab.covered === true && hcHijab.confidence >= 0.55 && hcHijab.signals.length === 3 && hcHijab.signals.some((s) => /mahkota/.test(s)) && hcHijab.signals.some((s) => /sisi wajah/.test(s)) && hcHijab.signals.some((s) => /bawah dagu/.test(s)) && hcHijab.metrics.crownKeep >= 0.35, hcHijab);
+      const hcHairOnly = E.detectHeadCover(coverSynth('#3a2a1e'), { available: true, faces: 1, faceBox: hcBox });
+      ok('hijab: bentuk sama tetapi berwarna rambut (cokelat gelap) → bukan penutup rambut (covered=false)',
+        hcHairOnly.covered === false && hcHairOnly.confidence === 0 && hcHairOnly.metrics.crownKeep < 0.35, hcHairOnly.metrics);
+      const hcBlackCloth = E.detectHeadCover(coverSynth('#1b1b1f'), { available: true, faces: 1, faceBox: hcBox });
+      // Keterbatasan terdokumentasi: kain hitam polos berwarna netral sangat mirip rambut hitam sehingga bisa lolos.
+      ok('hijab: kain hitam pekat polos (netral) → lolos deteksi (keterbatasan terdokumentasi, covered=false)',
+        hcBlackCloth.covered === false && hcBlackCloth.metrics.crownKeep === 0, hcBlackCloth.metrics);
+
+      /* ---------- 10d. Kompositor pratinjau lokal tanpa API key (TryOn.localPreview) ---------- */
+      function photoUrl(w, h, draw) {
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const c = cv.getContext('2d'); draw(c);
+        return cv.toDataURL('image/jpeg', 0.9);
+      }
+      const userPhotoUrl = photoUrl(240, 240, (c) => {
+        c.fillStyle = '#e8e2da'; c.fillRect(0, 0, 240, 240);
+        c.fillStyle = '#3a2a1e'; c.fillRect(80, 8, 84, 108);                 // rambut pengguna di atas kepala
+        c.beginPath(); c.ellipse(120, 112, 34, 48, 0, 0, Math.PI * 2); c.fill(); // mahkota rambut
+        c.fillStyle = '#e3ab88'; c.beginPath(); c.ellipse(120, 114, 27, 44, 0, 0, Math.PI * 2); c.fill(); // wajah
+        c.fillStyle = '#2b3a52'; c.fillRect(40, 180, 160, 60);                // baju
+      });
+      const refPhotoUrl = photoUrl(240, 240, (c) => {
+        c.fillStyle = '#ffffff'; c.fillRect(0, 0, 240, 240);
+        c.fillStyle = '#4a3526'; c.fillRect(26, 14, 138, 198);                // rambut panjang referensi
+        c.fillStyle = '#e3ab88'; c.beginPath(); c.ellipse(132, 132, 32, 48, 0, 0, Math.PI * 2); c.fill();
+      });
+      const blankRefUrl = photoUrl(240, 240, (c) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, 240, 240); });
+      const realDetectFaces = window.AI.detectFaces;
+      window.AI.detectFaces = async () => ({ available: true, faces: 1, faceBox: { x0: 0.34, y0: 0.24, x1: 0.66, y1: 0.70 }, landmarks: [{ x: 0.43, y: 0.42 }, { x: 0.57, y: 0.42 }, { x: 0.50, y: 0.52 }, { x: 0.50, y: 0.60 }] });
+      try {
+        const lp = await T.localPreview({ imageDataUrl: userPhotoUrl, referenceUrl: refPhotoUrl, targetHairLength: 'long' });
+        ok('try-on lokal: foto + referensi valid → ok=true, hasil data URL JPEG, method=local, target panjang long',
+          lp.ok === true && /^data:image\/jpeg;base64,/.test(lp.imageDataUrl || '') && lp.imageDataUrl.length > 2000 && lp.method === 'local' && lp.targetHairLength === 'long' && lp.size && lp.size.width === 240 && lp.size.height === 240 && typeof lp.ms === 'number' && lp.ms >= 0, { ok: lp.ok, reason: lp.reason, ms: lp.ms, tinted: lp.tinted, removed: lp.removed });
+        ok('try-on lokal: warna rambut pengguna diterapkan (tinted) & rambut referensi terdeteksi',
+          lp.tinted === true, lp);
+        const lpDefault = await T.localPreview({ imageDataUrl: userPhotoUrl, referenceUrl: refPhotoUrl, targetHairLength: 'ngawur' });
+        ok('try-on lokal: targetHairLength tidak valid jatuh ke short', lpDefault.ok === true && lpDefault.targetHairLength === 'short', lpDefault.targetHairLength);
+        const lpNoPhoto = await T.localPreview({ referenceUrl: refPhotoUrl });
+        ok('try-on lokal: tanpa foto → ok=false reason=no-photo + pesan jelas', lpNoPhoto.ok === false && lpNoPhoto.reason === 'no-photo' && /Unggah foto/.test(lpNoPhoto.message || ''), lpNoPhoto);
+        const lpNoRef = await T.localPreview({ imageDataUrl: userPhotoUrl });
+        ok('try-on lokal: tanpa foto referensi → ok=false reason=no-ref', lpNoRef.ok === false && lpNoRef.reason === 'no-ref' && /referensi/i.test(lpNoRef.message || ''), lpNoRef);
+        const lpNoHair = await T.localPreview({ imageDataUrl: userPhotoUrl, referenceUrl: blankRefUrl, targetHairLength: 'long' });
+        ok('try-on lokal: referensi tanpa rambut yang bisa dipisahkan → ok=false reason=hair-not-detected', lpNoHair.ok === false && lpNoHair.reason === 'hair-not-detected', lpNoHair);
+        window.AI.detectFaces = async () => ({ available: false, faces: 0, faceBox: null, landmarks: null });
+        const lpNoFace = await T.localPreview({ imageDataUrl: userPhotoUrl, referenceUrl: refPhotoUrl });
+        ok('try-on lokal: wajah pengguna tidak terdeteksi → ok=false reason=no-face-user + pesan ramah', lpNoFace.ok === false && lpNoFace.reason === 'no-face-user' && /Wajah tidak terdeteksi/.test(lpNoFace.message || ''), lpNoFace);
+      } catch (e) {
+        ok('try-on lokal: pengujian kompositor berjalan tanpa exception', false, String(e && e.stack || e));
+      } finally {
+        window.AI.detectFaces = realDetectFaces;
+      }
+      ok('try-on lokal: AI.detectFaces asli dipasang kembali setelah pengujian', window.AI.detectFaces === realDetectFaces);
 
       /* ---------- 11. Determinisme ---------- */
       const p = { analysisType: 'complete', analysis, prefs: { hairType: 'wavy', hairLength: 'long', occasion: 'wedding', stylePreference: 'elegant' }, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig };

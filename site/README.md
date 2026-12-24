@@ -91,10 +91,21 @@ Percabangan yang ditangani: foto tidak valid (BR-01), foto kurang jelas (BR-02),
 - **Persyaratan**: browser modern dengan `navigator.mediaDevices.getUserMedia`. Kamera memerlukan *secure context* — jalankan lewat `http://localhost:8080` (lihat `serve.ps1`) atau HTTPS. Beberapa browser membatasi kamera bila halaman dibuka langsung dari `file://`; bila itu terjadi, tersedia pesan yang menjelaskan dan tombol **Unggah Foto** tetap berfungsi.
 - **Penanganan error**: izin ditolak (`NotAllowedError`), kamera tidak ditemukan (`NotFoundError`), kamera dipakai aplikasi lain (`NotReadableError`), atau browser tidak mendukung → modal menampilkan pesan spesifik dengan tombol **Coba Lagi** dan **Tutup**, tanpa menggagalkan alur unggah.
 
-### Virtual Try-On — "Try On: Coba di Foto Saya" (BYO API key, otomatis setelah upload)
+### Validasi penutup rambut (hijab/kerudung/topi)
+
+- **Tujuan:** foto yang memakai penutup rambut (hijab, kerudung, topi) tidak valid untuk analisis gaya rambut karena rambut asli tertutup kain.
+- **Deteksi:** `Engine.detectHeadCover(img, ai)` (dipanggil dari `processFile` di `app.js`) memakai kotak wajah BlazeFace + heuristik piksel `headCoverHairLike`: mengukur proporsi kain non-kulit/non-rambut di **mahkota**, **sisi kiri/kanan wajah**, dan **bawah dagu** dibandingkan warna kain dominan. Aturan final (terkalibrasi pada 60 gambar: 50 foto katalog + 4 foto hijab + variasi): `covered = crownKeep ≥ 0,35 && max(sideLKeep, sideRKeep) ≥ 0,25 && (chinKeep ≥ 0,20 || sideMax ≥ 0,35)`. Tanpa `faceBox` → `covered: false` (tidak diperiksa).
+- **Perilaku UI:** issue blocking `{ level: 'error', blocking: true, text: HEAD_COVER_MSG }` ditambahkan di `judgeQuality`; kartu foto bertanda **"Foto tidak valid"** (`badge-red`) dan pesan *"Foto tidak valid: terdeteksi penutup rambut (hijab/kerudung/topi). Rambut asli tertutup kain sehingga gaya rambut tidak dapat dianalisis — gunakan foto tanpa penutup rambut."*; tombol **Lihat Rekomendasi** dinonaktifkan, analisis otomatis/`scheduleAutoAnalysis` diblokir, halaman Analyzing menampilkan panel error *"Foto tidak valid — analisis dibatalkan"* dengan tombol **Ganti Foto**. Tersedia juga tombol override **"Bukan penutup rambut — lanjutkan dengan foto ini"** (`data-action="override-cover"`, menghapus issue blocking untuk slot itu).
+- **Keterbatasan yang diketahui:** hijab hitam polos (netral gelap) bisa lolos karena menyerupai rambut hitam; rambut putih/kerudung tipis bisa *false positive*; foto tanpa wajah tidak diperiksa. Karena itu override manual disediakan.
+
+### Virtual Try-On — "Try On: Coba di Foto Saya" (pratinjau lokal tanpa API key + AI generatif opsional)
 
 - **Apa ini:** mengubah **hanya rambut** pada foto pengguna menjadi hairstyle dari katalog yang **sesuai gender & panjang rambut** pengguna, tanpa mengubah wajah, struktur wajah, tekstur kulit, ekspresi, makeup, kacamata/aksesori, pakaian, pose, pencahayaan, maupun latar.
-- **Hasil akhir otomatis (tanpa klik tambahan):** begitu foto unggahan nyata selesai dianalisis dan rekomendasi tampil, `maybeAutoTryon()` di `app.js` membuka modal **Hasil Akhir** untuk rekomendasi teratas. Bila **API key tersimpan** dan opsi **ubah rambut otomatis** aktif (checkbox `#tryonAuto`, default aktif), AI editor gambar langsung dipanggil tanpa klik; hasil muncul di panel *Hasil* dengan info "Otomatis · Selesai dalam …". Tanpa API key, modal tetap terbuka berisi pengaturan + info agar pengguna dapat mengisi key sekali; mode otomatis dapat dimatikan sehingga pengguna menekan **Edit Rambut Sekarang** sendiri. Mode demo (`?demo=results`) dan foto tanpa data unggahan nyata tidak memicu panggilan API. `lastAutoTryonSig` mencegah modal terbuka ulang untuk rekomendasi yang sama.
+- **Hasil akhir otomatis (tanpa klik tambahan, tanpa wajib API key):** begitu foto unggahan nyata selesai dianalisis dan rekomendasi tampil, `maybeAutoTryon()` di `app.js` membuka modal **Hasil Akhir** untuk rekomendasi teratas lalu **langsung menyusun hasil**:
+  - **Tanpa API key → pratinjau lokal di browser** (`TryOn.localPreview`, `openTryOn` memanggil `tryon-local`): kompositor kanvas 2D memindahkan rambut dari foto referensi gaya (`assets/hairstyles/<id>.jpg`) ke foto pengguna. Langkah: BlazeFace mendeteksi wajah pengguna & referensi; transformasi similaritas (skala dari tinggi kotak wajah, rotasi & translasi dari titik tengah landmark mata); masker rambut referensi diekstrak flood fill warna rambut dari mahkota dengan perlindungan oval wajah (`rx=0,43fw, ry=0,48fh`), warna kulit wajah & leher (`skinRef`, `neckRef`), latar (`bgRef`), amplop kepala atas, dan batas lebar/panjang sesuai `LEN_EXTENT` (short 0,5 / medium 1,2 / long 2,2 × tinggi wajah); tint warna rambut referensi digeser ke warna rambut pengguna; rambut lama yang tidak tertutup dihapus dengan penyebaran warna latar BFS dari tepi area hapus + 14 pass smoothing; dilindungi oval wajah & kulit sekitar wajah pengguna (`protectAt`); hasil JPEG maks. 768 px (`~0,3–0,9 dtk`). Info di panel: *"Pratinjau lokal · tanpa API key · … dtk · dibuat di browser Anda"*; tidak ada foto yang dikirim ke mana pun. Keterbatasan: hasil adalah **simulasi/kolase** (bukan fotorealistis); ghosting/halo bisa tampak terutama saat memendekkan rambut atau pose 3/4. Untuk hasil AI fotorealistis, gunakan API key.
+  - **Dengan API key tersimpan** dan opsi **ubah rambut otomatis** aktif (checkbox `#tryonAuto`, default aktif): AI editor gambar langsung dipanggil lewat `tryon-generate` tanpa klik; hasil muncul di panel *Hasil* dengan info "Otomatis · Selesai dalam …" (PNG, 10–30 dtk). Mode otomatis dapat dimatikan sehingga pengguna menekan **Edit Rambut Sekarang** sendiri.
+  - Mode demo (`?demo=results`) dan foto tanpa data unggahan nyata tidak memicu try-on. `lastAutoTryonSig` mencegah modal terbuka ulang untuk rekomendasi yang sama.
+- **Tombol utama di modal:** tanpa API key → **Tampilkan Pratinjau Lokal / Buat Ulang Pratinjau Lokal** (menyusun ulang pratinjau); dengan API key → **Edit Rambut Sekarang / Edit Ulang** (AI generatif). Opsi pengaturan API key (`<details id="tryonSettings">`) default tertutup dan dapat dibuka bila pengguna ingin memakai AI generatif.
 - **Cara membuka manual:** tombol **Try On — Coba di Foto Saya** ada di setiap kartu halaman rekomendasi dan di halaman Hairstyle Details. Modal menampilkan panel **Foto Anda** (diambil dari foto yang sudah diunggah: `uploads.combined` → `uploads.makeup` → `uploads.outfit`), panel **Hasil**, info **Profil** (Pria/Wanita · panjang rambut yang dipertahankan), dan **chip 3 rekomendasi** (`#1`, `#2`, `#3`) untuk mengganti gaya lalu mengedit ulang otomatis.
 - **Aturan gender & panjang ketat:** `openTryOn` menolak hairstyle lawan jenis (mengalihkan ke rekomendasi sejenis / toast). Pengguna pria hanya bisa mencoba hairstyle pria (tidak pernah berubah menjadi rambut wanita); panjang rambut long/short/medium dipertahankan. Bila profil salah deteksi, koreksi di kartu *Profil Rambut Terdeteksi Otomatis*.
 - **Prompt:** `js/tryon.js` menyusun prompt dari template tetap ditambah klausa gender + panjang di akhir:
@@ -109,11 +120,11 @@ Percabangan yang ditangani: foto tidak valid (BR-01), foto kurang jelas (BR-02),
   | OpenAI | `gpt-image-1` | `POST https://api.openai.com/v1/images/edits` (multipart: `model`, `prompt`, `image`) |
   | OpenRouter | `google/gemini-2.5-flash-image` | `POST https://openrouter.ai/api/v1/chat/completions` (`modalities: ["image","text"]`, `messages` berisi teks + `image_url` data URL) |
 - **API key & opsi auto:** disimpan di `localStorage` browser (`dyson_stylematch_tryon_v1`, per provider + field `auto`; kolom bertipe `password`) dan **tidak pernah dikirim ke server aplikasi** — browser memanggil langsung API penyedia pilihan pengguna saat try-on otomatis berjalan setelah upload atau saat menekan **Edit Rambut Sekarang**. Menyimpan provider/key tanpa field `auto` mempertahankan nilai `auto` yang ada. Mengosongkan kolom API key menghapusnya dari penyimpanan.
-- **Tanpa API key (mode manual):** tombol **Salin Prompt** dan **Salin Prompt & Buka Gemini** — pengguna mengedit sendiri fotonya di Gemini/ChatGPT memakai prompt tersebut.
-- **Hasil:** tampil di panel *Hasil* beserta nama model & waktu proses, dapat diunduh sebagai PNG (**Unduh Hasil**); hasil hanya disimpan di memori sesi (tidak di `localStorage`).
+- **Tanpa API key:** hasil akhir langsung jadi sebagai **pratinjau lokal** (lihat di atas). Tombol **Salin Prompt** dan **Salin Prompt & Buka Gemini** tetap tersedia sebagai opsi manual sekunder bila ingin mengedit sendiri fotonya di Gemini/ChatGPT memakai prompt tersebut.
+- **Hasil:** tampil di panel *Hasil* beserta metode/model & waktu proses, dapat diunduh (**Unduh Hasil**: JPEG `-lokal.jpg` untuk pratinjau lokal, PNG untuk AI generatif); hasil hanya disimpan di memori sesi (tidak di `localStorage`).
 - **Galat API:** 400/401/403/404/429/5xx dipetakan menjadi pesan berbahasa Indonesia (mis. "API key Gemini tidak valid atau sudah kedaluwarsa…", "Kuota/rate limit … habis…", "Server … sedang bermasalah"). Hasil sebelumnya tetap tampil bila permintaan berikutnya gagal.
-- **Privasi:** fitur ini satu-satunya jalur yang mengirim foto keluar dari browser; pengiriman terjadi saat try-on otomatis setelah upload (bila API key tersimpan dan opsi otomatis aktif) atau saat pengguna menekan **Edit Rambut Sekarang** dengan API key miliknya, ke penyedia yang ia pilih. Hal ini dijelaskan di halaman Kebijakan Privasi.
-- **Pengujian:** 22 tes unit (prompt 50 gaya, klausa gender/panjang, 50 deskripsi Inggris, susunan prompt, pemetaan galat API, pengaturan `auto`) + tes e2e (19a–19m, 30g, 38b–38d, 49–49f termasuk try-on otomatis dengan stub `window.TryOn._fetch`); **API key nyata belum diuji** karena tidak tersedia saat pengembangan.
+- **Privasi:** tanpa API key, pratinjau lokal 100% di browser — tidak ada foto yang dikirim ke mana pun. Dengan API key milik pengguna, foto dikirim ke penyedia AI yang ia pilih saat try-on otomatis setelah upload (opsi otomatis aktif) atau saat menekan **Edit Rambut Sekarang**. Hal ini dijelaskan di halaman Kebijakan Privasi.
+- **Pengujian:** tes unit (prompt 50 gaya, klausa gender/panjang, 50 deskripsi Inggris, susunan prompt, pemetaan galat API, pengaturan `auto`, `localPreview` dengan gambar sintetis + error `no-photo`/`no-ref`/`hair-not-detected`/`no-face-user`) + tes e2e (19a–19m termasuk pratinjau lokal tanpa API key, 30g, 38b–38e, 49–49f termasuk try-on otomatis AI dengan stub `window.TryOn._fetch`) + tes AI nyata (pratinjau lokal otomatis dengan BlazeFace sungguhan); **API key nyata belum diuji** karena tidak tersedia saat pengembangan.
 
 ## Struktur Folder
 
@@ -133,16 +144,16 @@ site/
 ├─ js/
 │  ├─ catalog.js         50 hairstyle (40 wanita + 10 pria), 4 produk Dyson, 13 aksesori, label, bobot default
 │  ├─ art.js             Pemetaan foto hairstyle (hairURI) + ilustrasi SVG cadangan & produk
-│  ├─ engine.js          Analisis piksel (warna, makeup) + mesin rekomendasi
+│  ├─ engine.js          Analisis piksel (warna, makeup) + deteksi penutup rambut + mesin rekomendasi
 │  ├─ ai.js              Model AI: TensorFlow.js MobileNet (gaya pakaian) + BlazeFace (deteksi wajah)
-│  ├─ tryon.js           Virtual Try-On: prompt builder 50 gaya + klien API Gemini/OpenAI/OpenRouter (BYO API key)
+│  ├─ tryon.js           Virtual Try-On: kompositor pratinjau lokal (tanpa API key) + prompt builder 50 gaya + klien API Gemini/OpenAI/OpenRouter (BYO API key)
 │  └─ app.js             Router hash, state, view, kamera, favorit, admin, analytics, modal Virtual Try-On
 └─ tests/
-   ├─ engine.test.html   216 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI, deteksi profil & panjang rambut sintetis, prompt + klausa gender/panjang & galat API try-on, pengaturan auto)
+   ├─ engine.test.html   228 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI, deteksi profil & panjang rambut sintetis, validasi penutup rambut sintetis, pratinjau lokal try-on + error, prompt + klausa gender/panjang & galat API try-on, pengaturan auto)
    ├─ run-tests.ps1      Jalankan tes mesin di Chrome headless
-   ├─ e2e.js             109 pemeriksaan alur end-to-end (klik nyata di DOM, katalog, analisis otomatis, hero, tanpa pemilih gender, koreksi profil, 20 tes Virtual Try-On dengan stub API, try-on otomatis tanpa klik)
+   ├─ e2e.js             111 pemeriksaan alur end-to-end (klik nyata di DOM, katalog, analisis otomatis, hero, tanpa pemilih gender, koreksi profil, Virtual Try-On pratinjau lokal tanpa API key + AI dengan stub, try-on otomatis tanpa klik)
    ├─ e2e-camera.js      23 pemeriksaan alur kamera (dengan kamera palsu Chrome)
-   ├─ e2e-ai.js          20 pemeriksaan alur AI dengan model TensorFlow.js nyata (via http://localhost; termasuk auto-deteksi pengguna pria dari foto buzz-cut.jpg)
+   ├─ e2e-ai.js          21 pemeriksaan alur AI dengan model TensorFlow.js nyata (via http://localhost; termasuk auto-deteksi pengguna pria dari foto buzz-cut.jpg + pratinjau lokal nyata)
    ├─ ai-eval.html       Evaluasi model AI pada 50 foto referensi + kontrol negatif
    ├─ cdp-run.ps1        Runner Chrome DevTools Protocol
    ├─ run-e2e.ps1, run-e2e-camera.ps1, run-e2e-ai.ps1
@@ -185,20 +196,21 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 216 tes mesin/UI/try-on -> "HASIL: 216 lulus, 0 gagal"
-powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 109 tes alur (try-on manual & otomatis, koreksi profil) -> "failed": 0
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 228 tes mesin/UI/try-on -> "HASIL: 228 lulus, 0 gagal"
+powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 111 tes alur (try-on lokal & AI, koreksi profil) -> "failed": 0
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> "failed": 0
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1   (server di http://localhost:8080)
-powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 20 tes AI (termasuk foto pria nyata) -> "failed": 0
+powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 21 tes AI (termasuk foto pria nyata + pratinjau lokal nyata) -> "failed": 0
 # evaluasi model AI: buka http://localhost:8080/tests/ai-eval.html
 ```
 
-Total **368 pemeriksaan otomatis lulus** (216 unit, 109 e2e, 23 kamera, 20 AI). Tes membutuhkan Chrome atau Edge terpasang (dijalankan headless). Tes kamera memakai flag Chrome `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` sehingga tidak memerlukan webcam sungguhan. Tes `e2e.js` dan `e2e-camera.js` berjalan dari `file://` (model AI tidak dimuat → fallback heuristik); `run-e2e-ai.ps1` membutuhkan server lokal di `http://localhost:8080` agar model TensorFlow.js dimuat. Tes Virtual Try-On memakai stub `window.TryOn._fetch` sehingga tidak memerlukan API key nyata dan tidak memanggil jaringan.
+Total **383 pemeriksaan otomatis lulus** (228 unit, 111 e2e, 23 kamera, 21 AI). Tes membutuhkan Chrome atau Edge terpasang (dijalankan headless). Tes kamera memakai flag Chrome `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` sehingga tidak memerlukan webcam sungguhan. Tes `e2e.js` dan `e2e-camera.js` berjalan dari `file://` (model AI tidak dimuat → fallback heuristik; di `e2e.js` kompositor `TryOn.localPreview` di-stub untuk membuktikan alur UI tanpa model); `run-e2e-ai.ps1` membutuhkan server lokal di `http://localhost:8080` agar model TensorFlow.js dimuat dan menguji pratinjau lokal nyata. Tes jalur AI Virtual Try-On memakai stub `window.TryOn._fetch` sehingga tidak memerlukan API key nyata dan tidak memanggil jaringan.
 
 ## Catatan & Keterbatasan
 
 - Bahasa antarmuka: Indonesia dengan istilah alur sesuai PRD (Get Started, View Details, Save Style, dst.).
 - Tautan produk Dyson mengarah ke `https://www.dyson.co.id/` (ganti `productUrl` di `catalog.js` dengan URL halaman produk resmi bila tersedia).
 - Ikon produk Dyson adalah ilustrasi vektor generik, bukan foto produk resmi. Foto referensi hairstyle wanita berasal dari vocabineer.com dan 3 lembar referensi pengguna; foto hairstyle pria (10 gaya terpilih) berasal dari lembar 30 Men Hairstyle Ideas (lihat bagian Kredit & lisensi gambar).
-- Checkout dan akun pengguna tidak termasuk (di luar lingkup MVP sesuai PRD). Virtual Try-On tersedia sebagai fitur opsional dengan API key milik pengguna sendiri (BYO API key) — tanpa server perantara, tanpa biaya dari sisi aplikasi; panggilan API nyata belum diuji karena tidak ada API key saat pengembangan.
+- Checkout dan akun pengguna tidak termasuk (di luar lingkup MVP sesuai PRD). Virtual Try-On tanpa API key memakai pratinjau lokal (simulasi komposisi rambut, bukan fotorealistis); hasil AI generatif fotorealistis bersifat opsional dengan API key milik pengguna sendiri (BYO API key) — tanpa server perantara, tanpa biaya dari sisi aplikasi; panggilan API nyata belum diuji karena tidak ada API key saat pengembangan.
+- Validasi penutup rambut memakai heuristik piksel (bukan model klasifikasi khusus): hijab hitam polos bisa lolos, rambut putih/kerudung tipis bisa *false positive*, dan foto tanpa wajah tidak diperiksa. Tombol override manual tersedia pada kartu foto.
 - Panel admin adalah demo: autentikasi hanya di sisi klien dan datanya tersimpan di browser.

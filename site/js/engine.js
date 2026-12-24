@@ -669,6 +669,113 @@
     return { hairLength, confidence: +confidence.toFixed(2), source: 'piksel+BlazeFace', ext: +ext.toFixed(2), sideJaw: +sideAtJaw.toFixed(2), method };
   }
 
+  /* ================= Deteksi penutup rambut (hijab / kerudung / topi) =================
+     Foto dengan penutup rambut tidak valid untuk analisis & rekomendasi gaya rambut karena
+     rambut asli tertutup kain. Heuristik piksel di sekitar kotak wajah BlazeFace:
+       1. Warna kulit acuan diambil adaptif dari area tengah wajah.
+       2. "Piksel rambut" = gelap (hitam/cokelat tua) atau rona hangat cokelat/merah kecokelatan
+          dengan saturasi cukup — kain hijab berwarna putih/krem/pastel/merah muda/marun biasanya
+          TIDAK termasuk (kecuali kain hitam polos yang menyerupai rambut hitam).
+       3. "Piksel kain" = bukan kulit dan bukan rambut. Warna kain acuan = klaster dominan di
+          mahkota (di atas dahi). Bila porsi kain di mahkota, sisi wajah, dan bawah dagu cukup
+          besar dengan warna yang sama, foto dianggap memakai penutup rambut.
+     Tanpa kotak wajah (mis. foto flat lay outfit) deteksi tidak dijalankan. */
+  function headCoverHairLike(r, g, b) {
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), ch = mx - mn;
+    const sat = mx ? ch / mx : 0;
+    let hue = 0;
+    if (ch) {
+      if (mx === r) hue = ((g - b) / ch) % 6;
+      else if (mx === g) hue = (b - r) / ch + 2;
+      else hue = (r - g) / ch + 4;
+      hue *= 60; if (hue < 0) hue += 360;
+    }
+    if (lum < 92 && (sat < 0.42 || (hue >= 5 && hue <= 52 && sat < 0.78))) return true; // hitam / cokelat tua
+    if (sat >= 0.22 && hue >= 8 && hue <= 50 && lum >= 30 && lum < 205) return true; // cokelat / pirang / auburn
+    return false;
+  }
+  function detectHeadCover(img, ai) {
+    const box = ai && ai.available && ai.faceBox ? ai.faceBox : null;
+    if (!box || !img || !img.data) {
+      return { covered: false, confidence: 0, reason: 'tidak ada wajah terdeteksi', signals: [], metrics: null };
+    }
+    const d = img.data, w = img.width, h = img.height;
+    const fx = (v) => Math.max(0, Math.min(w - 1, Math.round(v * w)));
+    const fy = (v) => Math.max(0, Math.min(h - 1, Math.round(v * h)));
+    const x0 = fx(box.x0), x1 = fx(box.x1), y0 = fy(box.y0), y1 = fy(box.y1);
+    const fw = Math.max(4, x1 - x0), fh = Math.max(4, y1 - y0);
+    const dist = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]);
+    const med = (arr) => { const a = arr.slice().sort((x, z) => x - z); return a.length ? a[Math.floor(a.length / 2)] : 0; };
+    const isSkinYC = (r, g, b) => {
+      const y = 0.299 * r + 0.587 * g + 0.114 * b;
+      const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+      const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+      return y > 34 && cb >= 72 && cb <= 134 && cr >= 130 && cr <= 192 && r >= g && (r - b) >= 14 && (cr - cb) >= 16;
+    };
+    const isWarm = (r, g, b) => { const y = 0.299 * r + 0.587 * g + 0.114 * b; return y > 38 && r > g && g >= b - 4 && (r - b) >= 12 && (r - b) <= 130; };
+    const collect = (rx0, ry0, rx1, ry1) => {
+      const xa = Math.max(0, Math.round(rx0)), xb = Math.min(w, Math.round(rx1));
+      const ya = Math.max(0, Math.round(ry0)), yb = Math.min(h, Math.round(ry1));
+      const px = [];
+      for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) { const i = (y * w + x) * 4; px.push([d[i], d[i + 1], d[i + 2]]); }
+      return px;
+    };
+    const facePx = collect(x0 + fw * 0.28, y0 + fh * 0.36, x1 - fw * 0.28, y1 - fh * 0.16);
+    let cand = facePx.filter((p) => isSkinYC(p[0], p[1], p[2]));
+    if (cand.length < facePx.length * 0.08) cand = facePx.filter((p) => isWarm(p[0], p[1], p[2]));
+    const skinRef = cand.length >= facePx.length * 0.08 ? [0, 1, 2].map((k) => med(cand.map((p) => p[k]))) : null;
+    const isSk = (p) => !!skinRef && dist(p, skinRef) < 64;
+    const isCloth = (p) => !isSk(p) && !headCoverHairLike(p[0], p[1], p[2]);
+
+    const crownPx = collect(x0 + fw * 0.16, y0 - fh * 0.55, x1 - fw * 0.16, y0 - fh * 0.05);
+    const crownCloth = crownPx.filter(isCloth);
+    const bins = {};
+    crownCloth.forEach((p) => {
+      const k = Math.floor(p[0] / 32) + ',' + Math.floor(p[1] / 32) + ',' + Math.floor(p[2] / 32);
+      (bins[k] || (bins[k] = [])).push(p);
+    });
+    let topBin = null, topN = 0;
+    Object.keys(bins).forEach((k) => { if (bins[k].length > topN) { topN = bins[k].length; topBin = bins[k]; } });
+    const fabric = topBin ? [0, 1, 2].map((k) => med(topBin.map((p) => p[k]))) : [0, 0, 0];
+    const keep = (px) => {
+      if (!px.length) return 0;
+      let k = 0;
+      for (let i = 0; i < px.length; i++) if (isCloth(px[i]) && dist(px[i], fabric) < 95) k++;
+      return k / px.length;
+    };
+    const sideL = collect(x0 - fw * 0.22, y0 + fh * 0.25, x0 - fw * 0.03, y1 + fh * 0.05);
+    const sideR = collect(x1 + fw * 0.03, y0 + fh * 0.25, x1 + fw * 0.22, y1 + fh * 0.05);
+    const chin = collect(x0 + fw * 0.20, y1 + fh * 0.04, x1 - fw * 0.20, y1 + fh * 0.38);
+    const face = collect(x0 + fw * 0.28, y0 + fh * 0.36, x1 - fw * 0.28, y1 - fh * 0.16);
+    const crownKeep = crownCloth.length / (crownPx.length || 1);
+    const sideLKeep = keep(sideL), sideRKeep = keep(sideR), sideMax = Math.max(sideLKeep, sideRKeep);
+    const chinKeep = keep(chin), faceKeep = keep(face);
+
+    const crownOk = crownKeep >= 0.35;
+    const sideOk = sideMax >= 0.25;
+    const chinOk = chinKeep >= 0.20 || sideMax >= 0.35;
+    const covered = !!(crownOk && sideOk && chinOk);
+    const signals = [];
+    if (covered) {
+      signals.push('kain penutup di mahkota (' + Math.round(crownKeep * 100) + '%)');
+      signals.push('kain di sisi wajah (' + Math.round(sideMax * 100) + '%)');
+      if (chinKeep >= 0.20) signals.push('kain di bawah dagu (' + Math.round(chinKeep * 100) + '%)');
+    }
+    const strength = (clamp(crownKeep / 0.7, 0, 1) + clamp(sideMax / 0.6, 0, 1) + clamp(chinKeep / 0.5, 0, 1)) / 3;
+    const confidence = covered ? +clamp(0.55 + 0.42 * strength, 0, 0.97).toFixed(2) : 0;
+    return {
+      covered,
+      confidence,
+      reason: covered ? 'terdeteksi kain penutup rambut (hijab/kerudung/topi) di sekitar wajah' : 'tidak terdeteksi penutup rambut',
+      signals,
+      metrics: {
+        fabric, crownKeep: +crownKeep.toFixed(2), sideLKeep: +sideLKeep.toFixed(2), sideRKeep: +sideRKeep.toFixed(2),
+        chinKeep: +chinKeep.toFixed(2), faceKeep: +faceKeep.toFixed(2), crownPx: crownPx.length
+      }
+    };
+  }
+
   function detectHairProfile(img, ai) {
     const aiOk = !!(ai && ai.available);
     const faces = aiOk ? (ai.faces || 0) : 0;
@@ -710,6 +817,7 @@
       gender = 'male'; genderConfidence = clamp(0.58 + Math.min(0.36, -diff * 1.1), 0.55, 0.94); genderSource = labels.length ? 'mobilenet+heuristik' : 'heuristik';
     }
     const len = estimateHairLength(img, ai);
+    const headCover = detectHeadCover(img, ai);
     return {
       gender,
       genderConfidence: +genderConfidence.toFixed(2),
@@ -720,7 +828,8 @@
       hairExt: len.ext,
       scores: { male: +male.toFixed(3), female: +female.toFixed(3), makeup: +mk.toFixed(3) },
       signals: signals.slice(0, 6),
-      faces
+      faces,
+      headCover
     };
   }
 
@@ -994,7 +1103,7 @@
     parseHex, rgbToHex, rgbToHsl, colorName, classifyPalette, hexMeta,
     imageFeatures, extractColors, analyzeOutfit, analyzeMakeup, classifyOutfitStyle,
     extractMakeupFeatures, classifyMakeupStyle, MAKEUP_STYLES, MAKEUP_PROFILES, MAKEUP_FEATURE_WEIGHTS,
-    detectHairProfile, estimateHairLength, MALE_LABEL_HINTS, FEMALE_LABEL_HINTS,
+    detectHairProfile, detectHeadCover, estimateHairLength, MALE_LABEL_HINTS, FEMALE_LABEL_HINTS,
     extractOutfitFeatures, classifyOutfitStyle, OUTFIT_STYLES, OUTFIT_PROFILES, OUTFIT_FEATURE_WEIGHTS,
     MEN_OUTFIT_STYLES, MEN_OUTFIT_PROFILES, MEN_CLASS_TO_OUTFIT, menVotesFromLabels,
     recommend, cloneConfig, HOOKS, ADJ_TYPE, ADJ_LEN

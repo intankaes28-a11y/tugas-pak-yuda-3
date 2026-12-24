@@ -14,6 +14,8 @@ Evaluasi dijalankan otomatis melalui `site/tests/ai-eval.html` di Chrome headles
 | Foto yang dinyatakan ber-makeup (bukan natural) | 44/50 |
 | Rata-rata keyakinan analisis makeup | 0.72 |
 | Gaya outfit memakai suara label pakaian MobileNet (vs profil warna saja) | 39/50 |
+| Validasi penutup rambut (kalibrasi 60 gambar: 50 katalog + 4 hijab + variasi) | **50/50 foto katalog → 0 false positive**; `hijab-01/03/05/07` terdeteksi; `hijab-02` (tanpa wajah) tidak ditandai |
+| Pratinjau lokal Virtual Try-On (foto nyata, 6 kombinasi gaya) | **6/6 menghasilkan JPEG** (±300–650 ms per gaya; 0 panggilan jaringan) |
 
 **Interpretasi.** (1) BlazeFace mendeteksi wajah pada 47 dari 50 foto referensi (94%); foto yang gagal: `Space Buns` (space-buns), `Korean Low Ponytail` (korean-low-ponytail), `Claw Clip` (claw-clip) - wajah kecil dan tertutup bayangan rambut, sehingga sistem menandainya sebagai peringatan dan pengguna dapat mengunggah foto lain atau mengoreksi manual. Kontrol negatif tidak menghasilkan deteksi wajah (0), menunjukkan model tidak mengarang wajah pada gambar non-wajah. (2) Analisis makeup berbasis 11 fitur per area wajah (warna bibir, gloss, smoky eye, shimmer, blush, nuansa, alis, kecerahan, kontras) mengklasifikasikan ke-50 foto referensi ke 10 gaya makeup berbeda (igari 19, latte 12, natural 6, vanilla 4, korean 4, grunge 1, downtown 1, soft 1, clean-girl 1, gyaru 1) - semuanya potret bergaya, sehingga sebaran ini menunjukkan diskriminasi antar-gaya; klasifikasi 17 gaya juga diuji dengan profil ideal (17/17 benar) dan noise fitur +-0,08 (99% benar, 673/680). (3) MobileNet v1 alpha 0.25 yang bersifat general-purpose (ImageNet) paling sering mengenali potret rambut sebagai `wig` (25) dan `hair slide` (3) - wajar karena objek dominan adalah rambut; label `wig` tidak dipetakan ke gaya outfit; label pakaian/aksesori yang muncul di 5 peringkat teratas tetap memberi suara pada 39 dari 50 foto (sumber profile+mobilenet), sisanya 11 foto memakai profil warna saja. Hasil akhir: 11 gaya outfit berbeda pada 50 potret (stockholm 12, old-money 8, romantic-minimal 8, baddie 7, y2k 4, city-girl 3, preppy 3, sporty-luxe 2, cottage-girl 1, vintage 1, soft-casual 1). Untuk 21 gaya outfit, klasifikasi profil diuji terpisah: profil ideal 21/21 benar; noise fitur +-0,08 -> 97,7% (821/840); noise +-0,10 -> 95,8%. Keterbatasan ini dicatat sebagai saran pengembangan (fine-tuning model khusus pakaian).
 
@@ -84,4 +86,39 @@ Evaluasi dijalankan otomatis melalui `site/tests/ai-eval.html` di Chrome headles
 
 1. Jalankan server lokal: `powershell -ExecutionPolicy Bypass -File serve.ps1` (dari folder `site`).
 2. Buka `http://localhost:8080/tests/ai-eval.html` di Chrome; halaman menampilkan JSON hasil lengkap dan mengisi `window.__evalResult`.
-3. Uji alur AI end-to-end: `powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1` (20 pemeriksaan, termasuk auto-deteksi pengguna pria dari foto `buzz-cut.jpg`).
+3. Uji alur AI end-to-end: `powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1` (21 pemeriksaan, termasuk auto-deteksi pengguna pria dari foto `buzz-cut.jpg` dan pratinjau lokal try-on otomatis nyata dengan BlazeFace).
+
+## C.5 Evaluasi Tambahan (v2.3)
+
+### C.5.1 Validasi penutup rambut (`Engine.detectHeadCover`)
+
+Deteksi foto berhijab/kerudung/topi memakai kotak wajah BlazeFace (`ai.faceBox`) + heuristik piksel `headCoverHairLike`: proporsi kain non-kulit/non-rambut di **mahkota** (`crownKeep`), **sisi kiri/kanan wajah** (`sideLKeep`/`sideRKeep`), dan **bawah dagu** (`chinKeep`) dibandingkan warna kain dominan. Aturan final hasil 7 iterasi kalibrasi:
+
+`covered = crownKeep ≥ 0,35 && max(sideLKeep, sideRKeep) ≥ 0,25 && (chinKeep ≥ 0,20 || sideMax ≥ 0,35)`
+
+Tanpa `faceBox` → `covered: false` (tidak diperiksa).
+
+| Data uji | Hasil |
+|---|---|
+| 50 foto katalog referensi (rambut terlihat) | 0 false positive |
+| 4 foto berhijab (`hijab-01`, `hijab-03`, `hijab-05`, `hijab-07`) | Terdeteksi `covered=true` + sinyal mahkota/sisi/dagu |
+| `hijab-02` (tanpa wajah terdeteksi) | Tidak ditandai (`covered=false`, alasan "tidak ada wajah terdeteksi") |
+| Uji sintetis kain biru `#22385f` | `covered=true`, confidence ≥ 0,55, 3 sinyal lengkap |
+| Uji sintetis bentuk sama berwarna rambut `#3a2a1e` | `covered=false` (bukan penutup rambut) |
+| Uji sintetis kain hitam polos `#1b1b1f` | `covered=false` — **keterbatasan terdokumentasi** (netral gelap menyerupai rambut hitam) |
+
+Catatan: foto kalibrasi sementara (`site/tests/_calib/`) tidak di-commit. Keterbatasan lain: rambut putih/kerudung tipis bisa *false positive*, foto tanpa wajah tidak diperiksa; karena itu tersedia tombol override manual *"Bukan penutup rambut — lanjutkan dengan foto ini"*.
+
+### C.5.2 Pratinjau lokal Virtual Try-On (`TryOn.localPreview`)
+
+Kompositor kanvas 2D di browser (tanpa API key, 0 panggilan jaringan): BlazeFace mendeteksi wajah pengguna & foto referensi gaya; transformasi similaritas dari tinggi kotak wajah + landmark mata; masker rambut referensi via flood fill warna rambut dengan perlindungan oval wajah, kulit wajah/leher, latar, amplop kepala, dan batas panjang `LEN_EXTENT` (short 0,5 / medium 1,2 / long 2,2 × tinggi wajah); tint ke warna rambut pengguna; penghapusan rambut lama via penyebaran warna latar BFS + 14 pass smoothing; keluaran JPEG maks. 768 px.
+
+| Aspek | Hasil |
+|---|---|
+| Uji unit sintetis (sukses) | `ok:true`, `method:'local'`, JPEG > 2 KB, target `long` & fallback `short`, `tinted:true` |
+| Uji unit jalur galat | `no-photo`, `no-ref`, `hair-not-detected`, `no-face-user` — semua mengembalikan `ok:false` + pesan jelas |
+| Foto nyata (6 kombinasi referensi × foto pengguna) | 6/6 `ok:true`; waktu **±300–650 ms** per gaya |
+| Uji e2e alur UI (`e2e.js`, stub `localPreview`) | Modal Hasil Akhir otomatis menampilkan JPEG, info "Pratinjau lokal · tanpa API key", tombol unduh `-lokal.jpg`, opsi `referenceUrl` & `targetHairLength` benar, 0 panggilan API |
+| Uji e2e AI nyata (`e2e-ai.js` AI16b, BlazeFace sungguhan) | Pratinjau lokal otomatis tampil (JPEG > 5 KB) + tombol unduh + info |
+
+**Keterbatasan kualitas yang diakui:** hasil adalah **simulasi/kolase** (bukan fotorealistis); ghosting/halo dapat muncul saat memendekkan rambut drastis (mis. quiff → buzz cut) atau pada pose 3/4; sebagian sisa rambut lama/warna kulit leher masih mungkin tampak. Karena itu hasil diberi label jelas *pratinjau lokal* di UI, dan jalur API key (AI generatif) tetap tersedia untuk hasil fotorealistis.

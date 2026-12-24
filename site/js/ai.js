@@ -164,23 +164,24 @@
       return arr.slice(0, topk || 8).map(function (x) { return { className: classes[x.index] || ('class_' + x.index), probability: x.probability }; });
     },
 
-    /* Analisis gambar: deteksi wajah + klasifikasi adegan/pakaian.
-       source: HTMLImageElement | HTMLCanvasElement | dataURL */
-    async analyze(source) {
+    /* Deteksi wajah saja (BlazeFace) — dipakai analyzer & kompositor try-on lokal. */
+    async detectFaces(source) {
       const ok = await this.ensure();
-      if (!ok) return { available: false, error: this.error || 'Model AI tidak dapat dimuat', engine: 'none' };
-      const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-      let faces = [], preds = [];
+      if (!ok) return { available: false, faces: 0, faceBox: null, landmarks: null };
+      let faces = [];
       try { faces = await this._blazeface.estimateFaces(source, false); } catch (e) { faces = []; }
-      try { preds = await this._classify(source, 8); } catch (e) { preds = []; }
-      const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      const info = this._faceInfo(faces, source);
+      return { available: true, faces: faces.length, faceBox: info.faceBox, landmarks: info.landmarks, all: info.all };
+    },
 
-      // Kotak wajah & landmark (dinormalisasi 0..1 terhadap gambar) untuk analisis makeup berbasis area wajah
+    /* Kotak wajah & landmark (dinormalisasi 0..1 terhadap gambar) dari hasil BlazeFace. */
+    _faceInfo(faces, source) {
       const clampN = (v) => Math.max(0, Math.min(1, v));
+      const sw = source.videoWidth || source.naturalWidth || source.width || 1;
+      const sh = source.videoHeight || source.naturalHeight || source.height || 1;
       let faceBox = null, landmarks = null;
+      const all = [];
       if (faces && faces.length) {
-        const sw = source.videoWidth || source.naturalWidth || source.width || 1;
-        const sh = source.videoHeight || source.naturalHeight || source.height || 1;
         let best = faces[0], bestArea = -1;
         faces.forEach((f) => {
           const a = Math.abs((f.bottomRight[0] - f.topLeft[0]) * (f.bottomRight[1] - f.topLeft[1]));
@@ -195,7 +196,32 @@
           // urutan BlazeFace: [mata kanan, mata kiri, hidung, mulut, telinga kanan, telinga kiri]
           landmarks = best.landmarks.map((p) => ({ x: clampN(p[0] / sw), y: clampN(p[1] / sh) }));
         }
+        faces.forEach((f) => {
+          const bx0 = clampN(Math.min(f.topLeft[0], f.bottomRight[0]) / sw);
+          const by0 = clampN(Math.min(f.topLeft[1], f.bottomRight[1]) / sh);
+          const bx1 = clampN(Math.max(f.topLeft[0], f.bottomRight[0]) / sw);
+          const by1 = clampN(Math.max(f.topLeft[1], f.bottomRight[1]) / sh);
+          if (bx1 - bx0 > 0.05 && by1 - by0 > 0.05) {
+            all.push({ x0: bx0, y0: by0, x1: bx1, y1: by1, landmarks: (f.landmarks || []).map((p) => ({ x: clampN(p[0] / sw), y: clampN(p[1] / sh) })) });
+          }
+        });
       }
+      return { faceBox, landmarks, all };
+    },
+
+    /* Analisis gambar: deteksi wajah + klasifikasi adegan/pakaian.
+       source: HTMLImageElement | HTMLCanvasElement | dataURL */
+    async analyze(source) {
+      const ok = await this.ensure();
+      if (!ok) return { available: false, error: this.error || 'Model AI tidak dapat dimuat', engine: 'none' };
+      const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      let faces = [], preds = [];
+      try { faces = await this._blazeface.estimateFaces(source, false); } catch (e) { faces = []; }
+      try { preds = await this._classify(source, 8); } catch (e) { preds = []; }
+      const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+      const info = this._faceInfo(faces, source);
+      const faceBox = info.faceBox, landmarks = info.landmarks;
 
       const labels = preds.map((p) => ({ className: p.className, probability: +Number(p.probability).toFixed(4) }));
       const styleVotes = {};

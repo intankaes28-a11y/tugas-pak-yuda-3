@@ -65,28 +65,34 @@ figcaption { font-size: 7.4pt; color: #5a6880; margin-top: 0.8mm; font-style: it
 .pill { font-size: 7.6pt; background: #eef2f8; border-radius: 99px; padding: 0.7mm 2.2mm; color: #33445f; }
 .pill b { color: #0b1f3a; }
 .note { font-size: 7.8pt; color: #5a6880; margin-top: 1.6mm; }
-/* Halaman laporan (bukan halaman screenshot): tipografi sedikit lebih rapat agar seluruh konten (termasuk Virtual Try-On) muat dalam 5 halaman */
-.page:not(.shot-page) { font-size: 7.95pt; line-height: 1.23; }
-.page:not(.shot-page) h1 { font-size: 12.4pt; margin-bottom: 1.2mm; }
-.page:not(.shot-page) h2 { font-size: 8.9pt; margin: 2mm 0 0.8mm 0; }
-.page:not(.shot-page) p { margin-bottom: 1.05mm; }
-.page:not(.shot-page) table { font-size: 6.85pt; line-height: 1.2; margin: 0.8mm 0 1.4mm 0; }
-.page:not(.shot-page) th { padding: 0.7mm 1.3mm; }
-.page:not(.shot-page) td { padding: 0.6mm 1.3mm; }
-.page:not(.shot-page) .box { padding: 1.2mm 2.2mm; margin: 1mm 0 1.4mm 0; }
-.page:not(.shot-page) .box b.t { font-size: 8.5pt; margin-bottom: 0.6mm; }
-.page:not(.shot-page) .flow { font-size: 6.8pt; gap: 0.7mm; margin: 0.6mm 0 1.2mm 0; }
-.page:not(.shot-page) .note { font-size: 7.3pt; margin-top: 1.1mm; }
-.page:not(.shot-page) .pill-row { margin: 0.8mm 0 1.4mm 0; }
-.page:not(.shot-page) .kicker { margin-bottom: 0.7mm; }
-/* Halaman 4-5 laporan: sedikit lebih rapat agar tabel kendala & kesimpulan tidak menabrak footer */
-.page.tight { font-size: 7.6pt; line-height: 1.2; }
-.page.tight table { font-size: 6.5pt; line-height: 1.17; }
-.page.tight td { padding: 0.5mm 1.2mm; }
-.page.tight th { padding: 0.6mm 1.2mm; }
-.page.tight h2 { margin: 1.6mm 0 0.7mm 0; }
-.page.tight .box { padding: 0.9mm 2mm; margin: 0.8mm 0 1.1mm 0; }
-.page.tight p { margin-bottom: 0.85mm; }
+/* Halaman laporan (bukan halaman screenshot): tipografi lebih rapat + margin lebih sempit agar seluruh konten (termasuk Virtual Try-On & validasi penutup rambut) muat dalam 5 halaman tanpa menabrak footer */
+.page:not(.shot-page) { padding: 10mm 13mm 11mm 13mm; font-size: 7.25pt; line-height: 1.17; }
+.page:not(.shot-page) h1 { font-size: 11.2pt; margin-bottom: 1mm; }
+.page:not(.shot-page) h2 { font-size: 8.1pt; margin: 1.6mm 0 0.65mm 0; }
+.page:not(.shot-page) p { margin-bottom: 0.85mm; }
+.page:not(.shot-page) table { font-size: 6.15pt; line-height: 1.13; margin: 0.6mm 0 1.1mm 0; }
+.page:not(.shot-page) th { padding: 0.5mm 1.1mm; }
+.page:not(.shot-page) td { padding: 0.45mm 1.1mm; }
+.page:not(.shot-page) .box { padding: 0.9mm 2mm; margin: 0.8mm 0 1.1mm 0; }
+.page:not(.shot-page) .box b.t { font-size: 8pt; margin-bottom: 0.5mm; }
+.page:not(.shot-page) .flow { font-size: 6.25pt; gap: 0.55mm; margin: 0.5mm 0 0.9mm 0; }
+.page:not(.shot-page) .flow span { padding: 0.5mm 1.1mm; line-height: 1.16; }
+.page:not(.shot-page) .note { font-size: 6.7pt; margin-top: 0.8mm; }
+.page:not(.shot-page) .pill-row { margin: 0.6mm 0 1mm 0; }
+.page:not(.shot-page) .kicker { margin-bottom: 0.5mm; font-size: 7pt; }
+.page:not(.shot-page) code { font-size: 6.8pt; }
+.page:not(.shot-page) ul, .page:not(.shot-page) ol { margin-bottom: 0.9mm; }
+.page:not(.shot-page) li { margin-bottom: 0.25mm; }
+/* Halaman 4-5 laporan: lebih rapat lagi agar tabel kendala & kesimpulan tidak menabrak footer */
+.page.tight { font-size: 7.1pt; line-height: 1.15; padding-top: 9mm; padding-bottom: 10mm; }
+.page.tight table { font-size: 6.05pt; line-height: 1.11; margin: 0.5mm 0 0.95mm 0; }
+.page.tight td { padding: 0.4mm 1mm; }
+.page.tight th { padding: 0.45mm 1mm; }
+.page.tight h2 { margin: 1.3mm 0 0.55mm 0; }
+.page.tight .box { padding: 0.8mm 1.8mm; margin: 0.6mm 0 0.9mm 0; }
+.page.tight p { margin-bottom: 0.7mm; }
+.page.tight .flow { font-size: 6pt; }
+.page.tight .note { font-size: 6.4pt; }
 
 
 

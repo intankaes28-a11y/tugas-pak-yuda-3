@@ -8,8 +8,11 @@
    2. Memanggil penyedia AI editor gambar pilihan pengguna (Google Gemini /
       OpenAI / OpenRouter) memakai API key milik pengguna yang disimpan lokal
       di browser (localStorage). Tidak ada server perantara Dyson AI StyleMatch.
-   3. Menyediakan mode manual: prompt disalin lalu ditempel sendiri oleh
-      pengguna di Gemini/ChatGPT bersama fotonya (tanpa API key).
+   3. Menyusun pratinjau lokal di browser TANPA API key: rambut dari foto referensi
+      hairstyle dipindahkan ke foto pengguna dengan kanvas (selaras landmark wajah),
+      sehingga hasil langsung tampil tanpa perlu menyalin prompt ke Gemini.
+   4. Menyediakan mode manual: prompt disalin lalu ditempel sendiri oleh
+      pengguna di Gemini/ChatGPT bersama fotonya (opsional, sekunder).
    ========================================================= */
 (function (global) {
   'use strict';
@@ -324,6 +327,453 @@
   }
   generate._fetch = null; // dapat diganti untuk pengujian
 
+  /* ================= Try-on lokal di browser (tanpa API key) =================
+     "Transplant" rambut dari foto referensi hairstyle ke foto pengguna:
+       1. Wajah pengguna & wajah referensi dideteksi BlazeFace (kotak + landmark mata).
+       2. Transformasi similaritas (geser, skala, rotasi) menyelaraskan kedua mata pengguna
+          dengan mata referensi sehingga posisi rambut jatuh di kepala pengguna.
+       3. Masker rambut referensi diekstrak via flood fill warna rambut dari mahkota,
+          dengan oval wajah (alis, mata, hidung, mulut, dagu) dilindungi.
+       4. Warna rambut referensi digeser ke warna rambut pengguna (variasi terang-gelap dijaga).
+       5. Rambut lama pengguna yang tidak tertutup gaya baru dihapus dengan inpainting
+          difusi sederhana pada grid kecil.
+     Hasil berupa pratinjau lokal (simulasi, bukan hasil AI generatif) dan dibuat sepenuhnya
+     di browser — tidak ada foto yang dikirim ke mana pun. */
+  function loadImg(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Gambar tidak dapat dimuat.'));
+      img.src = url;
+    });
+  }
+  function hsvOf(r, g, b) {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), ch = mx - mn;
+    const s = mx ? ch / mx : 0;
+    let h = 0;
+    if (ch) {
+      if (mx === r) h = ((g - b) / ch) % 6;
+      else if (mx === g) h = (b - r) / ch + 2;
+      else h = (r - g) / ch + 4;
+      h *= 60; if (h < 0) h += 360;
+    }
+    return [h, s, mx];
+  }
+  function hairToneLike(r, g, b) {
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b, hs = hsvOf(r, g, b), h = hs[0], s = hs[1];
+    if (lum < 92 && (s < 0.42 || (h >= 5 && h <= 52 && s < 0.78))) return true; // hitam / cokelat tua
+    if (s >= 0.20 && h >= 6 && h <= 55 && lum >= 25 && lum < 215) return true; // cokelat / pirang / auburn
+    return false;
+  }
+  function isSkinYC(r, g, b) {
+    const y = 0.299 * r + 0.587 * g + 0.114 * b;
+    const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+    const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+    return y > 34 && cb >= 72 && cb <= 134 && cr >= 130 && cr <= 192 && r >= g && (r - b) >= 14 && (cr - cb) >= 16;
+  }
+  function isWarm(r, g, b) {
+    const y = 0.299 * r + 0.587 * g + 0.114 * b;
+    return y > 38 && r > g && g >= b - 4 && (r - b) >= 12 && (r - b) <= 130;
+  }
+  function medianOf(arr) {
+    const a = arr.slice().sort((x, y) => x - y);
+    return a.length ? a[Math.floor(a.length / 2)] : 0;
+  }
+  function colorDist(p, q) { return Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]); }
+
+  function gridFrom(cv, gw, gh) {
+    const c = document.createElement('canvas'); c.width = gw; c.height = gh;
+    const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, gw, gh); x.drawImage(cv, 0, 0, gw, gh);
+    return x.getImageData(0, 0, gw, gh);
+  }
+
+  const LEN_EXTENT = { short: 0.5, medium: 1.2, long: 2.2, user: 2.8 };
+
+  /* Ekstrak masker rambut dari citra grid kecil di sekitar kotak wajah. */
+  function analyzeHair(data, gw, gh, box, lenKey) {
+    const x0 = box.x0 * gw, x1 = box.x1 * gw, y0 = box.y0 * gh, y1 = box.y1 * gh;
+    const fw = Math.max(4, x1 - x0), fh = Math.max(4, y1 - y0), cx = (x0 + x1) / 2;
+    // oval wajah yang dilindungi (alis..dagu); nilai <= 1 berarti di dalam wajah.
+    // Sisi dibuat cukup sempit (0.43 fw) karena kotak wajah BlazeFace pada foto 3/4 bisa
+    // mencakup rambut di samping wajah — rambut itu harus tetap masuk masker.
+    const oval = (px, py) => { const dx = (px - cx) / (0.43 * fw), dy = (py - (y0 + 0.60 * fh)) / (0.48 * fh); return dx * dx + dy * dy; };
+    const px = (x, y) => { const i = (y * gw + x) * 4; return [data[i], data[i + 1], data[i + 2]]; };
+    const corners = [[1, 1], [gw - 2, 1], [1, gh - 2], [gw - 2, gh - 2]];
+    let br = 0, bgc = 0, bb = 0;
+    corners.forEach((c) => { const p = px(c[0], c[1]); br += p[0]; bgc += p[1]; bb += p[2]; });
+    const bgRef = [br / 4, bgc / 4, bb / 4];
+    const nearBg = (p) => colorDist(p, bgRef) < 44;
+    // 1. Warna kulit acuan dari tengah wajah
+    const facePx = [];
+    for (let y = Math.round(y0 + fh * 0.38); y < Math.round(y1 - fh * 0.18); y++) {
+      for (let x = Math.round(x0 + fw * 0.30); x < Math.round(x1 - fw * 0.30); x++) {
+        if (x >= 0 && x < gw && y >= 0 && y < gh) facePx.push(px(x, y));
+      }
+    }
+    let cand = facePx.filter((p) => isSkinYC(p[0], p[1], p[2]));
+    if (cand.length < facePx.length * 0.08) cand = facePx.filter((p) => isWarm(p[0], p[1], p[2]));
+    const skinRef = cand.length >= Math.max(3, facePx.length * 0.06) ? [0, 1, 2].map((k) => medianOf(cand.map((p) => p[k]))) : null;
+    // 2. Warna rambut acuan dari area mahkota (di atas dahi)
+    const crown = [];
+    for (let y = Math.round(y0 - fh * 0.42); y < Math.round(y0 - fh * 0.10); y++) {
+      for (let x = Math.round(x0 + fw * 0.22); x < Math.round(x1 - fw * 0.22); x++) {
+        if (x >= 0 && x < gw && y >= 0 && y < gh) crown.push(px(x, y));
+      }
+    }
+    const faceTone = (p) => (skinRef ? colorDist(p, skinRef) < 58 : isSkinYC(p[0], p[1], p[2]));
+    let crownHair = crown.filter((p) => !faceTone(p) && !nearBg(p) && hairToneLike(p[0], p[1], p[2]));
+    if (crownHair.length < 4) crownHair = crown.filter((p) => !faceTone(p) && !nearBg(p));
+    const hairColor = crownHair.length >= 4 ? [0, 1, 2].map((k) => medianOf(crownHair.map((p) => p[k]))) : null;
+    // 1b. Warna kulit leher (sering lebih gelap/bayangan dari wajah) agar flood fill tidak bocor ke baju
+    const neckPx = [];
+    for (let y = Math.round(y1 + fh * 0.04); y < Math.min(gh, Math.round(y1 + fh * 0.30)); y++) {
+      for (let x = Math.round(cx - fw * 0.24); x < Math.round(cx + fw * 0.24); x++) {
+        if (x < 0 || x >= gw) continue;
+        const p = px(x, y);
+        if (!isSkinYC(p[0], p[1], p[2])) continue;
+        // jangan sampai ujung rambut berwarna cokelat yang kebetulan lolos isSkinYC ikut jadi acuan "kulit leher"
+        if (hairColor && colorDist(p, hairColor) < 120) continue;
+        if (skinRef && colorDist(p, skinRef) > 150) continue;
+        neckPx.push(p);
+      }
+    }
+    const neckRef = neckPx.length >= 6 ? [0, 1, 2].map((k) => medianOf(neckPx.map((p) => p[k]))) : null;
+    const isSkin = (p) => {
+      if (skinRef && colorDist(p, skinRef) < 72) return true;
+      if (neckRef && colorDist(p, neckRef) < 64) return true;
+      if (!skinRef && !neckRef) return isSkinYC(p[0], p[1], p[2]);
+      return false;
+    };
+    const raw = new Uint8Array(gw * gh);
+    const base = { raw: raw, mask: new Float32Array(gw * gh), hairColor: hairColor, skinRef: skinRef, neckRef: neckRef, bgRef: bgRef, x0: x0, x1: x1, y0: y0, y1: y1, fw: fw, fh: fh, cx: cx, gw: gw, gh: gh };
+    if (!hairColor) return base;
+    const THR = 140;
+    const xMin = Math.max(0, Math.floor(x0 - 1.15 * fw)), xMax = Math.min(gw - 1, Math.ceil(x1 + 1.15 * fw));
+    const ext = LEN_EXTENT[lenKey] !== undefined ? LEN_EXTENT[lenKey] : 1.2;
+    const yMaxB = Math.min(gh - 1, Math.floor(y1 + ext * fh));
+    const yMin = Math.max(0, Math.floor(y0 - 0.85 * fh));
+    const widthLimit = (lenKey === 'user' ? 1.12 : 1.0) * fw;
+    // amplop kepala bagian atas: mencegah ban/gumpalan gelap di latar (mis. vignette) ikut terambil
+    const crownCy = y0 + 0.45 * fh, crownRx = 0.82 * fw, crownRy = 1.25 * fh;
+    const okHair = (x, y) => {
+      if (x < xMin || x > xMax || y < yMin || y > yMaxB) return false;
+      if (y < y0) {
+        const ex = (x + 0.5 - cx) / crownRx, ey = (y + 0.5 - crownCy) / crownRy;
+        if (ex * ex + ey * ey > 1) return false;
+      }
+      if (y > y1 && Math.abs(x + 0.5 - cx) > widthLimit) return false; // batasi rambut jatuh agar tidak menempel ke baju
+      if (oval(x + 0.5, y + 0.5) <= 1.0) return false;
+      const p = px(x, y);
+      if (isSkin(p) || nearBg(p)) return false;
+      // dekat warna rambut acuan ATAU berona rambut (menangkap highlight terang / bayangan gelap)
+      return colorDist(p, hairColor) < THR || hairToneLike(p[0], p[1], p[2]);
+    };
+    // 3. Flood fill dari benih di mahkota
+    const stack = [];
+    for (let y = Math.max(yMin, Math.round(y0 - fh * 0.5)); y < Math.min(yMaxB + 1, Math.round(y0 - fh * 0.04)); y++) {
+      for (let x = Math.max(xMin, Math.round(x0 + fw * 0.16)); x < Math.min(xMax + 1, Math.round(x1 - fw * 0.16)); x++) {
+        if (okHair(x, y) && !raw[y * gw + x]) { raw[y * gw + x] = 1; stack.push(x, y); }
+      }
+    }
+    if (!stack.length) {
+      for (let y = Math.max(yMin, Math.round(y0 - fh * 0.75)); y < Math.round(y0); y++) {
+        for (let x = xMin; x <= xMax; x++) { if (okHair(x, y) && !raw[y * gw + x]) { raw[y * gw + x] = 1; stack.push(x, y); } }
+      }
+    }
+    while (stack.length) {
+      const y = stack.pop(), x = stack.pop();
+      const nb = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]];
+      for (let k = 0; k < 4; k++) {
+        const nx = nb[k][0], ny = nb[k][1];
+        if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+        const idx = ny * gw + nx;
+        if (raw[idx]) continue;
+        if (okHair(nx, ny)) { raw[idx] = 1; stack.push(nx, ny); }
+      }
+    }
+    // 4. Isi lubang highlight kecil yang dikelilingi rambut
+    for (let pass = 0; pass < 2; pass++) {
+      const add = [];
+      for (let y = yMin; y <= yMaxB; y++) {
+        for (let x = xMin; x <= xMax; x++) {
+          const idx = y * gw + x;
+          if (raw[idx]) continue;
+          if (oval(x + 0.5, y + 0.5) <= 1.02) continue;
+          if (y > y1 && Math.abs(x + 0.5 - cx) > widthLimit) continue;
+          const p = px(x, y);
+          if (isSkin(p) || nearBg(p)) continue;
+          if (colorDist(p, hairColor) >= THR * 1.7 && !hairToneLike(p[0], p[1], p[2])) continue;
+          let cnt = 0;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx, yy = y + dy;
+            if (xx >= 0 && yy >= 0 && xx < gw && yy < gh && raw[yy * gw + xx]) cnt++;
+          }
+          if (cnt >= 5) add.push(idx);
+        }
+      }
+      for (let k = 0; k < add.length; k++) raw[add[k]] = 1;
+    }
+    // 5. Haluskan tepi masker (blur 3x3 dua kali) untuk batas rambut yang lembut
+    let a = new Float32Array(gw * gh), b = new Float32Array(gw * gh);
+    for (let i = 0; i < raw.length; i++) a[i] = raw[i];
+    for (let pass = 0; pass < 2; pass++) {
+      for (let y = 0; y < gh; y++) {
+        for (let x = 0; x < gw; x++) {
+          let s = 0, wsum = 0;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx, yy = y + dy;
+            if (xx < 0 || yy < 0 || xx >= gw || yy >= gh) continue;
+            const wt = (dx === 0 && dy === 0) ? 4 : ((dx === 0 || dy === 0) ? 2 : 1);
+            s += a[yy * gw + xx] * wt; wsum += wt;
+          }
+          b[y * gw + x] = s / wsum;
+        }
+      }
+      const t = a; a = b; b = t;
+    }
+    base.mask = a;
+    return base;
+  }
+
+  function sampleMask(mask, gw, gh, nx, ny) {
+    const gx = nx * gw - 0.5, gy = ny * gh - 0.5;
+    if (gx < -1 || gy < -1 || gx > gw || gy > gh) return 0;
+    const ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
+    const xa = Math.max(0, Math.min(gw - 1, ix)), xb = Math.max(0, Math.min(gw - 1, ix + 1));
+    const ya = Math.max(0, Math.min(gh - 1, iy)), yb = Math.max(0, Math.min(gh - 1, iy + 1));
+    const top = mask[ya * gw + xa] * (1 - fx) + mask[ya * gw + xb] * fx;
+    const bot = mask[yb * gw + xa] * (1 - fx) + mask[yb * gw + xb] * fx;
+    return top * (1 - fy) + bot * fy;
+  }
+
+  /* Pratinjau lokal tanpa API key. opts: { imageDataUrl, referenceUrl, face, targetHairLength } */
+  async function localPreview(opts) {
+    opts = opts || {};
+    const now = () => (global.performance && global.performance.now ? global.performance.now() : Date.now());
+    const t0 = now();
+    if (!opts.imageDataUrl) return { ok: false, reason: 'no-photo', message: 'Belum ada foto. Unggah foto terlebih dahulu.' };
+    if (!opts.referenceUrl) return { ok: false, reason: 'no-ref', message: 'Foto referensi gaya tidak ditemukan.' };
+    if (typeof document === 'undefined') return { ok: false, reason: 'no-dom', message: 'Browser tidak mendukung kanvas.' };
+    let userImg, refImg;
+    try { userImg = await loadImg(opts.imageDataUrl); } catch (e) { return { ok: false, reason: 'no-photo', message: 'Foto tidak dapat dimuat untuk try-on.' }; }
+    try { refImg = await loadImg(opts.referenceUrl); } catch (e) { return { ok: false, reason: 'no-ref', message: 'Foto referensi gaya tidak dapat dimuat.' }; }
+    const uNatW = userImg.naturalWidth || userImg.width || 1, uNatH = userImg.naturalHeight || userImg.height || 1;
+    const rNatW = refImg.naturalWidth || refImg.width || 1, rNatH = refImg.naturalHeight || refImg.height || 1;
+    const MAX = 768;
+    const us = Math.min(1, MAX / Math.max(uNatW, uNatH));
+    const w = Math.max(8, Math.round(uNatW * us)), h = Math.max(8, Math.round(uNatH * us));
+    const userCv = document.createElement('canvas'); userCv.width = w; userCv.height = h;
+    const uctx = userCv.getContext('2d'); uctx.fillStyle = '#ffffff'; uctx.fillRect(0, 0, w, h); uctx.drawImage(userImg, 0, 0, w, h);
+    const rs = Math.min(1, 512 / Math.max(rNatW, rNatH));
+    const rw = Math.max(8, Math.round(rNatW * rs)), rh = Math.max(8, Math.round(rNatH * rs));
+    const refCv = document.createElement('canvas'); refCv.width = rw; refCv.height = rh;
+    const rctx = refCv.getContext('2d'); rctx.fillStyle = '#ffffff'; rctx.fillRect(0, 0, rw, rh); rctx.drawImage(refImg, 0, 0, rw, rh);
+
+    // Wajah: pakai hasil deteksi yang tersimpan (foto pengguna) atau deteksi ulang via BlazeFace
+    const det = async (cv) => {
+      if (!(global.AI && global.AI.detectFaces)) return null;
+      try { return await global.AI.detectFaces(cv); } catch (e) { return null; }
+    };
+    let faceU = (opts.face && opts.face.faceBox) ? { faceBox: opts.face.faceBox, landmarks: opts.face.landmarks || null } : null;
+    if (!faceU) faceU = await det(userCv);
+    if (!faceU || !faceU.faceBox) return { ok: false, reason: 'no-face-user', message: 'Wajah tidak terdeteksi pada foto Anda, sehingga pratinjau lokal tidak dapat disusun. Gunakan foto wajah yang lebih jelas, atau tambahkan API key untuk hasil AI generatif.' };
+    const faceR = await det(refCv);
+    if (!faceR || !faceR.faceBox) return { ok: false, reason: 'no-face-ref', message: 'Wajah pada foto referensi gaya tidak terdeteksi. Coba gaya lain atau tambahkan API key.' };
+
+    const rdata = rctx.getImageData(0, 0, rw, rh).data;
+    const udata = uctx.getImageData(0, 0, w, h).data;
+    const rK = Math.min(1, 200 / Math.max(rw, rh)), rGW = Math.max(8, Math.round(rw * rK)), rGH = Math.max(8, Math.round(rh * rK));
+    const uK = Math.min(1, 200 / Math.max(w, h)), uGW = Math.max(8, Math.round(w * uK)), uGH = Math.max(8, Math.round(h * uK));
+    const rGrid = gridFrom(refCv, rGW, rGH), uGrid = gridFrom(userCv, uGW, uGH);
+    const targetLen = (opts.targetHairLength === 'long' || opts.targetHairLength === 'medium') ? opts.targetHairLength : 'short';
+    const rA = analyzeHair(rGrid.data, rGW, rGH, faceR.faceBox, targetLen);
+    const uA = analyzeHair(uGrid.data, uGW, uGH, faceU.faceBox, 'user');
+    let rArea = 0; for (let i = 0; i < rA.raw.length; i++) rArea += rA.raw[i];
+    if (!rA.hairColor || rArea < rGW * rGH * 0.004) {
+      return { ok: false, reason: 'hair-not-detected', message: 'Rambut pada foto referensi gaya tidak dapat dipisahkan dari latar. Coba gaya lain atau tambahkan API key.' };
+    }
+
+    // Transformasi similaritas: mata pengguna <-> mata referensi
+    const eyeOf = (f, iw, ih) => {
+      const l = (f.landmarks && f.landmarks.length >= 2) ? f.landmarks : null;
+      if (l) return { x: ((l[0].x + l[1].x) / 2) * iw, y: ((l[0].y + l[1].y) / 2) * ih, dx: (l[1].x - l[0].x) * iw, dy: (l[1].y - l[0].y) * ih };
+      const b = f.faceBox;
+      return { x: ((b.x0 + b.x1) / 2) * iw, y: (b.y0 + 0.40 * (b.y1 - b.y0)) * ih, dx: (b.x1 - b.x0) * iw * 0.45, dy: 0 };
+    };
+    const eU = eyeOf(faceU, w, h), eR = eyeOf(faceR, rw, rh);
+    const lenU = Math.hypot(eU.dx, eU.dy), lenR = Math.hypot(eR.dx, eR.dy);
+    if (lenU < 2 || lenR < 2) return { ok: false, reason: 'face-too-small', message: 'Wajah terlalu kecil untuk menyusun pratinjau lokal. Gunakan foto wajah yang lebih dekat.' };
+    // Skala dari tinggi kotak wajah (lebih stabil antar sudut pandang daripada jarak mata),
+    // rotasi & posisi dari garis mata.
+    const fhUpx = (faceU.faceBox.y1 - faceU.faceBox.y0) * h, fhRpx = (faceR.faceBox.y1 - faceR.faceBox.y0) * rh;
+    const scale = Math.max(0.12, Math.min(8, (fhUpx > 4 && fhRpx > 4) ? (fhUpx / fhRpx) : (lenU / lenR)));
+    const rot = Math.atan2(eU.dy, eU.dx) - Math.atan2(eR.dy, eR.dx);
+    const cs = Math.cos(rot), sn = Math.sin(rot);
+    const inv = (ux, uy) => { const dx = ux - eU.x, dy = uy - eU.y; return { x: eR.x + (cs * dx + sn * dy) / scale, y: eR.y + (-sn * dx + cs * dy) / scale }; };
+
+    // Warna rambut pengguna (tint) & area rambut lama yang perlu dihapus
+    const tint = [0, 0, 0];
+    if (uA.hairColor && rA.hairColor) for (let k = 0; k < 3; k++) tint[k] = uA.hairColor[k] - rA.hairColor[k];
+    const fwU = uA.fw, fhU = uA.fh, cxU = uA.cx, cyU = uA.y0 + 0.60 * fhU, rxU = 0.46 * fwU, ryU = 0.50 * fhU;
+    const uSkin = uA.skinRef;
+    // faktor 0..1: 1 = boleh ditimpa rambut, 0 = dilindungi (wajah/kulit di sekitar wajah pengguna)
+    const protectAt = (x, y, r, g, b, pd) => {
+      if (pd <= 0.82) return 0;
+      let p = pd >= 1.04 ? 1 : (pd - 0.82) / 0.22;
+      if (uSkin && p > 0 && pd < 5.5) {
+        const ds = Math.abs(r - uSkin[0]) + Math.abs(g - uSkin[1]) + Math.abs(b - uSkin[2]);
+        if (ds < 62) p *= ds <= 40 ? 0 : (ds - 40) / 22;
+      }
+      return p;
+    };
+    const n = uGW * uGH;
+    const cover = new Float32Array(n);
+    for (let gy = 0; gy < uGH; gy++) {
+      for (let gx = 0; gx < uGW; gx++) {
+        const q = inv((gx + 0.5) / uGW * w, (gy + 0.5) / uGH * h);
+        cover[gy * uGW + gx] = sampleMask(rA.mask, rGW, rGH, q.x / rw, q.y / rh);
+      }
+    }
+    const brk = new Uint8Array(n), remW = new Float32Array(n);
+    let brkCount = 0;
+    if (uA.hairColor) {
+      for (let gy = 0; gy < uGH; gy++) {
+        for (let gx = 0; gx < uGW; gx++) {
+          const i = gy * uGW + gx, oldM = uA.mask[i];
+          if (oldM < 0.30) continue;
+          const dxo = (gx + 0.5 - cxU) / (rxU * 1.04), dyo = (gy + 0.5 - cyU) / (ryU * 1.04);
+          if (dxo * dxo + dyo * dyo <= 1) continue;
+          if (cover[i] < 0.8) { brk[i] = 1; brkCount++; }
+          remW[i] = oldM * Math.max(0, Math.min(1, (0.85 - cover[i]) / 0.55));
+        }
+      }
+    }
+    // Isi area rambut lama yang dihapus dengan warna latar di sekitarnya (penyebaran BFS dari
+    // piksel latar terdekat di tepi area hapus; kulit tidak dipakai sebagai sumber), lalu dihaluskan.
+    let fill = null;
+    if (brkCount) {
+      const nG = uGW * uGH;
+      fill = new Float32Array(nG * 3);
+      for (let i = 0; i < nG; i++) { fill[i * 3] = uGrid.data[i * 4]; fill[i * 3 + 1] = uGrid.data[i * 4 + 1]; fill[i * 3 + 2] = uGrid.data[i * 4 + 2]; }
+      const srcOk = (i) => {
+        if (brk[i] || uA.raw[i]) return false;
+        const r = uGrid.data[i * 4], g = uGrid.data[i * 4 + 1], b = uGrid.data[i * 4 + 2];
+        if (isSkinYC(r, g, b)) return false; // kulit di tepi wajah bukan sumber warna latar
+        if (uA.skinRef && colorDist([r, g, b], uA.skinRef) < 70) return false;
+        return true;
+      };
+      const got = new Uint8Array(nG), queue = [];
+      for (let gy = 0; gy < uGH; gy++) {
+        for (let gx = 0; gx < uGW; gx++) {
+          const i = gy * uGW + gx;
+          if (!brk[i]) continue;
+          const nb = [[gx - 1, gy], [gx + 1, gy], [gx, gy - 1], [gx, gy + 1]];
+          let r = 0, g = 0, b = 0, c = 0;
+          for (let k = 0; k < 4; k++) {
+            const nx = nb[k][0], ny = nb[k][1];
+            if (nx < 0 || ny < 0 || nx >= uGW || ny >= uGH) continue;
+            const j = ny * uGW + nx;
+            if (srcOk(j)) { r += uGrid.data[j * 4]; g += uGrid.data[j * 4 + 1]; b += uGrid.data[j * 4 + 2]; c++; }
+          }
+          if (c) { fill[i * 3] = r / c; fill[i * 3 + 1] = g / c; fill[i * 3 + 2] = b / c; got[i] = 1; queue.push(i); }
+        }
+      }
+      for (let qi = 0; qi < queue.length; qi++) {
+        const i = queue[qi], gx = i % uGW, gy = (i - gx) / uGW;
+        const nb = [[gx - 1, gy], [gx + 1, gy], [gx, gy - 1], [gx, gy + 1]];
+        for (let k = 0; k < 4; k++) {
+          const nx = nb[k][0], ny = nb[k][1];
+          if (nx < 0 || ny < 0 || nx >= uGW || ny >= uGH) continue;
+          const j = ny * uGW + nx;
+          if (!brk[j] || got[j]) continue;
+          got[j] = 1; fill[j * 3] = fill[i * 3]; fill[j * 3 + 1] = fill[i * 3 + 1]; fill[j * 3 + 2] = fill[i * 3 + 2];
+          queue.push(j);
+        }
+      }
+      // sisa yang tidak terjangkau: pakai rata-rata latar
+      let ar = 0, ag = 0, ab = 0, ac = 0;
+      for (let i = 0; i < nG; i++) if (srcOk(i)) { ar += uGrid.data[i * 4]; ag += uGrid.data[i * 4 + 1]; ab += uGrid.data[i * 4 + 2]; ac++; }
+      if (ac) { ar /= ac; ag /= ac; ab /= ac; }
+      for (let i = 0; i < nG; i++) if (brk[i] && !got[i]) { fill[i * 3] = ar; fill[i * 3 + 1] = ag; fill[i * 3 + 2] = ab; }
+      for (let pass = 0; pass < 14; pass++) {
+        for (let gy = 1; gy < uGH - 1; gy++) {
+          for (let gx = 1; gx < uGW - 1; gx++) {
+            const i = gy * uGW + gx;
+            if (!brk[i]) continue;
+            let r = fill[i * 3] * 2, g = fill[i * 3 + 1] * 2, b = fill[i * 3 + 2] * 2, c = 2;
+            const nb = [i - 1, i + 1, i - uGW, i + uGW];
+            for (let k = 0; k < 4; k++) { const j = nb[k]; if (brk[j]) { r += fill[j * 3]; g += fill[j * 3 + 1]; b += fill[j * 3 + 2]; c++; } }
+            fill[i * 3] = r / c; fill[i * 3 + 1] = g / c; fill[i * 3 + 2] = b / c;
+          }
+        }
+      }
+    }
+
+    // Komposisi akhir pada resolusi foto (maks. 768 px)
+    const outCv = document.createElement('canvas'); outCv.width = w; outCv.height = h;
+    const octx = outCv.getContext('2d');
+    const outImg = octx.createImageData(w, h);
+    outImg.data.set(udata);
+    const od = outImg.data;
+    const sclX = w / uGW, sclY = h / uGH;
+    for (let y = 0; y < h; y++) {
+      const uy = y + 0.5;
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const dxo = ((x + 0.5) - cxU) / rxU, dyo = (uy - cyU) / ryU, pd = dxo * dxo + dyo * dyo;
+        // 1. Hapus rambut lama yang tidak tertutup gaya baru (inpainting)
+        if (fill) {
+          const gxu = (x + 0.5) / sclX - 0.5, gyu = uy / sclY - 0.5;
+          const ix = Math.floor(gxu), iy = Math.floor(gyu), fx = gxu - ix, fy = gyu - iy;
+          const ax = Math.max(0, Math.min(uGW - 1, ix)), bx = Math.max(0, Math.min(uGW - 1, ix + 1));
+          const ay = Math.max(0, Math.min(uGH - 1, iy)), by = Math.max(0, Math.min(uGH - 1, iy + 1));
+          const i00 = ay * uGW + ax, i10 = ay * uGW + bx, i01 = by * uGW + ax, i11 = by * uGW + bx;
+          const w00 = remW[i00] * (1 - fx) * (1 - fy), w10 = remW[i10] * fx * (1 - fy), w01 = remW[i01] * (1 - fx) * fy, w11 = remW[i11] * fx * fy;
+          const wsum = w00 + w10 + w01 + w11;
+          if (wsum > 0.02) {
+            const prot = pd <= 1.0 ? 0 : (pd >= 1.2 ? 1 : (pd - 1.0) / 0.2);
+            const a = Math.min(0.95, wsum * 0.95 * prot);
+            if (a > 0.01) {
+              const fr = (fill[i00 * 3] * w00 + fill[i10 * 3] * w10 + fill[i01 * 3] * w01 + fill[i11 * 3] * w11) / wsum;
+              const fg = (fill[i00 * 3 + 1] * w00 + fill[i10 * 3 + 1] * w10 + fill[i01 * 3 + 1] * w01 + fill[i11 * 3 + 1] * w11) / wsum;
+              const fb = (fill[i00 * 3 + 2] * w00 + fill[i10 * 3 + 2] * w10 + fill[i01 * 3 + 2] * w01 + fill[i11 * 3 + 2] * w11) / wsum;
+              od[i] = udata[i] * (1 - a) + fr * a;
+              od[i + 1] = udata[i + 1] * (1 - a) + fg * a;
+              od[i + 2] = udata[i + 2] * (1 - a) + fb * a;
+            }
+          }
+        }
+        // 2. Pindahkan rambut referensi yang sudah diselaraskan & diwarnai
+        const dx = (x + 0.5) - eU.x, dy = uy - eU.y;
+        const rxp = eR.x + (cs * dx + sn * dy) / scale, ryp = eR.y + (-sn * dx + cs * dy) / scale;
+        if (rxp >= -1 && ryp >= -1 && rxp <= rw && ryp <= rh) {
+          const m = sampleMask(rA.mask, rGW, rGH, rxp / rw, ryp / rh);
+          if (m > 0.015) {
+            const prot = protectAt(x, y, udata[i], udata[i + 1], udata[i + 2], pd);
+            if (prot > 0) {
+              const sx = Math.max(0, Math.min(rw - 1, Math.round(rxp))), sy = Math.max(0, Math.min(rh - 1, Math.round(ryp)));
+              const si = (sy * rw + sx) * 4;
+              const rr = Math.max(0, Math.min(255, rdata[si] + tint[0]));
+              const rg = Math.max(0, Math.min(255, rdata[si + 1] + tint[1]));
+              const rb = Math.max(0, Math.min(255, rdata[si + 2] + tint[2]));
+              const a = Math.min(0.97, m * prot * 0.97);
+              od[i] = od[i] * (1 - a) + rr * a;
+              od[i + 1] = od[i + 1] * (1 - a) + rg * a;
+              od[i + 2] = od[i + 2] * (1 - a) + rb * a;
+            }
+          }
+        }
+      }
+    }
+    octx.putImageData(outImg, 0, 0);
+    let imageDataUrl;
+    try { imageDataUrl = outCv.toDataURL('image/jpeg', 0.9); } catch (e) { return { ok: false, reason: 'canvas-blocked', message: 'Browser memblokir pembacaan kanvas untuk pratinjau lokal.' }; }
+    return {
+      ok: true, imageDataUrl: imageDataUrl, ms: Math.round(now() - t0), method: 'local',
+      size: { width: w, height: h }, targetHairLength: targetLen, tinted: !!(uA.hairColor), removed: brkCount > 0
+    };
+  }
+
   const api = {
     STORAGE_KEY: STORAGE_KEY,
     PROVIDERS: PROVIDERS,
@@ -340,6 +790,7 @@
     getSettings: getSettings,
     saveSettings: saveSettings,
     generate: generate,
+    localPreview: localPreview,
     extractGeminiImage: extractGeminiImage,
     dataUrlParts: dataUrlParts,
     _fetch: null // dapat diganti untuk pengujian (mis. window.TryOn._fetch = stub)

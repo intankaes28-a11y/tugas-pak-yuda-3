@@ -130,6 +130,15 @@
     check('19 results: alasan bebas placeholder & menyebut data pengguna', cards.every((c) => { const t = c.querySelector('.reason-list').textContent; return !/\{name\}|\{colors\}|undefined/.test(t) && /Anda/i.test(t); }), cards.map((c) => c.querySelector('.reason-list').textContent.slice(0, 70)));
 
     /* ===== 6b. Virtual Try-On (Try On — edit hairstyle dengan AI) ===== */
+    // Foto sintetis e2e tidak punya wajah yang dikenali BlazeFace (model hanya dimuat di suite e2e-ai),
+    // jadi kompositor lokal di-stub di sini; kualitas komposit nyata diuji di e2e-ai.js & engine.test.html.
+    const realLocalPreview = window.TryOn.localPreview;
+    let lastLocalOpts = null;
+    window.TryOn.localPreview = async (opts) => {
+      lastLocalOpts = opts || {};
+      await sleep(60);
+      return { ok: true, imageDataUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', ms: 420, method: 'local', size: { width: 640, height: 640 }, targetHairLength: (opts && opts.targetHairLength) || 'short', tinted: true, removed: true };
+    };
     const tryonBtns = $$('.rec-card [data-action="tryon"]');
     check('19a results: tiap kartu punya tombol Try On — Coba di Foto Saya', tryonBtns.length === 3 && tryonBtns.every((b) => /Try On/.test(b.textContent) && b.dataset.id === b.closest('.rec-card').dataset.rec), tryonBtns.length);
     // Rekomendasi untuk foto sintetis (wanita) harus berisi hairstyle wanita
@@ -137,7 +146,8 @@
     check('19x results: rekomendasi mengikuti profil gender terdeteksi (wanita) - 3 kartu hairstyle wanita', recGenders.every((g) => g === 'female'), recGenders);
     const recName = cards[0].querySelector('h3').textContent.trim();
     await click(tryonBtns[0]);
-    await sleep(250);
+    // Tanpa API key, pratinjau lokal langsung disusun di browser; prompt muncul setelah selesai.
+    await waitFor(() => $('#tryonPrompt'), 6000);
     const tPrompt = $('#tryonPrompt');
     check('19b try-on: modal terbuka dengan foto Anda + prompt template berisi nama hairstyle + klausa gender & panjang rambut',
       !!$('#tryonModal.open') && !!$('#tryonDialog') && !!$('.tryon-pane img') && !!tPrompt && tPrompt.value.indexOf('Edit only the hairstyle of the person in the input photo to ' + recName + ' — ') === 0 && /Keep the person's exact facial identity, facial structure, skin texture, expression, makeup, eyeglasses or accessories, clothing, pose, lighting, and background completely unchanged\./.test(tPrompt.value) && /Ensure natural hairline blending, realistic hair strands, soft shadows on the forehead and neck, and photorealistic studio quality\./.test(tPrompt.value) && /The person is a woman: use a women's hairstyle only and never a men's haircut\./.test(tPrompt.value) && /(Keep the hair (long|medium|short)|Preserve the person's current hair length)/.test(tPrompt.value), tPrompt && tPrompt.value.slice(0, 160));
@@ -162,7 +172,11 @@
     localStorage.removeItem(window.TryOn.STORAGE_KEY);
     await click('#tryonDialog [data-action="tryon-generate"]');
     await sleep(200);
-    check('19d try-on: tanpa API key -> pesan jelas & tidak ada panggilan API', /API key belum diisi/.test(($('#tryonError') || {}).textContent || '') && fetchCalls === 0, { calls: fetchCalls, err: ($('#tryonError') || {}).textContent });
+    check('19d2 try-on: tanpa API key -> pratinjau lokal tampil langsung di browser (tanpa pesan error API key)',
+      /Pratinjau lokal/.test(($('.tryon-info') || {}).textContent || '') && ($('#tryonResultPane > img') || {}).src && $('#tryonResultPane > img').src.indexOf('data:image/jpeg;base64,') === 0 && !$('#tryonError') && !!$('#tryonDialog [data-action="tryon-download"]') && !!lastLocalOpts && /^assets\/hairstyles\/[a-z-]+\.jpg$/.test(lastLocalOpts.referenceUrl || '') && /^(short|medium|long)$/.test(lastLocalOpts.targetHairLength || '') && /Pratinjau lokal · tanpa API key/.test(($('.tryon-info') || {}).textContent || ''), { info: ($('.tryon-info') || {}).textContent, err: ($('#tryonError') || {}).textContent, opts: lastLocalOpts && { ref: lastLocalOpts.referenceUrl, len: lastLocalOpts.targetHairLength } });
+    await click('#tryonDialog [data-action="tryon-generate"]');
+    const localDone = await waitFor(() => /Pratinjau lokal/.test(($('.tryon-info') || {}).textContent || '') && $('#tryonResultPane > img') && !$('.tryon-busy'), 7000);
+    check('19d try-on: tanpa API key -> tombol utama menyusun pratinjau lokal (data:image/jpeg) & tidak ada panggilan API', !!localDone && fetchCalls === 0 && $('#tryonResultPane > img').src.indexOf('data:image/jpeg;base64,') === 0, { calls: fetchCalls, info: ($('.tryon-info') || {}).textContent });
     $('#tryonKey').value = 'AIza-test-key';
     $('#tryonKey').dispatchEvent(new Event('input', { bubbles: true }));
     check('19e try-on: API key tersimpan di localStorage & status berubah', /tersimpan/.test(($('#tryonKeyState') || {}).textContent || '') && window.TryOn.getSettings().keys.gemini === 'AIza-test-key');
@@ -315,11 +329,13 @@
     check('38b details: tombol Try On — Coba di Foto Saya tersedia', !!$('.detail-actions [data-action="tryon"]'));
     const detName = $('.detail-main h1').textContent.trim();
     await click('.detail-actions [data-action="tryon"]');
-    await sleep(220);
+    await waitFor(() => $('#tryonPrompt'), 6000);
     check('38c details: Try On membuka modal dengan nama hairstyle halaman detail, foto Anda & prompt template', $('#tryonModal').classList.contains('open') && $('#tryonTitle').textContent.indexOf(detName) !== -1 && !!$('.tryon-pane img') && /Edit only the hairstyle of the person in the input photo to /.test(($('#tryonPrompt') || {}).value || ''), { title: ($('#tryonTitle') || {}).textContent, detName: detName });
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await sleep(140);
     check('38d try-on: tombol Escape menutup modal & mengembalikan halaman detail', !$('#tryonModal').classList.contains('open') && !document.body.classList.contains('tryon-open') && !!$('.detail-layout'));
+    window.TryOn.localPreview = realLocalPreview;
+    check('38e try-on: kompositor lokal asli dipasang kembali setelah pengujian UI', window.TryOn.localPreview === realLocalPreview);
 
     /* ===== 11. Dyson Styling Tutorial ===== */
     await click('[data-action="view-tutorial"]');

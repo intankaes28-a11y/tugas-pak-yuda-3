@@ -18,3 +18,5 @@
 16. Google. (2026). *Gemini API &mdash; Image generation* (model `gemini-2.5-flash-image`, endpoint `generateContent`, `inline_data`). https://ai.google.dev/gemini-api/docs/image-generation (diakses 23 Desember 2026).
 17. OpenAI. (2026). *API Reference &mdash; Images* (model `gpt-image-1`, endpoint `/v1/images/edits`). https://platform.openai.com/docs/api-reference/images (diakses 23 Desember 2026).
 18. OpenRouter. (2026). *OpenRouter API Reference* (chat completions multimodal, `modalities: [image, text]`, model `google/gemini-2.5-flash-image`). https://openrouter.ai/docs (diakses 23 Desember 2026).
+
+*Catatan:* foto uji kalibrasi sementara (hijab/kerudung/topi dan variasi) diambil dari Wikimedia Commons untuk keperluan pengujian internal dan **tidak di-commit** ke repositori (`site/tests/_calib/` dihapus sebelum commit).

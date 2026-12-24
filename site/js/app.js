@@ -132,7 +132,7 @@
   /* ================= State ================= */
   const blankProfile = () => ({
     gender: '', genderConfidence: 0, genderSource: '', hairLength: '', hairLengthConfidence: 0, hairLengthSource: '',
-    auto: { gender: '', hairLength: '' }, signals: [], faces: 0, slot: ''
+    auto: { gender: '', hairLength: '' }, signals: [], faces: 0, slot: '', headCover: null
   });
   const freshState = () => ({
     analysisType: null,
@@ -140,8 +140,9 @@
     prefs: { gender: '', hairType: '', hairLength: '', occasion: '', stylePreference: '' },
     hairProfile: blankProfile(),
     analysis: null, rawAnalysis: null, recommendations: null,
-    currentHairstyle: null, feedback: {}, edited: false, analyzingError: null, catalogFilter: '', catalogGender: ''
+    currentHairstyle: null, feedback: {}, edited: false, analyzingError: null, analyzingInvalid: false, catalogFilter: '', catalogGender: ''
   });
+  const HEAD_COVER_MSG = 'Foto tidak valid: terdeteksi penutup rambut (hijab/kerudung/topi). Rambut asli tertutup kain sehingga gaya rambut tidak dapat dianalisis — gunakan foto tanpa penutup rambut.';
   let state = freshState();
   (function restoreSession() {
     const s = readSession(KEYS.sess, null);
@@ -184,8 +185,8 @@
     autoTimer = setTimeout(() => {
       autoTimer = null;
       if (cam || busyAnalyzing) return;
-      if (parseRoute().name !== 'upload' || !hasRequiredPhotos()) return;
-      state.analyzingError = null;
+      if (parseRoute().name !== 'upload' || !canAnalyzePhotos()) return;
+      state.analyzingError = null; state.analyzingInvalid = false;
       navigate('analyzing');
     }, AUTO_ANALYZE_DELAY);
   }
@@ -237,6 +238,9 @@
   }
   function slotKeys() { return slotMeta().map((s) => s.key); }
   function hasRequiredPhotos() { return slotKeys().every((k) => uploads[k] && uploads[k].imageData); }
+  function blockingIssuesOf(slot) { const u = uploads[slot]; return ((u && u.issues) || []).filter((is) => is && is.blocking); }
+  function hasBlockingIssues() { return slotKeys().some((k) => blockingIssuesOf(k).length > 0); }
+  function canAnalyzePhotos() { return hasRequiredPhotos() && !hasBlockingIssues(); }
 
   function fileToImage(file) {
     return new Promise((resolve, reject) => {
@@ -261,9 +265,11 @@
     return count ? skin / count : 0;
   }
 
-  function judgeQuality(img, slot, ai) {
+  function judgeQuality(img, slot, ai, headCover) {
     const issues = [];
     const f = Engine.imageFeatures(img);
+    // Validasi penutup rambut (hijab/kerudung/topi): foto tidak valid untuk analisis gaya rambut (memblokir).
+    if (headCover && headCover.covered) issues.push({ level: 'error', blocking: true, text: HEAD_COVER_MSG });
     if (f.avgLum < 0.2) issues.push({ level: 'warn', text: 'Foto terlihat gelap. Hasil analisis bisa kurang akurat — pertimbangkan foto yang lebih terang atau koreksi hasil analisis nanti.' });
     if (f.avgLum > 0.94 && f.lumStd < 0.07) issues.push({ level: 'warn', text: 'Foto tampak terlalu terang atau kosong. Pastikan objek terlihat jelas.' });
     if (f.lumStd < 0.045) issues.push({ level: 'warn', text: 'Foto kurang jelas (kontras rendah). Anda dapat mengunggah foto lain atau melanjutkan lalu mengoreksi hasil analisis.' });
@@ -324,10 +330,12 @@
 
     // Model AI (TensorFlow.js): MobileNet untuk sinyal gaya pakaian + BlazeFace untuk deteksi wajah
     const ai = await analyzeWithAI(cv);
+    // Validasi penutup rambut (hijab/kerudung/topi) dari piksel di sekitar kotak wajah
+    const headCover = Engine.detectHeadCover(imageData, ai);
 
     return {
       slot, dataUrl, name: file.name, size: file.size, width: img.naturalWidth, height: img.naturalHeight,
-      imageData, issues: judgeQuality(imageData, slot, ai), ai
+      imageData, issues: judgeQuality(imageData, slot, ai, headCover), ai, headCover
     };
   }
 
@@ -339,12 +347,18 @@
       const rec = await processFile(file, slot, opts);
       rec.source = opts.fromCamera ? 'camera' : 'upload';
       uploads[slot] = rec;
+      state.analyzingInvalid = false;
       track('upload_completed', { slot, source: rec.source });
+      if (rec.headCover && rec.headCover.covered) track('head_cover_detected', { slot, confidence: rec.headCover.confidence });
       render({ scroll: false });
       // Semua foto yang dibutuhkan sudah ada -> analisis otomatis & rekomendasi langsung tampil
       if (parseRoute().name === 'upload' && hasRequiredPhotos()) {
-        toast('Foto siap! Menganalisis gaya Anda…');
-        scheduleAutoAnalysis();
+        if (hasBlockingIssues()) {
+          toast('Foto tidak valid: terdeteksi penutup rambut (hijab/kerudung/topi). Gunakan foto tanpa penutup rambut.', 'warn');
+        } else {
+          toast('Foto siap! Menganalisis gaya Anda…');
+          scheduleAutoAnalysis();
+        }
       }
     } catch (err) {
       delete uploads[slot];
@@ -599,13 +613,22 @@
   async function runAnalysis() {
     if (busyAnalyzing) return;
     busyAnalyzing = true;
-    state.analyzingError = null;
+    state.analyzingError = null; state.analyzingInvalid = false;
     persist();
     try {
       setAnalysisDom(0, 22, 'Mengunggah foto…'); await sleep(650);
       setAnalysisDom(1, 58, 'Mendeteksi profil rambut & menganalisis foto…'); await sleep(800);
+      // Validasi penutup rambut (hijab/kerudung/topi): foto tidak valid -> analisis diblokir
+      if (hasBlockingIssues()) {
+        state.analyzingInvalid = true;
+        const err = new Error(HEAD_COVER_MSG); err.invalid = true; throw err;
+      }
       // Deteksi otomatis gender & panjang rambut (tanpa memilih Wanita/Pria lebih dulu)
       state.hairProfile = detectProfileFromUploads();
+      if (state.hairProfile.headCover && state.hairProfile.headCover.covered) {
+        state.analyzingInvalid = true;
+        const err = new Error(HEAD_COVER_MSG); err.invalid = true; throw err;
+      }
       track('hair_profile_detected', { gender: state.hairProfile.gender, hairLength: state.hairProfile.hairLength, source: state.hairProfile.genderSource });
       const analysis = computeAnalysis(); // dapat melempar error
       setAnalysisDom(2, 86, 'Menyusun rekomendasi & menyiapkan hasil try-on…'); await sleep(650);
@@ -625,8 +648,9 @@
     } catch (err) {
       busyAnalyzing = false;
       state.analyzingError = (err && err.message) || 'AI gagal menganalisis foto. Silakan coba lagi.';
+      state.analyzingInvalid = !!(err && err.invalid);
       persist();
-      track('analysis_failed');
+      track('analysis_failed', { invalid: state.analyzingInvalid });
       render({ scroll: false });
     }
   }
@@ -868,7 +892,7 @@
         <div>
           <span class="kicker">Langkah 2 · Choose Your Style</span>
           <h1>Pilih jenis analisis</h1>
-          <p>Tidak perlu memilih <b>Wanita</b> atau <b>Pria</b>—gender dan panjang rambut Anda dideteksi otomatis dari foto. Mesin memakai katalog yang sesuai: pengguna pria hanya menerima hairstyle pria, dan rambut panjang tidak akan diubah menjadi pendek (begitu pula sebaliknya). Setelah foto diunggah atau diambil dengan kamera, rekomendasi muncul dan rambut di foto Anda langsung diubah sesuai rekomendasi teratas.</p>
+          <p>Tidak perlu memilih <b>Wanita</b> atau <b>Pria</b>—gender dan panjang rambut Anda dideteksi otomatis dari foto. Mesin memakai katalog yang sesuai: pengguna pria hanya menerima hairstyle pria, dan rambut panjang tidak akan diubah menjadi pendek (begitu pula sebaliknya). Setelah foto diunggah atau diambil dengan kamera, rekomendasi muncul dan rambut di foto Anda langsung diubah sesuai rekomendasi teratas — tanpa API key sebagai pratinjau lokal di browser, atau lewat AI generatif bila API key tersimpan. Foto berhijab/penutup rambut ditolak karena rambut asli tidak terlihat.</p>
         </div>
       </div>
       ${stepsBar(0)}
@@ -891,7 +915,8 @@
     const type = state.analysisType;
     const slots = slotMeta();
     const single = slots.length === 1;
-    const ready = hasRequiredPhotos();
+    const blocked = hasBlockingIssues();
+    const ready = hasRequiredPhotos() && !blocked;
     const missingCount = slots.filter((s) => !uploads[s.key]).length;
 
     const renderSlot = (s) => {
@@ -899,16 +924,18 @@
       const err = lastErrors[s.key];
       if (up) {
         const issues = up.issues || [];
-        return `<div class="photo-card ${issues.length ? 'has-issue' : ''}">
+        const blockedSlot = issues.some((is) => is.blocking);
+        return `<div class="photo-card ${blockedSlot ? 'has-error' : (issues.length ? 'has-issue' : '')}">
           <div class="photo-preview">
             <img src="${up.dataUrl}" alt="Pratinjau ${esc(s.title)}">
             <button class="btn-icon remove" data-action="remove-photo" data-slot="${s.key}" aria-label="Hapus ${esc(s.title)}" title="Hapus foto">${I.trash}</button>
           </div>
           <div class="photo-meta">
             <div><strong>${esc(up.name)}</strong>${up.width}×${up.height} px · ${(up.size / 1024 / 1024).toFixed(2)} MB</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${up.source === 'camera' ? badge('Diambil dari kamera', 'badge-blue', I.camera) : ''}${badge('Format & ukuran valid', 'badge-green', I.check)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${up.source === 'camera' ? badge('Diambil dari kamera', 'badge-blue', I.camera) : ''}${blockedSlot ? badge('Foto tidak valid', 'badge-red', I.error) : badge('Format & ukuran valid', 'badge-green', I.check)}</div>
           </div>
-          ${issues.length ? `<ul class="issue-list">${issues.map((is) => `<li class="${is.level}">${I.warn}<span>${esc(is.text)}</span></li>`).join('')}</ul>` : ''}
+          ${issues.length ? `<ul class="issue-list">${issues.map((is) => `<li class="${is.level === 'error' ? 'err' : is.level}">${is.level === 'error' ? I.error : I.warn}<span>${esc(is.text)}</span></li>`).join('')}</ul>` : ''}
+          ${blockedSlot ? `<div style="margin-top:10px"><button type="button" class="btn btn-soft btn-sm" data-action="override-cover" data-slot="${s.key}">${I.refresh} Bukan penutup rambut — lanjutkan dengan foto ini</button></div>` : ''}
         </div>`;
       }
       return `<div>
@@ -955,16 +982,20 @@
             <li>Tanpa foto di galeri? Klik <strong>Ambil Foto dengan Kamera</strong> untuk memotret langsung dari webcam atau kamera perangkat Anda (izin kamera diperlukan).</li>
             <li>Analisis memakai model AI <strong>TensorFlow.js: MobileNet</strong> (label pakaian → 21 gaya outfit) + profil warna dan <strong>BlazeFace</strong> (deteksi wajah &amp; panjang rambut), berjalan di browser Anda.</li>
             <li><strong>Gender dan panjang rambut dideteksi otomatis</strong> dari foto: pengguna pria hanya mendapat hairstyle pria, rambut panjang tidak diubah menjadi pendek dan sebaliknya.</li>
+            <li><strong>Foto wajib tanpa penutup rambut</strong> (hijab, kerudung, topi, atau penutup kepala lain) agar gaya rambut dapat dianalisis. Foto dengan penutup rambut otomatis ditandai <strong>tidak valid</strong> dan tidak diproses.</li>
             <li>Foto diproses langsung di browser Anda dan tidak diunggah ke server.</li>
           </ul>
         </div>
+        ${blocked ? `<div class="note-banner" role="alert" style="margin-top:14px;background:#fff1f2;border-color:#ffd3d8;color:#8c1d2d">${I.error}<div><strong>Foto tidak valid — terdeteksi penutup rambut (hijab/kerudung/topi)</strong>Rambut yang tertutup kain tidak dapat dianalisis. Hapus foto tersebut lalu unggah foto tanpa penutup rambut. Bila deteksi keliru (mis. bukan penutup rambut), gunakan tombol <em>Bukan penutup rambut — lanjutkan dengan foto ini</em> pada kartu foto.</div></div>` : ''}
         <div class="action-bar">
           <a class="link-back" href="#/style">${I.arrowLeft} Ganti jenis analisis</a>
           <div class="right">
             ${ready
               ? `<a class="btn btn-outline" href="#/personalize">${I.layers} Atur preferensi (opsional)</a>
                  <button class="btn btn-primary" data-action="upload-continue">Lihat Rekomendasi ${I.arrowRight}</button>`
-              : `<span class="auto-note">${I.spark} ${type === 'complete' && state.completeMode === 'separate' && missingCount === 1 ? 'Unggah foto kedua (outfit &amp; makeup) — rekomendasi muncul otomatis setelah keduanya siap.' : 'Rekomendasi gaya rambut muncul otomatis setelah foto diunggah atau diambil dengan kamera.'}</span>`}
+              : blocked
+                ? `<span class="auto-note" style="color:#93262f">${I.error} Analisis diblokir: foto berisi penutup rambut. Ganti dengan foto tanpa penutup rambut untuk melanjutkan.</span>`
+                : `<span class="auto-note">${I.spark} ${type === 'complete' && state.completeMode === 'separate' && missingCount === 1 ? 'Unggah foto kedua (outfit &amp; makeup) — rekomendasi muncul otomatis setelah keduanya siap.' : 'Rekomendasi gaya rambut muncul otomatis setelah foto diunggah atau diambil dengan kamera.'}</span>`}
           </div>
         </div>
       </div>
@@ -1023,16 +1054,17 @@
   /* ================= View: Analyzing ================= */
   function viewAnalyzing() {
     if (state.analyzingError) {
+      const invalid = !!state.analyzingInvalid;
       return `<div class="container view">
         ${stepsBar(2)}
-        <div class="card error-panel">
+        <div class="card error-panel" id="analysisErrorPanel" data-invalid="${invalid ? '1' : '0'}">
           <div class="error-ico">${I.error}</div>
-          <h1 style="font-size:1.5rem">AI gagal menganalisis foto</h1>
+          <h1 style="font-size:1.5rem">${invalid ? 'Foto tidak valid — analisis dibatalkan' : 'AI gagal menganalisis foto'}</h1>
           <p style="color:var(--muted)">${esc(state.analyzingError)}</p>
-          <p style="color:var(--muted);font-size:.9rem">Foto dan preferensi Anda masih tersimpan, jadi Anda tidak perlu mengunggah ulang.</p>
+          <p style="color:var(--muted);font-size:.9rem">${invalid ? 'Kembali ke halaman unggah, hapus foto tersebut, lalu unggah foto tanpa penutup rambut (hijab/kerudung/topi).' : 'Foto dan preferensi Anda masih tersimpan, jadi Anda tidak perlu mengunggah ulang.'}</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
-            <button class="btn btn-primary" data-action="retry-analysis">${I.refresh} Try Again</button>
-            <a class="btn btn-outline" href="#/upload">Ganti foto</a>
+            ${invalid ? `<a class="btn btn-primary" href="#/upload" data-action="retry-analysis">${I.upload} Ganti Foto</a>` : `<button class="btn btn-primary" data-action="retry-analysis">${I.refresh} Try Again</button>
+            <a class="btn btn-outline" href="#/upload">Ganti foto</a>`}
           </div>
         </div>
       </div>`;
@@ -1293,7 +1325,7 @@
       <div class="grid-3 rec-list">
         ${items.map((it, i) => recCard(it, i)).join('') || '<p>Belum ada rekomendasi.</p>'}
       </div>
-      <p class="rec-footnote">Skor kecocokan dihitung dari bobot outfit/makeup serta preferensi opsional (hair type, hair length, occasion, style preference). Profil pria/wanita dan panjang rambut dideteksi otomatis dan berlaku ketat: pria hanya menerima hairstyle pria, rambut panjang tetap panjang dan rambut pendek tetap pendek. Hasil akhir berupa perubahan rambut di foto Anda sesuai rekomendasi teratas langsung disiapkan otomatis (memakai API key AI editor gambar yang tersimpan) — tanpa klik tambahan.</p>
+      <p class="rec-footnote">Skor kecocokan dihitung dari bobot outfit/makeup serta preferensi opsional (hair type, hair length, occasion, style preference). Profil pria/wanita dan panjang rambut dideteksi otomatis dan berlaku ketat: pria hanya menerima hairstyle pria, rambut panjang tetap panjang dan rambut pendek tetap pendek. Hasil akhir berupa perubahan rambut di foto Anda sesuai rekomendasi teratas langsung disiapkan otomatis — tanpa klik tambahan. Tanpa API key, hasil disusun sebagai pratinjau lokal di browser Anda; dengan API key AI editor gambar yang tersimpan, hasil dibuat lewat AI generatif.</p>
       <div class="panel card" style="margin-top:22px">
         <div class="action-bar" style="margin-top:0">
           <a class="link-back" href="#/review">${I.arrowLeft} Koreksi hasil analisis</a>
@@ -1668,7 +1700,10 @@
     const photo = tryonPhoto();
     const busy = !!tryon.busy;
     const res = tryon.result;
-    const openSettings = !key || !!tryon.forceSettings;
+    const local = tryon.local;
+    const resUrl = res ? res.imageDataUrl : (local ? local.imageDataUrl : '');
+    const busyLocal = busy && tryon.busyKind === 'local';
+    const openSettings = !!tryon.forceSettings;
     root.innerHTML = `<div class="tryon-backdrop" data-action="tryon-close"></div>
       <div class="tryon-dialog" id="tryonDialog" role="dialog" aria-modal="true" aria-labelledby="tryonTitle" tabindex="-1">
         <div class="tryon-head">
@@ -1684,10 +1719,10 @@
             <img src="${esc(photo.url)}" alt="Foto Anda">
             <figcaption>${I.upload} Foto Anda</figcaption>
           </figure>
-          <figure class="tryon-pane${res ? ' has-result' : ''}" id="tryonResultPane">
-            ${res ? `<img src="${esc(res.imageDataUrl)}" alt="Hasil try-on gaya ${esc(h.name)}">` : `<div class="tryon-empty">${I.wand}<strong>Hasil tampil di sini</strong><span>${tryon.busy ? 'AI sedang mengubah rambut di foto Anda menjadi <b>' + esc(h.name) + '</b>…' : 'Rambut di foto Anda langsung diubah menjadi <b>' + esc(h.name) + '</b> secara otomatis bila API key tersimpan — atau klik <b>Edit Rambut Sekarang</b>.'}</span></div>`}
-            ${busy ? `<div class="tryon-busy"><span class="tryon-spinner"></span><strong>AI sedang mengedit rambut…</strong><span>biasanya 10–30 detik</span></div>` : ''}
-            <figcaption>${I.spark} Hasil — ${esc(h.name)}</figcaption>
+          <figure class="tryon-pane${resUrl ? ' has-result' : ''}" id="tryonResultPane">
+            ${resUrl ? `<img src="${esc(resUrl)}" alt="Hasil try-on gaya ${esc(h.name)}">` : `<div class="tryon-empty">${I.wand}<strong>Hasil tampil di sini</strong><span>${busy ? (busyLocal ? 'Menyusun pratinjau lokal untuk gaya <b>' + esc(h.name) + '</b>…' : 'AI sedang mengubah rambut di foto Anda menjadi <b>' + esc(h.name) + '</b>…') : 'Rambut di foto Anda diubah menjadi <b>' + esc(h.name) + '</b> langsung di browser (pratinjau lokal, tanpa API key) — atau lewat AI generatif bila API key tersimpan.'}</span></div>`}
+            ${busy ? (busyLocal ? `<div class="tryon-busy"><span class="tryon-spinner"></span><strong>Menyusun pratinjau lokal…</strong><span>dibuat di browser Anda · ± 1 detik</span></div>` : `<div class="tryon-busy"><span class="tryon-spinner"></span><strong>AI sedang mengedit rambut…</strong><span>biasanya 10–30 detik</span></div>`) : ''}
+            <figcaption>${I.spark} Hasil — ${esc(h.name)}${res ? ' · AI generatif' : (local ? ' · pratinjau lokal' : '')}</figcaption>
           </figure>
         </div>` : `<div class="note-banner" role="status">${I.warn}<div><strong>Belum ada foto untuk diedit</strong>Virtual Try-On memakai foto yang Anda unggah di langkah Upload Photo. <a href="#/style" data-action="tryon-close"><b>Pilih gaya &amp; unggah foto</b></a> terlebih dahulu, lalu buka kembali gaya ini.</div></div>`}
         ${busy ? '' : `${photo ? `
@@ -1712,11 +1747,11 @@
         ${tryon.error ? `<div class="tryon-error" id="tryonError" role="alert">${I.warn}<span>${esc(tryon.error)}</span></div>` : ''}
         ${tryon.info ? `<div class="tryon-info" role="status">${I.check}<span>${esc(tryon.info)}</span></div>` : ''}
         <div class="tryon-actions">
-          ${photo ? `<button class="btn btn-primary btn-lg" type="button" data-action="tryon-generate">${I.wand} ${res ? 'Edit Ulang' : (tryon.auto && !tryon.busy ? 'Edit Rambut Sekarang' : 'Edit Rambut Sekarang')}</button>` : `<a class="btn btn-primary btn-lg" href="#/style" data-action="tryon-close">Get Started ${I.arrowRight}</a>`}
-          ${res ? `<button class="btn btn-dark btn-lg" type="button" data-action="tryon-download">${I.download} Unduh Hasil</button>` : ''}
+          ${photo ? `<button class="btn btn-primary btn-lg" type="button" data-action="tryon-generate">${I.wand} ${key ? (res ? 'Edit Ulang' : 'Edit Rambut Sekarang') : (resUrl ? 'Buat Ulang Pratinjau Lokal' : 'Tampilkan Pratinjau Lokal')}</button>` : `<a class="btn btn-primary btn-lg" href="#/style" data-action="tryon-close">Get Started ${I.arrowRight}</a>`}
+          ${resUrl ? `<button class="btn btn-dark btn-lg" type="button" data-action="tryon-download" data-kind="${res ? 'ai' : 'local'}">${I.download} Unduh Hasil</button>` : ''}
           ${photo ? `<button class="btn btn-outline btn-lg" type="button" data-action="tryon-manual" title="Salin prompt lalu buka editor AI favorit Anda untuk ditempeli bersama foto">${I.external} Salin Prompt &amp; Buka Gemini</button>` : ''}
         </div>
-        <p class="tryon-note">${I.shield}<span>Foto hanya dikirim ke provider AI yang Anda pilih saat try-on dijalankan (otomatis setelah upload bila API key tersimpan dan mode otomatis aktif, atau saat menekan <b>Edit Rambut Sekarang</b>) memakai API key Anda sendiri — tidak pernah ke server Dyson AI StyleMatch. Tanpa API key, gunakan <b>Salin Prompt</b> lalu tempel di Gemini/ChatGPT bersama foto Anda.</span></p>`}
+        <p class="tryon-note">${I.shield}<span><b>Tanpa API key:</b> hasil akhir disusun langsung di browser Anda sebagai <b>pratinjau lokal</b> (simulasi pemindahan rambut dari foto referensi gaya) — tidak ada foto yang dikirim ke mana pun. <b>Dengan API key:</b> foto dikirim ke provider AI editor gambar yang Anda pilih (Gemini/OpenAI/OpenRouter) memakai API key Anda sendiri, tidak pernah ke server Dyson AI StyleMatch. <b>Salin Prompt</b> tetap tersedia sebagai opsi manual ke Gemini/ChatGPT.</span></p>`}
       </div>`;
     if (tryon.forceError && $('#tryonError') && $('#tryonError').scrollIntoView) {
       try { $('#tryonError').scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
@@ -1742,7 +1777,7 @@
     const lengthOpt = effectiveHairLength();
     tryon = {
       id: id, prompt: TryOn.buildPrompt(h, { hairLength: lengthOpt, gender: h.gender || g }),
-      busy: false, result: null, error: null, info: null, forceSettings: false, forceError: false, auto: !!opts.auto
+      busy: false, busyKind: null, result: null, local: null, error: null, info: null, forceSettings: false, forceError: false, auto: !!opts.auto
     };
     track('tryon_open', { id: id, auto: !!opts.auto });
     const root = $('#tryonModal');
@@ -1753,21 +1788,20 @@
     document.body.classList.add('tryon-open');
     const dlg = $('#tryonDialog');
     if (dlg) { try { dlg.focus(); } catch (e) { /* ignore */ } }
-    if (opts.auto) {
-      const s = TryOn.getSettings();
-      const key = (s.keys[s.provider] || '').trim();
-      if (s.auto !== false && key) {
-        // Langsung ubah rambut di foto tanpa klik tambahan
-        actions['tryon-generate']();
-      } else {
-        tryon.forceSettings = !key;
-        if (!key) tryon.info = 'API key belum diisi. Tempel API key AI editor gambar sekali di bawah, lalu tekan Edit Rambut Sekarang — berikutnya rambut di foto Anda otomatis diubah sesuai rekomendasi teratas.';
-        renderTryOn();
-      }
+    const ts = TryOn.getSettings();
+    const tkey = (ts.keys[ts.provider] || '').trim();
+    if (!tkey) {
+      // Tanpa API key: hasil akhir langsung jadi sebagai pratinjau lokal di browser (tidak perlu salin prompt).
+      if (!opts.auto) renderTryOn();
+      actions['tryon-local']();
+    } else if (opts.auto && ts.auto !== false) {
+      // Langsung ubah rambut di foto tanpa klik tambahan lewat AI generatif
+      actions['tryon-generate']();
     }
   }
 
-  /* Try-on otomatis untuk rekomendasi teratas setelah hasil analisis tampil (hanya untuk foto unggahan nyata). */
+  /* Try-on otomatis untuk rekomendasi teratas setelah hasil analisis tampil (hanya untuk foto unggahan nyata).
+     Tanpa API key: pratinjau lokal di browser. Dengan API key & mode otomatis: AI generatif. */
   function maybeAutoTryon() {
     if (tryon) return;
     const rec = state.recommendations;
@@ -1804,12 +1838,13 @@
           <li><strong>Preferensi</strong> — hair type, hair length, occasion, dan style preference disimpan sementara di sesi browser agar alur dapat dilanjutkan.</li>
           <li><strong>Favorit</strong> — nama gaya, gambar referensi, produk Dyson, dan panduan styling disimpan di <em>localStorage</em> browser ini tanpa data pribadi.</li>
           <li><strong>Statistik anonim</strong> — jumlah interaksi (mis. jumlah analisis, klik produk) disimpan lokal di browser untuk demo dashboard admin.</li>
-          <li><strong>Virtual Try-On / Coba di Foto Saya (opsional)</strong> — fitur ini mengirim foto Anda beserta prompt ke penyedia AI editor gambar yang <em>Anda pilih sendiri</em> (Google Gemini, OpenAI, atau OpenRouter) hanya ketika Anda menekan <em>Edit Rambut Sekarang</em>, memakai API key milik Anda sendiri. API key dan pilihan provider disimpan di <em>localStorage</em> browser ini. Tanpa API key tidak ada data yang dikirim; Anda dapat menyalin prompt lalu mengedit foto secara manual di layanan pilihan Anda.</li>
+          <li><strong>Virtual Try-On / Coba di Foto Saya (opsional)</strong> — <em>tanpa API key</em>, hasil akhir disusun sebagai pratinjau lokal langsung di browser Anda dengan kanvas (rambut dari foto referensi gaya dipindahkan ke foto Anda); tidak ada foto yang dikirim ke mana pun. <em>Dengan API key</em> milik Anda sendiri, foto beserta prompt dikirim ke penyedia AI editor gambar yang <em>Anda pilih</em> (Google Gemini, OpenAI, atau OpenRouter) hanya ketika try-on dijalankan. API key dan pilihan provider disimpan di <em>localStorage</em> browser ini. Mode <em>Salin Prompt</em> manual ke Gemini/ChatGPT tetap tersedia.</li>
+          <li><strong>Validasi penutup rambut</strong> — deteksi penutup rambut (hijab/kerudung/topi) dijalankan di browser pada foto yang diunggah dan hanya dipakai untuk menilai kelayakan foto; hasilnya tidak dikirim ke mana pun.</li>
         </ul>
         <h2>Yang tidak kami lakukan</h2>
         <ul>
           <li>Tidak membuat akun dan tidak meminta nama, email, atau nomor telepon.</li>
-          <li>Tidak menyimpan foto di penyimpanan favorit dan tidak mengirim foto ke server Dyson AI StyleMatch. Pada Virtual Try-On, foto hanya dikirim ke penyedia AI editor gambar pilihan Anda saat Anda sendiri menjalankannya.</li>
+          <li>Tidak menyimpan foto di penyimpanan favorit dan tidak mengirim foto ke server Dyson AI StyleMatch. Pada Virtual Try-On, foto hanya dikirim ke penyedia AI editor gambar pilihan Anda saat Anda sendiri menjalankannya dengan API key; tanpa API key semuanya diproses di browser.</li>
           <li>Tidak menggunakan foto untuk pelatihan model AI.</li>
           <li>Hasil try-on hanya disimpan di memori sesi browser dan tidak diunggah ke server kami.</li>
         </ul>
@@ -1977,7 +2012,7 @@
       cancelAutoAnalysis();
       if (state.analysisType !== mode) { uploads = {}; lastErrors = {}; }
       state.analysisType = mode;
-      state.analysis = null; state.rawAnalysis = null; state.recommendations = null; state.analyzingError = null; state.edited = false;
+      state.analysis = null; state.rawAnalysis = null; state.recommendations = null; state.analyzingError = null; state.analyzingInvalid = false; state.edited = false;
       state.hairProfile = blankProfile(); lastAutoTryonSig = null;
       state.completeMode = 'single';
       persist(); track('choose_style', { mode });
@@ -1994,11 +2029,26 @@
     'camera-retry': () => { if (cam) startCamera(); },
     'camera-capture': () => { if (cam) { track('camera_capture', { slot: cam.slot }); captureFromCamera(); } },
     'camera-switch': () => { switchCamera(); },
-    'remove-photo': (el) => { cancelAutoAnalysis(); const slot = el.dataset.slot; delete uploads[slot]; delete lastErrors[slot]; render({ scroll: false }); },
-    'set-complete-mode': (el) => { cancelAutoAnalysis(); state.completeMode = el.dataset.mode === 'separate' ? 'separate' : 'single'; lastErrors = {}; persist(); render({ scroll: false }); },
+    'remove-photo': (el) => { cancelAutoAnalysis(); const slot = el.dataset.slot; delete uploads[slot]; delete lastErrors[slot]; state.analyzingInvalid = false; render({ scroll: false }); },
+    'set-complete-mode': (el) => { cancelAutoAnalysis(); state.completeMode = el.dataset.mode === 'separate' ? 'separate' : 'single'; lastErrors = {}; state.analyzingInvalid = false; persist(); render({ scroll: false }); },
+    'override-cover': (el) => {
+      const slot = el.dataset.slot;
+      const up = uploads[slot];
+      if (!up) return;
+      up.issues = (up.issues || []).filter((is) => !(is && is.blocking));
+      up.coverOverride = true;
+      state.analyzingInvalid = false;
+      track('head_cover_override', { slot });
+      render({ scroll: false });
+      if (canAnalyzePhotos()) {
+        toast('Penutup rambut diabaikan — menganalisis gaya Anda…');
+        scheduleAutoAnalysis();
+      }
+    },
     'upload-continue': () => {
       if (!hasRequiredPhotos()) { toast('Unggah foto yang dibutuhkan terlebih dahulu.', 'warn'); return; }
-      cancelAutoAnalysis(); state.analyzingError = null; busyAnalyzing = false; navigate('analyzing');
+      if (hasBlockingIssues()) { toast('Foto tidak valid: terdeteksi penutup rambut. Ganti foto tanpa penutup rambut terlebih dahulu.', 'warn'); return; }
+      cancelAutoAnalysis(); state.analyzingError = null; state.analyzingInvalid = false; busyAnalyzing = false; navigate('analyzing');
     },
     'pick-pref': (el) => {
       const k = el.dataset.key;
@@ -2010,10 +2060,21 @@
     'save-prefs': () => {
       showPrefErrors = false; persist();
       if (state.analysis) { recompute(); track('prefs_updated'); toast('Preferensi tersimpan — rekomendasi diperbarui.'); navigate('results'); return; }
+      if (hasRequiredPhotos() && hasBlockingIssues()) {
+        state.analyzingInvalid = false;
+        toast('Foto tidak valid: terdeteksi penutup rambut. Ganti foto tanpa penutup rambut terlebih dahulu.', 'warn');
+        navigate('upload'); return;
+      }
       if (hasRequiredPhotos()) { navigate('upload'); scheduleAutoAnalysis(); return; }
       navigate('upload');
     },
-    'retry-analysis': () => { state.analyzingError = null; busyAnalyzing = false; persist(); render({ scroll: false }); },
+    'retry-analysis': () => {
+      busyAnalyzing = false;
+      if (state.analyzingInvalid) {
+        state.analyzingError = null; state.analyzingInvalid = false; persist(); navigate('upload'); return;
+      }
+      state.analyzingError = null; persist(); render({ scroll: false });
+    },
     'apply-review': () => { lastAutoTryonSig = null; recompute(); track('review_applied', { edited: !!state.edited }); navigate('results'); },
     'add-color': (el) => {
       const factor = el.dataset.factor;
@@ -2054,14 +2115,56 @@
       copyText(tryon.prompt).then(() => toast('Prompt disalin. Tempel di Gemini/ChatGPT bersama foto Anda.'));
       try { window.open('https://gemini.google.com/app', '_blank', 'noopener'); } catch (e) { /* ignore */ }
     },
-    'tryon-download': () => {
-      if (!tryon || !tryon.result || !tryon.result.imageDataUrl) return;
+    'tryon-download': (el) => {
+      if (!tryon) return;
+      const useLocal = !tryon.result && !!tryon.local;
+      const url = tryon.result ? tryon.result.imageDataUrl : (tryon.local ? tryon.local.imageDataUrl : '');
+      if (!url) return;
       const a = document.createElement('a');
-      a.href = tryon.result.imageDataUrl;
-      a.download = 'dyson-stylematch-' + tryon.id + '.png';
+      a.href = url;
+      a.download = 'dyson-stylematch-' + tryon.id + (useLocal ? '-lokal.jpg' : '.png');
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      track('tryon_download', { id: tryon.id });
-      toast('Hasil try-on diunduh.');
+      track('tryon_download', { id: tryon.id, kind: useLocal ? 'local' : 'ai' });
+      toast(useLocal ? 'Pratinjau lokal diunduh.' : 'Hasil try-on diunduh.');
+      if (el && el.dataset) el.blur();
+    },
+    'tryon-local': async () => {
+      if (!tryon || tryon.busy) return;
+      const photo = tryonPhoto();
+      if (!photo) { tryon.error = 'Belum ada foto. Unggah foto terlebih dahulu.'; tryon.forceError = true; renderTryOn(); return; }
+      const h = hsById[tryon.id];
+      if (!h) return;
+      const lens = h.hairLengths || [];
+      const targetHairLength = lens.indexOf('long') >= 0 ? 'long' : (lens.indexOf('medium') >= 0 ? 'medium' : 'short');
+      const id = tryon.id;
+      tryon.busy = true; tryon.busyKind = 'local'; tryon.error = null; tryon.info = null; tryon.forceError = false;
+      renderTryOn();
+      let out;
+      try {
+        const up = uploads[photo.slot];
+        out = await TryOn.localPreview({
+          imageDataUrl: photo.url,
+          referenceUrl: 'assets/hairstyles/' + h.id + '.jpg',
+          face: (up && up.ai) || null,
+          targetHairLength: targetHairLength
+        });
+      } catch (err) {
+        out = { ok: false, reason: 'exception', message: (err && err.message) || 'Pratinjau lokal gagal disusun.' };
+      }
+      if (!tryon || tryon.id !== id) return;
+      tryon.busy = false; tryon.busyKind = null;
+      if (!out || !out.ok) {
+        tryon.error = (out && out.message) || 'Pratinjau lokal gagal disusun. Coba gaya lain atau tambahkan API key untuk hasil AI generatif.';
+        tryon.forceError = true;
+        track('tryon_local_error', { id: id, reason: (out && out.reason) || 'unknown' });
+        renderTryOn();
+        return;
+      }
+      tryon.local = out;
+      tryon.info = 'Pratinjau lokal · tanpa API key · ' + (Math.max(1, Math.round(out.ms / 100)) / 10).toFixed(1) + ' dtk · dibuat di browser Anda';
+      track('tryon_local_preview', { id: id, ms: out.ms });
+      renderTryOn();
+      toast('Pratinjau lokal siap!');
     },
     'tryon-generate': async () => {
       if (!tryon || tryon.busy) return;
@@ -2071,24 +2174,24 @@
       const photo = tryonPhoto();
       if (!photo) { tryon.error = 'Belum ada foto. Unggah foto terlebih dahulu.'; tryon.forceError = true; renderTryOn(); return; }
       if (!apiKey) {
-        tryon.error = 'API key belum diisi. Buka Pengaturan AI editor gambar, tempel API key ' + TryOn.PROVIDERS[s.provider].label + ', lalu coba lagi — atau gunakan Salin Prompt.';
-        tryon.forceSettings = true; tryon.forceError = true; renderTryOn();
+        // Tanpa API key: langsung susun pratinjau lokal di browser (bukan error).
+        actions['tryon-local']();
         return;
       }
       const id = tryon.id, prompt = tryon.prompt;
-      tryon.busy = true; tryon.error = null; tryon.info = null; tryon.forceError = false;
+      tryon.busy = true; tryon.busyKind = 'ai'; tryon.error = null; tryon.info = null; tryon.forceError = false;
       renderTryOn();
       try {
         const out = await TryOn.generate({ provider: s.provider, apiKey: apiKey, imageDataUrl: photo.url, prompt: prompt });
         if (!tryon || tryon.id !== id) return;
-        tryon.busy = false; tryon.result = out; tryon.forceSettings = false;
+        tryon.busy = false; tryon.busyKind = null; tryon.result = out; tryon.forceSettings = false;
         tryon.info = (tryon.auto ? 'Otomatis · ' : '') + 'Selesai dalam ' + (out.ms / 1000).toFixed(1) + ' dtk · ' + out.model;
         track('tryon_generated', { id: id, provider: out.provider });
         renderTryOn();
         toast('Hasil try-on siap!');
       } catch (err) {
         if (!tryon || tryon.id !== id) return;
-        tryon.busy = false; tryon.error = (err && err.message) ? err.message : 'Gagal mengedit foto. Coba lagi.'; tryon.forceError = true;
+        tryon.busy = false; tryon.busyKind = null; tryon.error = (err && err.message) ? err.message : 'Gagal mengedit foto. Coba lagi.'; tryon.forceError = true;
         track('tryon_error', { id: id, provider: s.provider });
         renderTryOn();
       }
@@ -2098,7 +2201,7 @@
     'try-another': () => {
       // Preferensi tetap sebagai default; foto & hasil sebelumnya tidak dipakai ulang
       cancelAutoAnalysis(); uploads = {}; lastErrors = {}; showPrefErrors = false; busyAnalyzing = false;
-      state.analysis = null; state.rawAnalysis = null; state.recommendations = null; state.analyzingError = null; state.edited = false; state.currentHairstyle = null;
+      state.analysis = null; state.rawAnalysis = null; state.recommendations = null; state.analyzingError = null; state.analyzingInvalid = false; state.edited = false; state.currentHairstyle = null;
       state.hairProfile = blankProfile(); state.prefs.gender = ''; lastAutoTryonSig = null;
       persist(); track('try_another');
       navigate('style');
