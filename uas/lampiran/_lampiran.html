@@ -918,6 +918,40 @@ rambut</strong> (bukan fotorealistis); pose sangat berbeda (profil vs
 frontal) &amp; rambut bervolume besar masih dapat kurang menyatu; wajah
 pengguna kini 100% utuh (diverifikasi piksel); jalur API key tetap untuk
 hasil fotorealistis |</div>
+<div class="line-block">30 | “buatkan saya hasil AI yang dimana wajah
+pengguna itu akan di cocokkan dengan rekomendasi hairstyle-nya dan AI
+mengubah rambut pengguna menyesuaikan dengan gambar yang telah di
+rekomendasikan lalu buat agar hasil gambar tersebut nampak asli dan
+nyata tanpa mengubah wajah pengguna sama sekali dan saat hasil akhir
+muncul saya mau hanya ada gambarnya saja tanpa ada teks promt lagi” |
+<strong>Try-on AI memakai gambar referensi + modal hasil hanya
+gambar</strong> (<code>tryon.js</code>, <code>app.js</code>,
+<code>styles.css</code>): (a) <code>REFERENCE_CLAUSE</code> ditambahkan
+setelah <code>GENDER_CLAUSE</code> + <code>LENGTH_CLAUSE</code> saat
+<code>buildPrompt(h,{referenceImage:true})</code> (template lama tetap
+utuh): <em>“The second image is the hairstyle reference: use it only for
+the hairstyle (cut, shape, layers, texture, volume, and parting) … Never
+copy the second person’s face, identity, skin, clothes, or background;
+the first image’s face, facial features, and skin must stay exactly the
+same.”</em>; (b) <code>TryOn.generate</code> menerima
+<code>referenceUrl</code>
+(<code>assets/hairstyles/&lt;id&gt;.jpg</code>) yang dikonversi ke data
+URL lalu dikirim sebagai <strong>gambar kedua</strong>: Gemini 3 parts
+(<code>text</code>, <code>inline_data</code> foto pengguna,
+<code>inline_data</code> referensi), OpenRouter 2
+<code>image_url</code>, OpenAI 2 field <code>image[]</code>; (c) modal
+<strong>Hasil Akhir</strong> menambahkan kelas <code>.result-only</code>
+saat <code>resUrl &amp;&amp; !busy &amp;&amp; !error</code> dengan
+<code>#tryonResultView</code> hanya berisi gambar hasil + tombol Unduh +
+tombol tutup; CSS
+<code>.tryon-dialog.result-only &gt; *:not(.tryon-result-view){display:none!important}</code>
+menyembunyikan teks prompt, pengaturan API key, chip, info, dan catatan
+| AI generatif tetap membutuhkan API key pengguna (tanpa API key =
+pratinjau lokal simulasi); payload multi-gambar diuji via stub
+<code>_fetch</code> (Gemini/OpenRouter/OpenAI), tampilan .result-only
+&amp; prompt tersembunyi diuji e2e (<code>19d</code>,
+<code>AI16b</code>); total <strong>384 pemeriksaan lulus</strong> (229
+unit - 111 e2e - 23 kamera - 21 AI) |</div>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
 Solusinya</h2>
 <table>
@@ -1125,6 +1159,14 @@ fill kontinuitas warna + warna rambut referensi diperluas ke tepi (tanpa
 halo); referensi dicerminkan bila yaw berlawanan; jangkar pusat oval
 wajah + skala gabungan; protectAt berlapis (inti &amp; kulit wajah 0
 selisih, teruji) + PNG lossless; difusi 48 pass |</div>
+<div class="line-block">Hasil AI generatif belum memakai gambar
+referensi &amp; modal masih menampilkan teks prompt | Prompt hanya
+berisi deskripsi teks gaya; AI tidak melihat foto referensi; modal
+menampilkan prompt/pengaturan/panel setelah hasil jadi | Kirim foto
+referensi sebagai gambar kedua ke provider +
+<code>REFERENCE_CLAUSE</code> yang melarang menyalin wajah referensi;
+modal beralih ke <code>.result-only</code> (hanya gambar hasil +
+Unduh/tutup); payload &amp; tampilan diuji e2e |</div>
 <h2 id="a.5-contoh-prompt-yang-terstruktur-pola-yang-dipakai">A.5 Contoh
 Prompt yang Terstruktur (pola yang dipakai)</h2>
 <p>Pola instruksi yang paling efektif selama proyek:</p>
@@ -1952,6 +1994,22 @@ hijab-01/03/05/07 terdeteksi; hijab-02 (tanpa wajah) tidak ditandai</td>
 </tr>
 </tbody>
 </table>
+<div class="line-block">TC-55 | Try-on AI generatif: gambar referensi
+hairstyle &amp; modal hasil hanya gambar | Dengan API key tersimpan:
+unggah foto, buka <strong>Try On</strong> / biarkan try-on otomatis;
+amati hasil di modal | Permintaan ke provider memuat <strong>2
+gambar</strong> (foto pengguna + foto referensi
+<code>assets/hairstyles/&lt;id&gt;.jpg</code>) dan prompt +
+<code>REFERENCE_CLAUSE</code>; setelah hasil siap modal berkelas
+<code>.result-only</code>: hanya gambar hasil
+(<code>#tryonResultView</code>) + tombol Unduh + tombol tutup; teks
+prompt/pengaturan/info tersembunyi | Unit:
+<code>buildPrompt(...,{referenceImage:true})</code> memuat
+<code>REFERENCE_CLAUSE</code> setelah klausa panjang, tanpa opsi tetap
+prompt lama; e2e 19g Gemini 3 parts, 19i OpenRouter 2
+<code>image_url</code>, 19j OpenAI 2 <code>image[]</code>, 19d &amp;
+AI16b memeriksa <code>.result-only</code> dan <code>#tryonPrompt</code>
+tidak terlihat | Lulus (unit 229; e2e 19d/19g/19i/19j; AI 16b) |</div>
 <h2 id="b.2-catatan-pengujian">B.2 Catatan Pengujian</h2>
 <ul>
 <li>Pengujian <code>e2e.js</code> dan <code>e2e-camera.js</code>
@@ -2836,6 +2894,57 @@ sendiri tidak diubah (piksel inti wajah &amp; kulit wajah identik dengan
 foto asli, diverifikasi tes unit). Karena itu hasil diberi label jelas
 <em>pratinjau lokal</em> di UI, dan jalur API key (AI generatif) tetap
 tersedia untuk hasil fotorealistis.</p>
+<h3
+id="c.5.3-try-on-ai-generatif-dengan-gambar-referensi-hairstyle-v2.5">C.5.3
+Try-on AI generatif dengan gambar referensi hairstyle (v2.5)</h3>
+<p>Saat pengguna memakai API key, <code>TryOn.generate</code> mengirim
+<strong>dua gambar</strong> ke provider: foto pengguna (gambar pertama)
+dan foto referensi hairstyle
+<code>assets/hairstyles/&lt;id&gt;.jpg</code> (gambar kedua), bersama
+prompt template + <code>GENDER_CLAUSE</code> +
+<code>LENGTH_CLAUSE</code> + <code>REFERENCE_CLAUSE</code> yang meminta
+AI menyalin potongan/gaya rambut dari gambar kedua dan melarang menyalin
+wajah/identitas/kulit/pakaian/latar orang di gambar referensi.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Bukti payload (stub <code>TryOn._fetch</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemini <code>gemini-2.5-flash-image</code></td>
+<td><code>contents[0].parts</code> = 3 elemen: teks prompt (memuat
+<code>REFERENCE_CLAUSE</code>), <code>inline_data</code> foto pengguna,
+<code>inline_data</code> foto referensi</td>
+</tr>
+<tr>
+<td>OpenRouter <code>google/gemini-2.5-flash-image</code></td>
+<td><code>messages[0].content</code> = 3 elemen: teks,
+<code>image_url</code> foto pengguna, <code>image_url</code> foto
+referensi</td>
+</tr>
+<tr>
+<td>OpenAI <code>gpt-image-1</code></td>
+<td>multipart <code>model</code>, <code>prompt</code>, dan dua field
+<code>image[]</code> (foto pengguna + referensi hairstyle)</td>
+</tr>
+</tbody>
+</table>
+<p>Tampilan hasil: begitu hasil siap (lokal atau AI, tanpa error), modal
+berkelas <code>.result-only</code> hanya menampilkan gambar hasil +
+tombol Unduh + tombol tutup; teks prompt, pengaturan API key, chip gaya,
+info, dan catatan disembunyikan (diuji e2e <code>19d</code> dan
+<code>AI16b</code>: <code>#tryonResultView</code> tampil,
+<code>#tryonPrompt</code> tidak terlihat). Catatan: kualitas
+fotorealistis tetap bergantung pada model AI generatif provider yang
+dipilih pengguna dan API key nyata belum diuji dalam pengembangan
+ini.</p>
 <h1 id="daftar-pustaka">Daftar Pustaka</h1>
 <ol type="1">
 <li>Dyson. (2026). <em>Dyson Corrale™ straightener — Overview</em>.

@@ -126,6 +126,10 @@
     short: 'Keep the hair short — do not lengthen it into a medium or long hairstyle; the final hair length must remain short.',
     unknown: "Preserve the person's current hair length — never turn long hair into short hair or short hair into long hair."
   };
+  /* Klausa referensi gambar: foto referensi hairstyle dikirim sebagai gambar kedua sehingga AI
+     menyalin gaya rambut dari gambar rekomendasi, bukan hanya dari teks deskripsi. Wajah pengguna
+     di gambar pertama tidak boleh berubah. */
+  const REFERENCE_CLAUSE = "The second image is the hairstyle reference: use it only for the hairstyle (cut, shape, layers, texture, volume, and parting) and recreate that hairstyle on the person in the first image as closely as possible. Never copy the second person's face, identity, skin, clothes, or background; the first image's face, facial features, and skin must stay exactly the same.";
   function genderClause(gender) { return GENDER_CLAUSE[gender === 'male' ? 'male' : 'female']; }
   function lengthClause(hairLength) { return LENGTH_CLAUSE[hairLength === 'long' || hairLength === 'short' || hairLength === 'medium' ? hairLength : 'unknown']; }
   function buildPrompt(h, opts) {
@@ -134,7 +138,8 @@
     const visual = HAIR_EN[h.id] || h.tagline || h.name;
     const gender = opts.gender === 'male' || opts.gender === 'female' ? opts.gender : (h.gender || 'female');
     const base = PROMPT_HEAD + h.name + ' — ' + visual + '. ' + PROMPT_KEEP + ' ' + PROMPT_QUALITY;
-    return base + ' ' + genderClause(gender) + ' ' + lengthClause(opts.hairLength);
+    const core = base + ' ' + genderClause(gender) + ' ' + lengthClause(opts.hairLength);
+    return opts.referenceImage ? core + ' ' + REFERENCE_CLAUSE : core;
   }
 
   /* ---------- Pengaturan (provider + API key) di localStorage ---------- */
@@ -229,8 +234,13 @@
     if (txt) throw new Error('Model tidak mengembalikan gambar: ' + txt.slice(0, 200));
     throw new Error('Model tidak mengembalikan gambar. Coba lagi atau gunakan provider lain.');
   }
-  async function callGemini(apiKey, dataUrl, prompt, fetchImpl, modelOverride) {
+  async function callGemini(apiKey, dataUrl, prompt, fetchImpl, modelOverride, refDataUrl) {
     const parts = dataUrlParts(dataUrl);
+    const requestParts = [{ text: prompt }, { inline_data: { mime_type: parts.mime, data: parts.b64 } }];
+    if (refDataUrl) {
+      const rp = dataUrlParts(refDataUrl);
+      requestParts.push({ inline_data: { mime_type: rp.mime, data: rp.b64 } });
+    }
     const models = modelOverride ? [modelOverride] : PROVIDERS.gemini.models;
     let lastErr = null;
     for (let i = 0; i < models.length; i++) {
@@ -239,7 +249,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: parts.mime, data: parts.b64 } }] }]
+          contents: [{ role: 'user', parts: requestParts }]
         })
       });
       if (!res.ok) {
@@ -254,13 +264,21 @@
   }
 
   /* ---------- OpenAI (images/edits, multipart) ---------- */
-  async function callOpenAI(apiKey, dataUrl, prompt, fetchImpl, modelOverride) {
+  async function callOpenAI(apiKey, dataUrl, prompt, fetchImpl, modelOverride, refDataUrl) {
     const parts = dataUrlParts(dataUrl);
     const model = modelOverride || PROVIDERS.openai.model;
     const ext = (parts.mime.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
     const fd = new global.FormData();
     fd.append('model', model);
-    fd.append('image', base64ToBlob(parts.b64, parts.mime), 'photo.' + ext);
+    if (refDataUrl) {
+      // gpt-image-1 menerima beberapa gambar lewat field image[] (gambar 1 = foto pengguna, gambar 2 = referensi hairstyle)
+      const rp = dataUrlParts(refDataUrl);
+      const rext = (rp.mime.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+      fd.append('image[]', base64ToBlob(parts.b64, parts.mime), 'photo.' + ext);
+      fd.append('image[]', base64ToBlob(rp.b64, rp.mime), 'hairstyle-reference.' + rext);
+    } else {
+      fd.append('image', base64ToBlob(parts.b64, parts.mime), 'photo.' + ext);
+    }
     fd.append('prompt', prompt);
     const res = await fetchImpl('https://api.openai.com/v1/images/edits', {
       method: 'POST',
@@ -276,15 +294,17 @@
   }
 
   /* ---------- OpenRouter (chat/completions dengan modality gambar) ---------- */
-  async function callOpenRouter(apiKey, dataUrl, prompt, fetchImpl, modelOverride) {
+  async function callOpenRouter(apiKey, dataUrl, prompt, fetchImpl, modelOverride, refDataUrl) {
     const model = modelOverride || PROVIDERS.openrouter.model;
+    const content = [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }];
+    if (refDataUrl) content.push({ type: 'image_url', image_url: { url: refDataUrl } });
     const res = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
       body: JSON.stringify({
         model: model,
         modalities: ['image', 'text'],
-        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] }]
+        messages: [{ role: 'user', content: content }]
       })
     });
     if (!res.ok) throw await apiError(res, 'openrouter');
@@ -319,10 +339,16 @@
     const fetchImpl = opts.fetchImpl || api._fetch || generate._fetch || (global.fetch ? global.fetch.bind(global) : null);
     if (!fetchImpl) throw new Error('Browser tidak mendukung fetch.');
     const dataUrl = await toDataUrl(opts.imageDataUrl, fetchImpl);
+    // Gambar referensi hairstyle (opsional): dikirim sebagai gambar kedua agar AI menyalin gaya
+    // rambut dari gambar rekomendasi. Bila gagal dimuat, AI tetap memakai deskripsi teks prompt.
+    let refDataUrl = null;
+    if (opts.referenceUrl) {
+      try { refDataUrl = await toDataUrl(opts.referenceUrl, fetchImpl); } catch (e) { refDataUrl = null; }
+    }
     let out;
-    if (provider === 'gemini') out = await callGemini(apiKey, dataUrl, opts.prompt, fetchImpl, opts.model);
-    else if (provider === 'openai') out = await callOpenAI(apiKey, dataUrl, opts.prompt, fetchImpl, opts.model);
-    else out = await callOpenRouter(apiKey, dataUrl, opts.prompt, fetchImpl, opts.model);
+    if (provider === 'gemini') out = await callGemini(apiKey, dataUrl, opts.prompt, fetchImpl, opts.model, refDataUrl);
+    else if (provider === 'openai') out = await callOpenAI(apiKey, dataUrl, opts.prompt, fetchImpl, opts.model, refDataUrl);
+    else out = await callOpenRouter(apiKey, dataUrl, opts.prompt, fetchImpl, opts.model, refDataUrl);
     return { imageDataUrl: out.imageDataUrl, provider: provider, model: out.model, ms: Math.round(now() - t0) };
   }
   generate._fetch = null; // dapat diganti untuk pengujian
@@ -911,6 +937,7 @@
     PROMPT_QUALITY: PROMPT_QUALITY,
     GENDER_CLAUSE: GENDER_CLAUSE,
     LENGTH_CLAUSE: LENGTH_CLAUSE,
+    REFERENCE_CLAUSE: REFERENCE_CLAUSE,
     genderClause: genderClause,
     lengthClause: lengthClause,
     buildPrompt: buildPrompt,

@@ -397,10 +397,12 @@
         prMale.indexOf(T.GENDER_CLAUSE.male) > 0 && prMale.indexOf(T.LENGTH_CLAUSE.unknown) > 0,
         prMale.slice(-200));
       const prFemLong = T.buildPrompt(C.hairstyles.find((h) => h.id === 'long-layered-waves'), { gender: 'female', hairLength: 'long' });
+      const prFemLongRef = T.buildPrompt(C.hairstyles.find((h) => h.id === 'long-layered-waves'), { gender: 'female', hairLength: 'long', referenceImage: true });
       const prMaleShort = T.buildPrompt(C.hairstyles.find((h) => h.id === 'buzz-cut'), { gender: 'male', hairLength: 'short' });
-      ok('try-on: prompt wanita + rambut panjang memuat klausa wanita dan "Keep the hair long ... must remain long"',
-        prFemLong.indexOf("use a women's hairstyle only and never a men's haircut") > 0 && prFemLong.indexOf(T.LENGTH_CLAUSE.long) > 0 && prFemLong.indexOf('must remain long') > 0,
-        prFemLong.slice(-230));
+      ok('try-on: prompt wanita + rambut panjang memuat klausa wanita, "Keep the hair long ... must remain long", + klausa referensi gambar (opsional, setelah klausa panjang)',
+        prFemLong.indexOf("use a women's hairstyle only and never a men's haircut") > 0 && prFemLong.indexOf(T.LENGTH_CLAUSE.long) > 0 && prFemLong.indexOf('must remain long') > 0 &&
+        prFemLongRef.indexOf(T.LENGTH_CLAUSE.long + ' ' + T.REFERENCE_CLAUSE) > 0 && /second image is the hairstyle reference/.test(prFemLongRef) && /Never copy the second person's face/.test(prFemLongRef) && prFemLong.indexOf(T.REFERENCE_CLAUSE) === -1,
+        prFemLongRef.slice(-330));
       ok('try-on: prompt pria + rambut pendek memuat "use a men\'s haircut only" dan "Keep the hair short ... must remain short"',
         prMaleShort.indexOf("use a men's haircut only and never a women's hairstyle") > 0 && prMaleShort.indexOf(T.LENGTH_CLAUSE.short) > 0 && prMaleShort.indexOf('must remain short') > 0,
         prMaleShort.slice(-230));

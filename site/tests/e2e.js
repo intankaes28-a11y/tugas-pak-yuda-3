@@ -159,6 +159,11 @@
     const realFetch = window.fetch ? window.fetch.bind(window) : null;
     const tinyPng = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
     const stubFetch = async (url, opts) => {
+      // Foto referensi hairstyle (assets/hairstyles/*.jpg) dimuat lokal, bukan panggilan API.
+      if (/assets\/hairstyles\//.test(String(url))) {
+        const bytes = Uint8Array.from(atob(tinyPng), (c) => c.charCodeAt(0));
+        return { ok: true, blob: async () => new Blob([bytes], { type: 'image/png' }) };
+      }
       fetchCalls++;
       lastReq = { url: String(url), method: (opts && opts.method) || 'GET', headers: (opts && opts.headers) || {}, body: (opts && opts.body) || null };
       const hdr = lastReq.headers || {};
@@ -176,7 +181,9 @@
       /Pratinjau lokal/.test(($('.tryon-info') || {}).textContent || '') && ($('#tryonResultPane > img') || {}).src && $('#tryonResultPane > img').src.indexOf('data:image/png;base64,') === 0 && !$('#tryonError') && !!$('#tryonDialog [data-action="tryon-download"]') && !!lastLocalOpts && /^assets\/hairstyles\/[a-z-]+\.jpg$/.test(lastLocalOpts.referenceUrl || '') && /^(short|medium|long)$/.test(lastLocalOpts.targetHairLength || '') && /Pratinjau lokal · tanpa API key/.test(($('.tryon-info') || {}).textContent || ''), { info: ($('.tryon-info') || {}).textContent, err: ($('#tryonError') || {}).textContent, opts: lastLocalOpts && { ref: lastLocalOpts.referenceUrl, len: lastLocalOpts.targetHairLength } });
     await click('#tryonDialog [data-action="tryon-generate"]');
     const localDone = await waitFor(() => /Pratinjau lokal/.test(($('.tryon-info') || {}).textContent || '') && $('#tryonResultPane > img') && !$('.tryon-busy'), 7000);
-    check('19d try-on: tanpa API key -> tombol utama menyusun pratinjau lokal (data:image/png) & tidak ada panggilan API', !!localDone && fetchCalls === 0 && $('#tryonResultPane > img').src.indexOf('data:image/png;base64,') === 0, { calls: fetchCalls, info: ($('.tryon-info') || {}).textContent });
+    check('19d try-on: tanpa API key -> tombol utama menyusun pratinjau lokal (data:image/png), tidak ada panggilan API, modal hasil hanya menampilkan gambar tanpa teks prompt',
+      !!localDone && fetchCalls === 0 && $('#tryonResultPane > img').src.indexOf('data:image/png;base64,') === 0 && !!$('#tryonResultView') && $('#tryonDialog').classList.contains('result-only') && $('#tryonPrompt').offsetParent === null && getComputedStyle($('.tryon-prompt')).display === 'none' && getComputedStyle($('#tryonResultView')).display !== 'none' && /^data:image\/png;base64,/.test(($('.tryon-result-img') || {}).src || ''),
+      { calls: fetchCalls, info: ($('.tryon-info') || {}).textContent, resultOnly: !!$('#tryonResultView'), promptDisplay: $('#tryonPrompt') ? getComputedStyle($('#tryonPrompt')).display : 'none' });
     $('#tryonKey').value = 'AIza-test-key';
     $('#tryonKey').dispatchEvent(new Event('input', { bubbles: true }));
     check('19e try-on: API key tersimpan di localStorage & status berubah', /tersimpan/.test(($('#tryonKeyState') || {}).textContent || '') && window.TryOn.getSettings().keys.gemini === 'AIza-test-key');
@@ -184,8 +191,8 @@
     const tryonDone = await waitFor(() => $('#tryonResultPane > img') && /Selesai dalam/.test(($('.tryon-info') || {}).textContent || ''), 4000);
     check('19f try-on: hasil edit Gemini tampil di panel Hasil + info model + tombol Unduh', !!tryonDone && $('#tryonResultPane > img').src.indexOf('data:image/png;base64,') === 0 && /gemini-2\.5-flash-image/.test($('.tryon-info').textContent) && !!$('#tryonDialog [data-action="tryon-download"]') && !!$('#tryonDialog [data-action="tryon-manual"]'), ($('.tryon-info') || {}).textContent);
     let gemBody = null; try { gemBody = JSON.parse(lastReq.body); } catch (e) { gemBody = null; }
-    check('19g try-on: permintaan Gemini memakai endpoint generateContent + header x-goog-api-key + inline_data (prompt & foto)',
-      fetchCalls === 1 && /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-2\.5-flash-image:generateContent$/.test(lastReq.url) && lastReq.method === 'POST' && lastReq.headers['x-goog-api-key'] === 'AIza-test-key' && !!gemBody && gemBody.contents[0].parts[0].text === tPrompt.value && /^image\/(jpeg|png|webp)$/.test(gemBody.contents[0].parts[1].inline_data.mime_type || '') && gemBody.contents[0].parts[1].inline_data.data.length > 100, lastReq && lastReq.url);
+    check('19g try-on: permintaan Gemini memakai endpoint generateContent + header x-goog-api-key + inline_data (prompt, foto pengguna, dan gambar referensi hairstyle)',
+      fetchCalls === 1 && /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-2\.5-flash-image:generateContent$/.test(lastReq.url) && lastReq.method === 'POST' && lastReq.headers['x-goog-api-key'] === 'AIza-test-key' && !!gemBody && gemBody.contents[0].parts[0].text === tPrompt.value && /second image is the hairstyle reference/.test(gemBody.contents[0].parts[0].text) && /^image\/(jpeg|png|webp)$/.test(gemBody.contents[0].parts[1].inline_data.mime_type || '') && gemBody.contents[0].parts[1].inline_data.data.length > 100 && gemBody.contents[0].parts.length === 3 && gemBody.contents[0].parts[2].inline_data && /^image\//.test(gemBody.contents[0].parts[2].inline_data.mime_type || '') && gemBody.contents[0].parts[2].inline_data.data.length > 20, lastReq && lastReq.url);
     // error 401 -> pesan ramah
     $('#tryonKey').value = 'sk-bad';
     $('#tryonKey').dispatchEvent(new Event('input', { bubbles: true }));
@@ -200,8 +207,8 @@
     await click('#tryonDialog [data-action="tryon-generate"]');
     await waitFor(() => /google\/gemini-2\.5-flash-image/.test(($('.tryon-info') || {}).textContent || ''), 3000);
     let orBody = null; try { orBody = JSON.parse(lastReq.body); } catch (e) { orBody = null; }
-    check('19i try-on: provider OpenRouter memakai endpoint chat/completions + modalities gambar + model Gemini Image',
-      !!lastReq && /^https:\/\/openrouter\.ai\/api\/v1\/chat\/completions$/.test(lastReq.url) && lastReq.headers.Authorization === 'Bearer sk-or-test' && !!orBody && orBody.model === 'google/gemini-2.5-flash-image' && orBody.modalities.join(',') === 'image,text' && orBody.messages[0].content[0].text === tPrompt.value && /^data:image\/(jpeg|png|webp);base64,/.test(orBody.messages[0].content[1].image_url.url) && /google\/gemini-2\.5-flash-image/.test(($('.tryon-info') || {}).textContent || ''), lastReq && lastReq.url);
+    check('19i try-on: provider OpenRouter memakai endpoint chat/completions + modalities gambar + model Gemini Image + gambar referensi',
+      !!lastReq && /^https:\/\/openrouter\.ai\/api\/v1\/chat\/completions$/.test(lastReq.url) && lastReq.headers.Authorization === 'Bearer sk-or-test' && !!orBody && orBody.model === 'google/gemini-2.5-flash-image' && orBody.modalities.join(',') === 'image,text' && orBody.messages[0].content[0].text === tPrompt.value && /^data:image\/(jpeg|png|webp);base64,/.test(orBody.messages[0].content[1].image_url.url) && orBody.messages[0].content.length === 3 && /^data:image\/png;base64,/.test(orBody.messages[0].content[2].image_url.url) && /google\/gemini-2\.5-flash-image/.test(($('.tryon-info') || {}).textContent || ''), lastReq && lastReq.url);
     // provider OpenAI
     const selP2 = $('#tryonProvider'); selP2.value = 'openai'; selP2.dispatchEvent(new Event('change', { bubbles: true }));
     await sleep(120);
@@ -209,8 +216,9 @@
     lastReq = null;
     await click('#tryonDialog [data-action="tryon-generate"]');
     await waitFor(() => /gpt-image-1/.test(($('.tryon-info') || {}).textContent || ''), 3000);
-    const fdOk = !!lastReq && lastReq.body && typeof lastReq.body.get === 'function' && lastReq.body.get('model') === 'gpt-image-1' && lastReq.body.get('prompt') === tPrompt.value && !!lastReq.body.get('image') && typeof lastReq.body.get('image') !== 'string';
-    check('19j try-on: provider OpenAI memakai endpoint images/edits (multipart: model gpt-image-1, prompt, image)',
+    const fdImgs = (lastReq && lastReq.body && typeof lastReq.body.getAll === 'function') ? lastReq.body.getAll('image[]') : [];
+    const fdOk = !!lastReq && lastReq.body && typeof lastReq.body.get === 'function' && lastReq.body.get('model') === 'gpt-image-1' && lastReq.body.get('prompt') === tPrompt.value && fdImgs.length === 2 && fdImgs.every((f) => f && typeof f !== 'string') && /second image is the hairstyle reference/.test(lastReq.body.get('prompt') || '');
+    check('19j try-on: provider OpenAI memakai endpoint images/edits (multipart: model gpt-image-1, prompt, 2 gambar: foto pengguna + referensi hairstyle)',
       !!lastReq && /^https:\/\/api\.openai\.com\/v1\/images\/edits$/.test(lastReq.url) && lastReq.headers.Authorization === 'Bearer sk-openai-test' && fdOk && /gpt-image-1/.test(($('.tryon-info') || {}).textContent || ''), { url: lastReq && lastReq.url, fdOk: fdOk });
     // tutup dengan Escape
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

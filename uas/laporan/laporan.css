@@ -1,4 +1,4 @@
-﻿@page { size: A4; margin: 0; }
+@page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 8.5pt; line-height: 1.31; color: #1c2434; }
@@ -93,6 +93,10 @@ figcaption { font-size: 7.4pt; color: #5a6880; margin-top: 0.8mm; font-style: it
 .page.tight p { margin-bottom: 0.7mm; }
 .page.tight .flow { font-size: 6pt; }
 .page.tight .note { font-size: 6.4pt; }
-
-
-
+.page.tight.dense { font-size: 6.9pt; line-height: 1.12; }
+.page.tight.dense table { font-size: 5.85pt; line-height: 1.07; margin: 0.4mm 0 0.8mm 0; }
+.page.tight.dense td { padding: 0.34mm 1mm; }
+.page.tight.dense th { padding: 0.4mm 1mm; }
+.page.tight.dense h2 { margin: 1.1mm 0 0.5mm 0; }
+.page.tight.dense .flow { font-size: 5.8pt; margin: 0.4mm 0 0.7mm 0; }
+.page.tight.dense p { margin-bottom: 0.6mm; }

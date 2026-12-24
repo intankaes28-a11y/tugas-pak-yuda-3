@@ -1702,8 +1702,10 @@
     const resUrl = res ? res.imageDataUrl : (local ? local.imageDataUrl : '');
     const busyLocal = busy && tryon.busyKind === 'local';
     const openSettings = !!tryon.forceSettings;
+    // Saat hasil sudah jadi (tanpa error): modal hanya menampilkan gambar hasil (tanpa teks prompt).
+    const resultOnly = !!resUrl && !busy && !tryon.error;
     root.innerHTML = `<div class="tryon-backdrop" data-action="tryon-close"></div>
-      <div class="tryon-dialog" id="tryonDialog" role="dialog" aria-modal="true" aria-labelledby="tryonTitle" tabindex="-1">
+      <div class="tryon-dialog${resultOnly ? ' result-only' : ''}" id="tryonDialog" role="dialog" aria-modal="true" aria-labelledby="tryonTitle" tabindex="-1">
         <div class="tryon-head">
           <div>
             <span class="kicker">Hasil Akhir · Virtual Try-On AI Image Edit</span>
@@ -1750,6 +1752,13 @@
           ${photo ? `<button class="btn btn-outline btn-lg" type="button" data-action="tryon-manual" title="Salin prompt lalu buka editor AI favorit Anda untuk ditempeli bersama foto">${I.external} Salin Prompt &amp; Buka Gemini</button>` : ''}
         </div>
         <p class="tryon-note">${I.shield}<span><b>Tanpa API key:</b> hasil akhir disusun langsung di browser Anda sebagai <b>pratinjau lokal</b> (simulasi pemindahan rambut dari foto referensi gaya; wajah Anda tidak diubah sama sekali, hasil PNG) - tidak ada foto yang dikirim ke mana pun. <b>Dengan API key:</b> foto dikirim ke provider AI editor gambar yang Anda pilih (Gemini/OpenAI/OpenRouter) memakai API key Anda sendiri, tidak pernah ke server Dyson AI StyleMatch. <b>Salin Prompt</b> tetap tersedia sebagai opsi manual ke Gemini/ChatGPT.</span></p>`}
+        ${resultOnly ? `<div class="tryon-result-view" id="tryonResultView">
+          <img class="tryon-result-img" src="${esc(resUrl)}" alt="Hasil try-on gaya ${esc(h.name)}">
+          <button class="tryon-result-close" type="button" data-action="tryon-close" aria-label="Tutup hasil try-on">${I.x}</button>
+          <div class="tryon-result-tools">
+            <button class="btn btn-dark btn-lg" type="button" data-action="tryon-download" data-kind="${res ? 'ai' : 'local'}">${I.download} Unduh</button>
+          </div>
+        </div>` : ''}
       </div>`;
     if (tryon.forceError && $('#tryonError') && $('#tryonError').scrollIntoView) {
       try { $('#tryonError').scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
@@ -1774,7 +1783,7 @@
     if (cam) closeCamera();
     const lengthOpt = effectiveHairLength();
     tryon = {
-      id: id, prompt: TryOn.buildPrompt(h, { hairLength: lengthOpt, gender: h.gender || g }),
+      id: id, prompt: TryOn.buildPrompt(h, { hairLength: lengthOpt, gender: h.gender || g, referenceImage: true }),
       busy: false, busyKind: null, result: null, local: null, error: null, info: null, forceSettings: false, forceError: false, auto: !!opts.auto
     };
     track('tryon_open', { id: id, auto: !!opts.auto });
@@ -2180,7 +2189,7 @@
       tryon.busy = true; tryon.busyKind = 'ai'; tryon.error = null; tryon.info = null; tryon.forceError = false;
       renderTryOn();
       try {
-        const out = await TryOn.generate({ provider: s.provider, apiKey: apiKey, imageDataUrl: photo.url, prompt: prompt });
+        const out = await TryOn.generate({ provider: s.provider, apiKey: apiKey, imageDataUrl: photo.url, referenceUrl: 'assets/hairstyles/' + id + '.jpg', prompt: prompt });
         if (!tryon || tryon.id !== id) return;
         tryon.busy = false; tryon.busyKind = null; tryon.result = out; tryon.forceSettings = false;
         tryon.info = (tryon.auto ? 'Otomatis · ' : '') + 'Selesai dalam ' + (out.ms / 1000).toFixed(1) + ' dtk · ' + out.model;

@@ -123,3 +123,15 @@ Kompositor kanvas 2D di browser (tanpa API key, 0 panggilan jaringan): BlazeFace
 | Uji e2e AI nyata (`e2e-ai.js` AI16b, BlazeFace sungguhan) | Pratinjau lokal otomatis tampil (PNG > 5 KB) + tombol unduh + info |
 
 **Keterbatasan kualitas yang diakui:** hasil tetap **simulasi pemindahan rambut** (bukan fotorealistis); pose yang sangat berbeda (mis. foto profil vs referensi frontal) atau rambut referensi bervolume besar dapat tampak kurang menyatu, dan sisa rambut lama di area yang tidak tertutup masih mungkin terlihat. Wajah pengguna sendiri tidak diubah (piksel inti wajah & kulit wajah identik dengan foto asli, diverifikasi tes unit). Karena itu hasil diberi label jelas *pratinjau lokal* di UI, dan jalur API key (AI generatif) tetap tersedia untuk hasil fotorealistis.
+
+### C.5.3 Try-on AI generatif dengan gambar referensi hairstyle (v2.5)
+
+Saat pengguna memakai API key, `TryOn.generate` mengirim **dua gambar** ke provider: foto pengguna (gambar pertama) dan foto referensi hairstyle `assets/hairstyles/<id>.jpg` (gambar kedua), bersama prompt template + `GENDER_CLAUSE` + `LENGTH_CLAUSE` + `REFERENCE_CLAUSE` yang meminta AI menyalin potongan/gaya rambut dari gambar kedua dan melarang menyalin wajah/identitas/kulit/pakaian/latar orang di gambar referensi.
+
+| Provider | Bukti payload (stub `TryOn._fetch`) |
+|---|---|
+| Gemini `gemini-2.5-flash-image` | `contents[0].parts` = 3 elemen: teks prompt (memuat `REFERENCE_CLAUSE`), `inline_data` foto pengguna, `inline_data` foto referensi |
+| OpenRouter `google/gemini-2.5-flash-image` | `messages[0].content` = 3 elemen: teks, `image_url` foto pengguna, `image_url` foto referensi |
+| OpenAI `gpt-image-1` | multipart `model`, `prompt`, dan dua field `image[]` (foto pengguna + referensi hairstyle) |
+
+Tampilan hasil: begitu hasil siap (lokal atau AI, tanpa error), modal berkelas `.result-only` hanya menampilkan gambar hasil + tombol Unduh + tombol tutup; teks prompt, pengaturan API key, chip gaya, info, dan catatan disembunyikan (diuji e2e `19d` dan `AI16b`: `#tryonResultView` tampil, `#tryonPrompt` tidak terlihat). Catatan: kualitas fotorealistis tetap bergantung pada model AI generatif provider yang dipilih pengguna dan API key nyata belum diuji dalam pengembangan ini.
