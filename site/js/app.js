@@ -132,7 +132,8 @@
   /* ================= State ================= */
   const blankProfile = () => ({
     gender: '', genderConfidence: 0, genderSource: '', hairLength: '', hairLengthConfidence: 0, hairLengthSource: '',
-    auto: { gender: '', hairLength: '' }, signals: [], faces: 0, slot: '', headCover: null
+    hairDensity: '', hairDensityConfidence: 0, hairDensitySource: '',
+    auto: { gender: '', hairLength: '', hairDensity: '' }, signals: [], faces: 0, slot: '', headCover: null
   });
   const freshState = () => ({
     analysisType: null,
@@ -165,8 +166,12 @@
   function effectiveHairLength() {
     return state.prefs.hairLength || (state.hairProfile && state.hairProfile.hairLength) || '';
   }
+  function effectiveHairDensity() {
+    const hp = state.hairProfile || {};
+    return (hp.hairDensity === 'bald' || hp.hairDensity === 'thin' || hp.hairDensity === 'normal') ? hp.hairDensity : '';
+  }
   function effectivePrefs() {
-    return Object.assign({}, state.prefs, { gender: effectiveGender(), hairLength: effectiveHairLength() });
+    return Object.assign({}, state.prefs, { gender: effectiveGender(), hairLength: effectiveHairLength(), hairDensity: effectiveGender() === 'male' ? effectiveHairDensity() : '' });
   }
 
   /* uploads disimpan di memori (tidak pernah dikirim ke server pada demo ini) */
@@ -375,6 +380,55 @@
 
   /* ================= Kamera (getUserMedia) ================= */
   let cam = null; // { slot, stream, facing, devices, deviceIndex, opener, live }
+  let camCheckTimer = null, camCheckBusy = false;
+  function stopCamHeadCheck() { if (camCheckTimer) { clearInterval(camCheckTimer); camCheckTimer = null; } }
+  function updateCamInvalid(invalid, reason) {
+    if (!cam) return;
+    const changed = cam.invalid !== invalid || (invalid && cam.invalidReason !== reason);
+    cam.invalid = invalid;
+    cam.invalidReason = reason || '';
+    const badge = $('#camInvalidBadge');
+    if (badge) { badge.classList.toggle('show', invalid); const sp = badge.querySelector('span'); if (sp && reason) sp.textContent = reason; }
+    const frame = $('.cam-frame'); if (frame) frame.classList.toggle('invalid', invalid);
+    const shutter = $('.cam-shutter'); if (shutter) shutter.disabled = invalid || !cam.live;
+    if (changed) { try { navigator.vibrate && invalid && navigator.vibrate(30); } catch (e) { /* ignore */ } }
+  }
+  async function checkCameraHeadCover() {
+    if (!cam || !cam.live || camCheckBusy) return;
+    const video = $('#camVideo');
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+    if (!(window.AI && window.AI.detectFaces && window.Engine && Engine.detectHeadCover)) return;
+    camCheckBusy = true;
+    try {
+      const w = 160, h = Math.max(8, Math.round(160 * video.videoHeight / video.videoWidth));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d');
+      if (cam.facing === 'user') { cx.translate(w, 0); cx.scale(-1, 1); }
+      cx.drawImage(video, 0, 0, w, h);
+      const imgData = cx.getImageData(0, 0, w, h);
+      const det = await AI.detectFaces(cv);
+      if (!cam || !cam.live || !det || !det.available) return;
+      const hc = Engine.detectHeadCover(imgData, det);
+      let invalid = false, reason = '';
+      if (hc && hc.covered) {
+        invalid = true;
+        reason = 'Foto tidak valid: terdeteksi hijab/penutup kepala. Lepas penutup kepala agar wajah & rambut terlihat.';
+      } else if ((cam.slot === 'makeup' || cam.slot === 'combined') && det.faces === 0) {
+        cam.noFaceCount = (cam.noFaceCount || 0) + 1;
+        if (cam.noFaceCount >= 2) { invalid = true; reason = 'Wajah tidak terdeteksi (kemungkinan tertutup hijab/penutup kepala penuh). Pastikan wajah terlihat jelas.'; }
+      } else {
+        cam.noFaceCount = 0;
+      }
+      updateCamInvalid(invalid, reason);
+    } catch (e) { /* model belum siap / abaikan frame */ }
+    finally { camCheckBusy = false; }
+  }
+  function startCamHeadCheck() {
+    stopCamHeadCheck();
+    cam.noFaceCount = 0; cam.invalid = false; cam.invalidReason = '';
+    camCheckTimer = setInterval(checkCameraHeadCover, 900);
+    setTimeout(() => { if (cam && cam.live) checkCameraHeadCover(); }, 500);
+  }
 
   function cameraSupported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
 
@@ -404,6 +458,7 @@
   }
 
   function closeCamera() {
+    stopCamHeadCheck();
     stopCameraStream();
     const root = $('#camModal');
     if (root) { root.innerHTML = ''; root.classList.remove('open'); root.setAttribute('aria-hidden', 'true'); }
@@ -444,14 +499,15 @@
       const multi = cam.devices && cam.devices.length > 1;
       inner = `<div class="cam-stage">
           <video id="camVideo" class="cam-video ${mirror ? 'mirror' : ''}" autoplay playsinline muted></video>
-          <div class="cam-frame ${camFrameClass(cam.slot)}" aria-hidden="true"></div>
+          <div class="cam-frame ${camFrameClass(cam.slot)}${cam.invalid ? ' invalid' : ''}" aria-hidden="true"></div>
+          <div class="cam-invalid-badge${cam.invalid ? ' show' : ''}" id="camInvalidBadge" role="alert">${I.warn}<span>${esc(cam.invalidReason || 'Foto tidak valid: terdeteksi hijab/penutup kepala.')}</span></div>
           ${stateClass === 'is-loading' ? `<div class="cam-loading" id="camLoading"><span class="cam-spinner" aria-hidden="true"></span><span>Menyiapkan kamera…</span></div>` : ''}
           <div class="cam-flash" aria-hidden="true"></div>
         </div>
         <p class="cam-tip">${cam.slot === 'outfit' ? 'Posisikan outfit Anda memenuhi bingkai dan pastikan pencahayaan cukup.' : 'Posisikan wajah di dalam bingkai, menghadap kamera, dengan pencahayaan yang cukup.'}</p>
         <div class="cam-controls">
           <button type="button" class="btn btn-ghost btn-sm cam-switch" data-action="camera-switch" ${multi ? '' : 'hidden'}>${I.refresh} Ganti kamera</button>
-          <button type="button" class="cam-shutter" data-action="camera-capture" aria-label="Ambil foto" title="Ambil foto" ${stateClass === 'is-loading' ? 'disabled' : ''}><span></span></button>
+          <button type="button" class="cam-shutter" data-action="camera-capture" aria-label="Ambil foto" title="Ambil foto" ${(stateClass === 'is-loading' || cam.invalid) ? 'disabled' : ''}><span></span></button>
           <button type="button" class="btn btn-ghost btn-sm" data-action="camera-close">Batal</button>
         </div>
         <p class="cam-privacy">${I.shieldSmall} Kamera hanya aktif selama jendela ini terbuka. Foto diproses di browser Anda.</p>`;
@@ -502,6 +558,7 @@
       }
       const shutter = $('.cam-shutter'); if (shutter) { shutter.disabled = false; try { shutter.focus({ preventScroll: true }); } catch (e) { } }
       const sw = $('.cam-switch'); if (sw) sw.hidden = !(cam.devices && cam.devices.length > 1);
+      startCamHeadCheck();
     } catch (err) {
       cam.live = false;
       renderCameraModal('is-error', cameraErrorMessage(err));
@@ -515,7 +572,7 @@
       return;
     }
     if (cam) closeCamera();
-    cam = { slot, stream: null, facing: 'user', devices: [], deviceId: null, opener: opener || null, live: false };
+    cam = { slot, stream: null, facing: 'user', devices: [], deviceId: null, opener: opener || null, live: false, invalid: false, invalidReason: '', noFaceCount: 0 };
     startCamera();
   }
 
@@ -532,6 +589,7 @@
 
   function captureFromCamera() {
     if (!cam || !cam.live) return;
+    if (cam.invalid) { toast(cam.invalidReason || 'Foto tidak valid: terdeteksi hijab/penutup kepala. Lepas penutup kepala lalu coba lagi.', 'warn'); return; }
     const video = $('#camVideo');
     if (!video || !video.videoWidth || !video.videoHeight) { toast('Kamera belum siap. Tunggu sebentar lalu coba lagi.', 'warn'); return; }
     const vw = video.videoWidth, vh = video.videoHeight;
@@ -1165,6 +1223,8 @@
     const srcLabel = (s) => s === 'manual' ? 'dikoreksi manual' : s === 'mobilenet+heuristik' ? 'MobileNet + heuristik' : s === 'heuristik' ? 'heuristik piksel' : s === 'piksel+BlazeFace' ? 'piksel + BlazeFace' : s === 'default' ? 'default (tidak ada sinyal kuat)' : (s || 'otomatis');
     const genderBtns = [['female', 'Wanita'], ['male', 'Pria']].map(([v, label]) => `<button type="button" class="filter-chip ${effG === v ? 'active' : ''}" data-action="set-profile" data-key="gender" data-value="${v}" aria-pressed="${effG === v}">${esc(label)}</button>`).join('');
     const lenBtns = [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']].map(([v, label]) => `<button type="button" class="filter-chip ${effL === v ? 'active' : ''}" data-action="set-profile" data-key="hairLength" data-value="${v}" aria-pressed="${effL === v}">${esc(label)}</button>`).join('');
+    const effD = effectiveHairDensity();
+    const densBtns = [['bald', 'Botak'], ['thin', 'Tipis'], ['normal', 'Normal']].map(([v, label]) => `<button type="button" class="filter-chip ${effD === v ? 'active' : ''}" data-action="set-profile" data-key="hairDensity" data-value="${v}" aria-pressed="${effD === v}">${esc(label)}</button>`).join('');
     cards += `<div class="card attr-card" id="profileCard">
       <div class="attr-head"><h3>${I.spark} Profil Rambut Terdeteksi Otomatis</h3>${badge('Gender ' + pct(hp.genderConfidence) + ' · Panjang ' + pct(hp.hairLengthConfidence), 'badge-blue', I.spark)}</div>
       <p class="attr-sub">Anda tidak perlu memilih Wanita/Pria: gender dan panjang rambut dibaca otomatis dari foto. <b>Aturan ketat:</b> pengguna pria hanya menerima hairstyle pria; rambut panjang tidak diubah menjadi pendek dan rambut pendek tidak diubah menjadi panjang. Koreksi manual di sini akan dipakai untuk rekomendasi.</p>
@@ -1176,6 +1236,11 @@
         <div class="attr-label">Panjang rambut saat ini — sumber: ${esc(srcLabel(hp.hairLengthSource))}${state.prefs.hairLength ? ' · preferensi Hair Length di halaman Personalize sedang aktif (' + esc(L.hairLength[state.prefs.hairLength] || state.prefs.hairLength) + ')' : ''}</div>
         <div class="filter-row" role="group" aria-label="Koreksi panjang rambut">${lenBtns}</div>
       </div>
+      ${effG === 'male' ? `<div class="attr-block">
+        <div class="attr-label">Kondisi kepadatan rambut (pria) — sumber: ${esc(srcLabel(hp.hairDensitySource))}${effD ? ' — terdeteksi: ' + (effD === 'bald' ? 'Botak' : effD === 'thin' ? 'Tipis' : 'Normal') : ''}</div>
+        <div class="filter-row" role="group" aria-label="Koreksi kepadatan rambut">${densBtns}</div>
+        <div class="attr-sub" style="margin-top:4px">Jika botak/terlalu tipis, sistem hanya menampilkan gaya realistis (Clean Shave, Buzz Cut, Textured Crop) dan tidak menyarankan gaya yang membutuhkan rambut tebal/panjang.</div>
+      </div>` : ''}
       ${(hp.signals && hp.signals.length) ? `<div class="attr-sub" style="margin-top:6px">Sinyal: ${hp.signals.map((s) => esc(s)).join(' · ')}${hp.faces ? ' · ' + hp.faces + ' wajah terdeteksi BlazeFace' : ''}</div>` : (hp.faces ? `<div class="attr-sub" style="margin-top:6px">${hp.faces} wajah terdeteksi BlazeFace</div>` : '')}
     </div>`;
     if (a.outfit) {
@@ -1790,7 +1855,11 @@
         if (effectiveHairLength() === val && hp.hairLengthSource === 'manual' && !state.prefs.hairLength) return;
         hp.hairLength = val; hp.hairLengthSource = 'manual'; hp.hairLengthConfidence = 1;
         state.prefs.hairLength = ''; // koreksi manual menggantikan preferensi Hair Length
-        toast('Panjang rambut dikoreksi: ' + L.hairLength[val] + ' — rekomendasi mengikuti panjang ini.');
+        toast('Panjang rambut dikoreksi: ' + L.hairLength[val] + ' - rekomendasi mengikuti panjang ini.');
+        track('profile_corrected', { key, value: val });
+      } else if (key === 'hairDensity' && (val === 'bald' || val === 'thin' || val === 'normal')) {
+        hp.hairDensity = val; hp.hairDensitySource = 'manual'; hp.hairDensityConfidence = 1;
+        toast('Kondisi rambut dikoreksi: ' + (val === 'bald' ? 'Botak' : val === 'thin' ? 'Tipis' : 'Normal') + ' - rekomendasi pria mengikuti kondisi ini.');
         track('profile_corrected', { key, value: val });
       } else return;
       if (state.analysis) recompute();

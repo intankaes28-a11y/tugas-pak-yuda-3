@@ -1,6 +1,6 @@
 /* =========================================================
    Dyson AI StyleMatch — Katalog Data
-   Berisi produk Dyson, aksesori, 50 hairstyle populer (40 wanita + 10 pria),
+   Berisi produk Dyson, aksesori, 47 hairstyle populer (40 wanita + 7 pria),
    label, serta bobot default.
    ========================================================= */
 (function (global) {
@@ -1182,6 +1182,31 @@
       ]
     },
     {
+      id: 'clean-shave',
+      gender: 'male',
+      name: 'Clean Shave',
+      tagline: 'Kepala botak/clean shave rapi, bersih, dan percaya diri',
+      description: 'Gaya paling realistis untuk pria botak atau rambut sangat tipis: kepala dicukur bersih/rapi dengan garis jambang dan alis yang tegas. Simpel, maskulin, dan bebas repot.',
+      difficulty: 'Mudah', durationMinutes: 6,
+      palettes: ['bold', 'cool', 'neutral', 'earthy'],
+      outfitStyles: ['m-urban', 'm-streetwear', 'm-formal', 'm-smart', 'm-sporty', 'm-relaxed'],
+      makeupStyles: [],
+      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants', 'bootcut-jeans'],
+      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['short'], hairDensity: ['bald', 'thin'],
+      occasions: ['daily', 'work', 'party', 'dinner', 'wedding'], stylePrefs: ['casual', 'natural', 'elegant', 'glamorous'],
+      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush'],
+      highlight: 'Clean Shave memberi tampilan bersih, tegas, dan maskulin tanpa perlu menutupi kepala botak.',
+      steps: [
+        'Cukur kepala secara menyeluruh dengan clipper tanpa guard atau pisau cukur hingga rata dan bersih.',
+        'Rapikan garis cambang, kumis, dan alis agar bentuk wajah tetap tegas.',
+        'Bersihkan dan lembapkan kulit kepala dengan pelembap ringan, lalu gunakan tabir surya bila beraktivitas di luar.',
+        'Gunakan sedikit minyak janggut atau pomade ringan bila ingin merapikan stubble.'
+      ],
+      tips: [
+        'Cukur ulang setiap 2-3 hari agar kepala tetap bersih dan bebas bulu tipis.',
+        'Hindari produk styling rambut yang berat; fokus pada perawatan kulit kepala dan garis janggut.'
+      ]
+    },    {
       id: 'buzz-cut',
       gender: 'male',
       name: 'Buzz Cut',
@@ -1189,10 +1214,10 @@
       description: 'Rambut dipotong sangat pendek merata mengikuti bentuk kepala dengan garis rahang yang tegas. Simpel, bersih, dan cocok untuk pria yang menginginkan tampilan maskulin tanpa repot.',
       difficulty: 'Mudah', durationMinutes: 8,
       palettes: ['cool', 'neutral', 'bold', 'earthy'],
-      outfitStyles: ['m-urban', 'm-streetwear', 'm-formal', 'm-sporty'],
+      outfitStyles: ['m-urban', 'm-streetwear', 'm-formal', 'm-sporty', 'm-relaxed'],
       makeupStyles: [],
       outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short'], hairDensity: ['bald', 'thin', 'normal'],
       occasions: ['daily', 'work', 'party'], stylePrefs: ['casual', 'natural', 'elegant'],
       deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
       highlight: 'Buzz Cut memberi tampilan bersih, tegas, dan maskulin yang langsung menonjolkan garis rahang.',
@@ -1218,7 +1243,7 @@
       outfitStyles: ['m-streetwear', 'm-casual', 'm-relaxed', 'm-sporty', 'm-smart'],
       makeupStyles: [],
       outfitItems: ['straight-leg-jeans', 'cargo-pants', 'wide-leg-pants', 'loose-fit-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short'], hairDensity: ['thin', 'normal'],
       occasions: ['daily', 'party', 'work'], stylePrefs: ['casual', 'natural', 'glamorous'],
       deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
       highlight: 'Tekstur acak pada Textured Crop membuat potongan pendek tampak lebih hidup dan trendi.',
@@ -1241,10 +1266,10 @@
       description: 'Rambut pendek hingga sedang dengan bagian depan disisir ke atas dan ke belakang membentuk pusaran volume, sementara samping lebih pendek. Percaya diri dan klasik modern.',
       difficulty: 'Sedang', durationMinutes: 14,
       palettes: ['bold', 'warm', 'neutral', 'cool'],
-      outfitStyles: ['m-smart', 'm-streetwear', 'm-sporty', 'm-vintage'],
+      outfitStyles: ['m-smart', 'm-streetwear', 'm-sporty', 'm-vintage', 'm-relaxed'],
       makeupStyles: [],
       outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'cargo-pants', 'loose-fit-pants', 'bootcut-jeans'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'], hairDensity: ['normal'],
       occasions: ['daily', 'work', 'party', 'dinner'], stylePrefs: ['elegant', 'casual', 'glamorous'],
       deviceId: 'dyson-airwrap', accessoryIds: ['round-brush', 'smoothing-dryer', 'flat-brush'],
       highlight: 'Volume depan pada Quiff memberi kesan percaya diri dan wajah tampak lebih tegas.',
@@ -1270,7 +1295,7 @@
       outfitStyles: ['m-streetwear', 'm-sporty', 'm-casual', 'm-urban'],
       makeupStyles: [],
       outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['curly', 'wavy'], hairLengths: ['short', 'medium'],
+      hairTypes: ['curly', 'wavy'], hairLengths: ['short', 'medium'], hairDensity: ['normal'],
       occasions: ['daily', 'party', 'work'], stylePrefs: ['casual', 'glamorous', 'natural'],
       deviceId: 'dyson-supersonic', accessoryIds: ['diffuser', 'wide-tooth-comb', 'concentrator'],
       highlight: 'Volume keriting di atas dengan samping fade pada Curly Top Fade membuat tampilan hidup dan modern.',
@@ -1293,10 +1318,10 @@
       description: 'Rambut sedang dengan belahan tengah simetris dan helai depan yang jatuh lembut membingkai wajah. Bersih, muda, dan bergaya K-pop.',
       difficulty: 'Mudah', durationMinutes: 13,
       palettes: ['warm', 'neutral', 'cool', 'bold'],
-      outfitStyles: ['m-smart', 'm-casual', 'm-streetwear', 'm-vintage', 'm-formal'],
+      outfitStyles: ['m-smart', 'm-casual', 'm-streetwear', 'm-vintage', 'm-formal', 'm-relaxed'],
       makeupStyles: [],
       outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'loose-fit-pants', 'cargo-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['medium', 'long'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['medium', 'long'], hairDensity: ['normal'],
       occasions: ['daily', 'work', 'party'], stylePrefs: ['natural', 'casual', 'elegant'],
       deviceId: 'dyson-airwrap', accessoryIds: ['round-brush', 'flat-brush', 'smoothing-dryer'],
       highlight: 'Belahan tengah pada Middle Part membingkai wajah dengan lembut dan memberi kesan muda.',
@@ -1312,84 +1337,6 @@
       ]
     },
     {
-      id: 'man-bun',
-      gender: 'male',
-      name: 'Man Bun',
-      tagline: 'Rambut panjang diikat menjadi sanggul di belakang kepala',
-      description: 'Rambut panjang pria dikumpulkan ke belakang dan diikat menjadi sanggul di bagian atas belakang kepala, dengan beberapa helai longgar di sekitar wajah. Santai, artistik, dan maskulin.',
-      difficulty: 'Sedang', durationMinutes: 14,
-      palettes: ['earthy', 'warm', 'neutral', 'cool'],
-      outfitStyles: ['m-vintage', 'm-relaxed', 'm-casual', 'm-streetwear'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['long'],
-      occasions: ['daily', 'party', 'work', 'wedding'], stylePrefs: ['casual', 'natural', 'glamorous'],
-      deviceId: 'dyson-airwrap', accessoryIds: ['hair-tie', 'bobby-pins', 'wide-tooth-comb'],
-      highlight: 'Sanggul pada Man Bun memberi kesan santai, artistik, dan tetap maskulin.',
-      steps: [
-        'Keringkan rambut dan beri sedikit tekstur dengan hair mist atau dry shampoo.',
-        'Kumpulkan rambut ke posisi sanggul yang diinginkan, lalu ikat dengan karet rambut.',
-        'Gulung atau putar rambut hingga membentuk sanggul, sematkan dengan bobby pins.',
-        'Tarik beberapa helai rambut di sekitar wajah dan semprotkan hairspray agar tahan lama.'
-      ],
-      tips: [
-        'Gunakan hair donut untuk sanggul yang lebih bervolume.',
-        'Sematkan bobby pins menyilang agar sanggul tidak cepat lepas.'
-      ]
-    },
-    {
-      id: 'mullet',
-      gender: 'male',
-      name: 'Mullet',
-      tagline: 'Bagian depan dan samping pendek dengan bagian belakang panjang',
-      description: 'Rambut dengan bagian depan dan samping lebih pendek, sementara bagian belakang dibiarkan panjang menjuntai di leher. Retro, berani, dan penuh karakter.',
-      difficulty: 'Sulit', durationMinutes: 18,
-      palettes: ['bold', 'earthy', 'warm', 'cool'],
-      outfitStyles: ['m-streetwear', 'm-relaxed', 'm-vintage', 'm-urban'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['medium', 'long'],
-      occasions: ['daily', 'party'], stylePrefs: ['glamorous', 'casual', 'natural'],
-      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-30', 'round-brush', 'wide-tooth-comb'],
-      highlight: 'Kontras panjang-pendek pada Mullet memberi kesan retro yang berani dan penuh karakter.',
-      steps: [
-        'Keramas, keringkan hingga 80% kering, lalu semprotkan heat protectant.',
-        'Bentuk lapisan dan arah rambut menggunakan Dyson Airwrap dengan barrel atau round brush.',
-        'Aplikasikan sea salt spray atau hair clay untuk tekstur dan definisi.',
-        'Rapikan ujung rambut dengan gunting tipis bila perlu, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Potong lapisan setiap 6-8 minggu agar bentuk tetap terjaga.',
-        'Gunakan sedikit produk saja agar rambut tidak tampak lepek.'
-      ]
-    },
-    {
-      id: 'edgar-cut',
-      gender: 'male',
-      name: 'Edgar Cut',
-      tagline: 'Potongan pendek dengan poni lurus tebal seperti mangkuk',
-      description: 'Rambut pendek dengan poni lurus tebal yang dipotong rata di dahi, dan bagian samping yang lebih pendek. Kontras, berani, dan sangat khas Generasi Z.',
-      difficulty: 'Sedang', durationMinutes: 12,
-      palettes: ['cool', 'bold', 'neutral'],
-      outfitStyles: ['m-streetwear', 'm-urban', 'm-relaxed'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short'],
-      occasions: ['daily', 'party'], stylePrefs: ['casual', 'glamorous', 'natural'],
-      deviceId: 'dyson-supersonic', accessoryIds: ['concentrator', 'flat-brush', 'round-brush'],
-      highlight: 'Poni tebal rata pada Edgar Cut memberi siluet kontras yang berani dan khas.',
-      steps: [
-        'Tentukan panjang sesuai gaya, lalu potong bagian samping dan belakang dengan clipper atau trimmer membentuk fade bertahap.',
-        'Keringkan rambut dan semprotkan heat protectant.',
-        'Bentuk bagian atas dengan Dyson Supersonic menggunakan round brush atau flat brush sesuai arah gaya.',
-        'Ratakan tekstur dengan sedikit matte clay atau pomade, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Tunjukkan referensi foto gaya kepada barber agar tingkat fade sesuai.',
-        'Rapikan fade setiap 2-3 minggu agar bentuknya tetap bersih.'
-      ]
-    },
-    {
       id: 'slick-back',
       gender: 'male',
       name: 'Slick Back',
@@ -1400,7 +1347,7 @@
       outfitStyles: ['m-formal', 'm-smart', 'm-urban', 'm-vintage'],
       makeupStyles: [],
       outfitItems: ['straight-leg-jeans', 'wide-leg-pants', 'loose-fit-pants', 'cargo-pants'],
-      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'],
+      hairTypes: ['straight', 'wavy'], hairLengths: ['short', 'medium'], hairDensity: ['normal'],
       occasions: ['party', 'dinner', 'work', 'wedding'], stylePrefs: ['elegant', 'glamorous', 'casual'],
       deviceId: 'dyson-corrale', accessoryIds: ['flat-brush', 'tail-comb', 'smoothing-dryer'],
       highlight: 'Sapuan penuh ke belakang pada Slick Back memberi kesan rapi, tegas, dan elegan.',
@@ -1413,32 +1360,6 @@
       tips: [
         'Gunakan sisir bergigi rapat untuk hasil sapuan yang rapi.',
         'Untuk kesan basah gunakan pomade; untuk kesan natural gunakan matte clay.'
-      ]
-    },
-    {
-      id: 'long-layers',
-      gender: 'male',
-      name: 'Long Layers',
-      tagline: 'Rambut sedang hingga panjang berlapis yang mengalir natural',
-      description: 'Rambut pria berlapis dengan panjang sedang hingga sebahu yang jatuh mengalir lembut di sekitar wajah. Santai, artistik, dan memberi kesan lembut namun tetap maskulin.',
-      difficulty: 'Sedang', durationMinutes: 16,
-      palettes: ['earthy', 'warm', 'cool', 'bold'],
-      outfitStyles: ['m-vintage', 'm-casual', 'm-relaxed', 'm-streetwear', 'm-smart'],
-      makeupStyles: [],
-      outfitItems: ['straight-leg-jeans', 'cargo-pants', 'loose-fit-pants', 'wide-leg-pants'],
-      hairTypes: ['straight', 'wavy', 'curly'], hairLengths: ['medium', 'long'],
-      occasions: ['daily', 'party', 'work', 'wedding'], stylePrefs: ['natural', 'glamorous', 'casual'],
-      deviceId: 'dyson-airwrap', accessoryIds: ['barrel-40', 'wide-tooth-comb', 'round-brush'],
-      highlight: 'Lapisan lembut pada Long Layers memberi gerakan alami pada rambut pria yang lebih panjang.',
-      steps: [
-        'Keramas, keringkan hingga 80% kering, lalu semprotkan heat protectant.',
-        'Bentuk lapisan dan arah rambut menggunakan Dyson Airwrap dengan barrel atau round brush.',
-        'Aplikasikan sea salt spray atau hair clay untuk tekstur dan definisi.',
-        'Rapikan ujung rambut dengan gunting tipis bila perlu, lalu kunci dengan hairspray ringan.'
-      ],
-      tips: [
-        'Potong lapisan setiap 6-8 minggu agar bentuk tetap terjaga.',
-        'Gunakan sedikit produk saja agar rambut tidak tampak lepek.'
       ]
     },
   ];

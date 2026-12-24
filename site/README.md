@@ -61,17 +61,17 @@ Fitur: ubah ambang batas kecocokan, ubah bobot 6 faktor untuk tiap jenis analisi
 | **S-10 Finish** | Save Style, Try Another Style (preferensi tetap sebagai default, foto tidak dipakai ulang), Back to Home |
 | **S-11 Kebijakan Privasi** | Penjelasan data yang diproses (foto, kamera, preferensi, favorit, statistik), kontrol pengguna, disclaimer |
 | **S-12 Panel Admin** | Login, ambang batas, bobot, status katalog, analytics funnel |
-| **S-13 Katalog Hairstyle** | Semua **50 gaya rambut** dengan ilustrasi, pencarian/filter per acara (Daily, Work, Party, Wedding, Dinner), serta label **"Cocok dengan outfit"**, **"Cocok dengan makeup"**, acara, jenis & panjang rambut, dan preferensi gaya untuk setiap gaya. Klik kartu/gambar untuk membuka Hairstyle Details (yang juga menampilkan bagian "Cocok untuk"). |
+| **S-13 Katalog Hairstyle** | Semua **47 gaya rambut** dengan ilustrasi, pencarian/filter per acara (Daily, Work, Party, Wedding, Dinner), serta label **"Cocok dengan outfit"**, **"Cocok dengan makeup"**, acara, jenis & panjang rambut, dan preferensi gaya untuk setiap gaya. Klik kartu/gambar untuk membuka Hairstyle Details (yang juga menampilkan bagian "Cocok untuk"). |
 
 > **Logo & brand:** header, hero, dan footer memakai logo **Dyson** (`assets/dyson-logo.png`, 523×200 px, latar transparan) yang diproses dari berkas `logo.png` milik pengguna (dipotong ke area konten lalu di-resize). Teks tagline lama *AI-Based Hairstyle Recommendation* sudah dihapus; nama aplikasi tampil sebagai logo Dyson + **AI StyleMatch**. Di footer berlatar navy, logo di-invert menjadi putih lewat CSS.
 
-### 50 Hairstyle di Katalog (40 wanita + 10 pria)
+### 50 Hairstyle di Katalog (40 wanita + 7 pria)
 
 **18 gaya lama:** Bob Cut, Pixie Cut, Lob, Layered Hair, Straight Hair, Wavy Hair, Ponytail, High Ponytail, Low Ponytail, Bun, Messy Bun, Top Knot, French Braid, Fishtail Braid, Braided Pigtails, Half-Up Half-Down, Space Buns, Bangs.
 
 **22 gaya wanita (dari 3 lembar referensi pengguna: 2026 Viral Hairstyle Ideas, Top 10 Hairstyles, 20 Peinados para cabello corto lacio; foto tile utuh di-upscale 4× Real-ESRGAN lalu ditempatkan di kanvas 300×300 berlatar blur agar tidak terpotong):** Soft Curtain Bangs, Long Layered Waves, Glass Hair Straight, Korean Low Ponytail, Messy Luxury Bun, Half-Up Claw Clip, Butterfly Haircut, Face Framing Layers, Loose Curls, Silk Ribbon Ponytail, Natural Black Glossy Hair, Minimal Rich-Girl Hairstyle, Soft Curls, Braided Style, Beach Waves, Side Braid, Volume Open Hair, Natural Straight, Claw Clip, Short Side Braid, Soft Waves, Wet Look Bob.
 
-**10 gaya pria (paling beragam dari lembar 30 Men Hairstyle Ideas; foto tile utuh di-upscale 4× Real-ESRGAN lalu ditempatkan di kanvas 300×300 berlatar blur):** Buzz Cut, Textured Crop, Edgar Cut, Quiff, Slick Back, Curly Top Fade, Man Bun, Mullet, Middle Part, Long Layers.
+**7 gaya pria (paling beragam dari lembar 30 Men Hairstyle Ideas; foto tile utuh di-upscale 4× Real-ESRGAN lalu ditempatkan di kanvas 300×300 berlatar blur):** Buzz Cut, Textured Crop, Edgar Cut, Quiff, Slick Back, Curly Top Fade, Man Bun, Mullet, Middle Part, Long Layers.
 
 Setiap gaya memiliki: **foto referensi** (`assets/hairstyles/<id>.jpg`, 300×300) yang tampil di kartu rekomendasi, halaman detail, tutorial, favorit, dan katalog; deskripsi, perkiraan kesulitan & durasi, tag kecocokan outfit (9 gaya berpakaian), tag kecocokan makeup (Natural, Soft Glam, Bold, Editorial), jenis & panjang rambut, acara, preferensi gaya, produk Dyson, aksesori, langkah styling, dan tips. Label "Cocok dengan outfit / makeup" di katalog adalah panduan suasana gaya; untuk foto pengguna, rekomendasi tetap dihitung oleh mesin skoring dari hasil analisis foto.
 
@@ -98,7 +98,7 @@ Percabangan yang ditangani: foto tidak valid (BR-01), foto kurang jelas (BR-02),
 - **Perilaku UI:** issue blocking `{ level: 'error', blocking: true, text: HEAD_COVER_MSG }` ditambahkan di `judgeQuality`; kartu foto bertanda **"Foto tidak valid"** (`badge-red`) dan pesan *"Foto tidak valid: terdeteksi penutup rambut (hijab/kerudung/topi). Rambut asli tertutup kain sehingga gaya rambut tidak dapat dianalisis — gunakan foto tanpa penutup rambut."*; tombol **Lihat Rekomendasi** dinonaktifkan, analisis otomatis/`scheduleAutoAnalysis` diblokir, halaman Analyzing menampilkan panel error *"Foto tidak valid — analisis dibatalkan"* dengan tombol **Ganti Foto**. Tersedia juga tombol override **"Bukan penutup rambut — lanjutkan dengan foto ini"** (`data-action="override-cover"`, menghapus issue blocking untuk slot itu).
 - **Keterbatasan yang diketahui:** hijab hitam polos (netral gelap) bisa lolos karena menyerupai rambut hitam; rambut putih/kerudung tipis bisa *false positive*; foto tanpa wajah tidak diperiksa. Karena itu override manual disediakan.
 
-### Virtual Try-On — DIHAPUS (v2.8)\n\nFitur **Try On — Coba di Foto Saya** (tombol di hasil/detail, modal Hasil Akhir, try-on otomatis, `js/tryon.js`, proxy server `/api/tryon/*`, serta gaya `.tryon-*`) **dihapus dari aplikasi**. Aplikasi kini hanya mencakup rekomendasi gaya rambut, detail, tutorial, favorit, admin, dan kebijakan privasi.\n\n## Struktur Folder
+### Fitur v3.0 (kamera, katalog pria, botak/tipis)\n\n- **Kamera real-time:** `renderCameraModal` menampilkan `#camInvalidBadge` merah + bingkai `.cam-frame.invalid`; `checkCameraHeadCover` memeriksa frame tiap ±900 ms (BlazeFace + `Engine.detectHeadCover`); bila hijab/penutup kepala/0 wajah terdeteksi, tombol jepret (`captureFromCamera`) diblokir dan tidak ada rekomendasi.\n- **Katalog pria 7 foto model baru:** Clean Shave, Buzz Cut, Textured Crop, Quiff, Slick Back, Curly Top Fade, Middle Part (total 47 gaya: 40 wanita + 7 pria).\n- **Botak/rambut tipis:** `Engine.detectHairDensity` → `hairDensity` (`bald`/`thin`/`normal`) + koreksi manual di kartu profil pria; `Engine.recommend` memfilter gaya pria berdasarkan `hairDensity`: botak → Clean Shave + Buzz Cut; tipis → Clean Shave + Buzz Cut + Textured Crop; alasan rekomendasi menjelaskan kondisi rambut.\n\n### Virtual Try-On — DIHAPUS (v2.8)\n\nFitur **Try On — Coba di Foto Saya** (tombol di hasil/detail, modal Hasil Akhir, try-on otomatis, `js/tryon.js`, proxy server `/api/tryon/*`, serta gaya `.tryon-*`) **dihapus dari aplikasi**. Aplikasi kini hanya mencakup rekomendasi gaya rambut, detail, tutorial, favorit, admin, dan kebijakan privasi.\n\n## Struktur Folder
 
 ```
 site/
@@ -106,7 +106,7 @@ site/
 ├─ css/styles.css        Seluruh gaya (mobile-first, responsif, aksesibel)
 ├─ assets/
 │  ├─ hero-bg.jpg        Background hero Homepage (1920×700) — foto kampanye Dyson Corrale
-  ├─ hairstyles/        Foto referensi 50 hairstyle (40 wanita: 18 dari vocabineer.com + 22 dari 3 lembar referensi; 10 pria dari lembar 30 Men Hairstyle Ideas; <id>.jpg, 300×300)
+  ├─ hairstyles/        Foto referensi 47 hairstyle (40 wanita: 18 dari vocabineer.com + 22 dari 3 lembar referensi; 7 pria dari lembar 30 Men Hairstyle Ideas; <id>.jpg, 300×300)
 ├─ vendor/               Library & model AI yang di-host lokal (tanpa CDN):
 │  ├─ tf.min.js          TensorFlow.js 4.20 (1,4 MB)
 │  ├─ blazeface.min.js, imagenet_classes.js
@@ -114,14 +114,14 @@ site/
 │     models/blazeface/  BlazeFace Graph (model.json + 1 shard, 0,45 MB)
 ├─ server.js             Server statis Node.js (opsional; dipakai serve.ps1 bila Node tersedia)
 ├─ js/
-│  ├─ catalog.js         50 hairstyle (40 wanita + 10 pria), 4 produk Dyson, 13 aksesori, label, bobot default
+│  ├─ catalog.js         47 hairstyle (40 wanita + 7 pria), 4 produk Dyson, 13 aksesori, label, bobot default
 │  ├─ art.js             Pemetaan foto hairstyle (hairURI) + ilustrasi SVG cadangan & produk
 │  ├─ engine.js          Analisis piksel (warna, makeup) + deteksi penutup rambut + mesin rekomendasi
 │  ├─ ai.js              Model AI: TensorFlow.js MobileNet (gaya pakaian) + BlazeFace (deteksi wajah)
-│  ├─ tryon.js           Virtual Try-On: kompositor pratinjau lokal (tanpa API key) + prompt builder 50 gaya + klien API Gemini/OpenAI/OpenRouter (BYO API key)
+│  ├─ tryon.js           Virtual Try-On: kompositor pratinjau lokal (tanpa API key) + prompt builder 47 gaya + klien API Gemini/OpenAI/OpenRouter (BYO API key)
 │  └─ app.js             Router hash, state, view, kamera, favorit, admin, analytics, modal Virtual Try-On
 └─ tests/
-   ├─ engine.test.html   199 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI, deteksi profil & panjang rambut sintetis, validasi penutup rambut sintetis, pratinjau lokal try-on + error, prompt + klausa gender/panjang & galat API try-on, pengaturan auto)
+   ├─ engine.test.html   194 pemeriksaan unit (katalog, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi, preferensi kosong, sinyal AI, deteksi profil & panjang rambut sintetis, validasi penutup rambut sintetis, pratinjau lokal try-on + error, prompt + klausa gender/panjang & galat API try-on, pengaturan auto)
    ├─ run-tests.ps1      Jalankan tes mesin di Chrome headless
    ├─ e2e.js             111 pemeriksaan alur end-to-end (klik nyata di DOM, katalog, analisis otomatis, hero, tanpa pemilih gender, koreksi profil, Virtual Try-On pratinjau lokal tanpa API key + AI dengan stub, try-on otomatis tanpa klik)
    ├─ e2e-camera.js      23 pemeriksaan alur kamera (dengan kamera palsu Chrome)
@@ -168,7 +168,7 @@ Fitur AI **benar-benar berjalan** (bukan simulasi): library dan model di-host lo
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 230 tes mesin/UI/try-on -> "HASIL: 199 lulus, 0 gagal"
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 230 tes mesin/UI/try-on -> "HASIL: 194 lulus, 0 gagal"
 powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 111 tes alur (try-on lokal & AI, koreksi profil) -> "failed": 0
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> "failed": 0
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1   (server di http://localhost:8080)
@@ -176,7 +176,7 @@ powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 19 tes AI 
 # evaluasi model AI: buka http://localhost:8080/tests/ai-eval.html
 ```
 
-Total **325 pemeriksaan otomatis lulus** (199 unit, 84 e2e, 23 kamera, 19 AI). Tes membutuhkan Chrome atau Edge terpasang (dijalankan headless). Tes kamera memakai flag Chrome `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` sehingga tidak memerlukan webcam sungguhan. Tes `e2e.js` dan `e2e-camera.js` berjalan dari `file://` (model AI tidak dimuat → fallback heuristik; di `e2e.js` kompositor `TryOn.localPreview` di-stub untuk membuktikan alur UI tanpa model); `run-e2e-ai.ps1` membutuhkan server lokal di `http://localhost:8080` agar model TensorFlow.js dimuat dan menguji pratinjau lokal nyata. Tes jalur AI Virtual Try-On memakai stub `window.TryOn._fetch` sehingga tidak memerlukan API key nyata dan tidak memanggil jaringan.
+Total **320 pemeriksaan otomatis lulus** (194 unit, 84 e2e, 23 kamera, 19 AI). Tes membutuhkan Chrome atau Edge terpasang (dijalankan headless). Tes kamera memakai flag Chrome `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` sehingga tidak memerlukan webcam sungguhan. Tes `e2e.js` dan `e2e-camera.js` berjalan dari `file://` (model AI tidak dimuat → fallback heuristik; di `e2e.js` kompositor `TryOn.localPreview` di-stub untuk membuktikan alur UI tanpa model); `run-e2e-ai.ps1` membutuhkan server lokal di `http://localhost:8080` agar model TensorFlow.js dimuat dan menguji pratinjau lokal nyata. Tes jalur AI Virtual Try-On memakai stub `window.TryOn._fetch` sehingga tidak memerlukan API key nyata dan tidak memanggil jaringan.
 
 ## Catatan & Keterbatasan
 

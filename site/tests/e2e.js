@@ -47,14 +47,14 @@
     check('02 home: hero memakai background foto hero-bg.jpg, tanpa paragraf lead & tanpa kolase lama', !$('.hero .lead') && !$('.hero-art') && /hero-bg\.jpg/.test(getComputedStyle($('.hero')).backgroundImage), getComputedStyle($('.hero')).backgroundImage.slice(0, 140));
     check('02x home: teks hero yang dihapus tidak muncul lagi', !/Unggah foto outfit atau makeup Anda/i.test($('.hero').textContent) && !!$('.hero-actions a.btn-primary') && $$('.hero-points li').length === 3);
 
-    /* ===== 1b. Katalog 50 hairstyle ===== */
+    /* ===== 1b. Katalog 47 hairstyle (40 wanita + 7 pria) ===== */
     location.hash = '#/catalog'; await sleep(350);
-    check('02a katalog: 50 gaya tampil dengan gambar & label cocok outfit/makeup', $$('.catalog-card').length === 50 && $$('.catalog-card .catalog-media img').length === 50 && $$('.catalog-card .tag-outfit').length >= 50 && $$('.catalog-card .tag-makeup').length >= 40, { cards: $$('.catalog-card').length, outfitTags: $$('.catalog-card .tag-outfit').length, makeupTags: $$('.catalog-card .tag-makeup').length });
-    const catImgsLoaded = await waitFor(() => $$('.catalog-media img').length === 50 && $$('.catalog-media img').every((i) => i.complete && i.naturalWidth > 0), 6000);
+    check('02a katalog: 47 gaya tampil dengan gambar & label cocok outfit/makeup', $$('.catalog-card').length === 47 && $$('.catalog-card .catalog-media img').length === 47 && $$('.catalog-card .tag-outfit').length >= 47 && $$('.catalog-card .tag-makeup').length >= 40, { cards: $$('.catalog-card').length, outfitTags: $$('.catalog-card .tag-outfit').length, makeupTags: $$('.catalog-card .tag-makeup').length });
+    const catImgsLoaded = await waitFor(() => $$('.catalog-media img').length === 47 && $$('.catalog-media img').every((i) => i.complete && i.naturalWidth > 0), 6000);
     check('02b katalog: setiap gaya punya foto referensi .jpg dan semuanya termuat', !!catImgsLoaded && $$('.catalog-media img').every((i) => /^assets\/hairstyles\/[a-z-]+\.jpg$/.test(i.getAttribute('src') || '')), $$('.catalog-media img').map((i) => i.getAttribute('src')).slice(0, 4));
-    const names20 = ['Bob Cut', 'Pixie Cut', 'Lob', 'Layered Hair', 'Straight Hair', 'Wavy Hair', 'Ponytail', 'High Ponytail', 'Low Ponytail', 'Bun', 'Messy Bun', 'Top Knot', 'French Braid', 'Fishtail Braid', 'Braided Pigtails', 'Half-Up Half-Down', 'Space Buns', 'Bangs', 'Soft Curtain Bangs', 'Long Layered Waves', 'Glass Hair Straight', 'Korean Low Ponytail', 'Messy Luxury Bun', 'Half-Up Claw Clip', 'Butterfly Haircut', 'Face Framing Layers', 'Loose Curls', 'Silk Ribbon Ponytail', 'Natural Black Glossy Hair', 'Minimal Rich-Girl Hairstyle', 'Soft Curls', 'Braided Style', 'Beach Waves', 'Side Braid', 'Volume Open Hair', 'Natural Straight', 'Claw Clip', 'Short Side Braid', 'Soft Waves', 'Wet Look Bob', 'Buzz Cut', 'Textured Crop', 'Edgar Cut', 'Quiff', 'Slick Back', 'Curly Top Fade', 'Man Bun', 'Mullet', 'Middle Part', 'Long Layers'];
+    const names20 = ['Bob Cut', 'Pixie Cut', 'Lob', 'Layered Hair', 'Straight Hair', 'Wavy Hair', 'Ponytail', 'High Ponytail', 'Low Ponytail', 'Bun', 'Messy Bun', 'Top Knot', 'French Braid', 'Fishtail Braid', 'Braided Pigtails', 'Half-Up Half-Down', 'Space Buns', 'Bangs', 'Soft Curtain Bangs', 'Long Layered Waves', 'Glass Hair Straight', 'Korean Low Ponytail', 'Messy Luxury Bun', 'Half-Up Claw Clip', 'Butterfly Haircut', 'Face Framing Layers', 'Loose Curls', 'Silk Ribbon Ponytail', 'Natural Black Glossy Hair', 'Minimal Rich-Girl Hairstyle', 'Soft Curls', 'Braided Style', 'Beach Waves', 'Side Braid', 'Volume Open Hair', 'Natural Straight', 'Claw Clip', 'Short Side Braid', 'Soft Waves', 'Wet Look Bob', 'Clean Shave', 'Buzz Cut', 'Textured Crop', 'Quiff', 'Slick Back', 'Curly Top Fade', 'Middle Part'];
     const shownNames = $$('.catalog-card h3').map((h) => h.textContent.trim());
-    check('02c katalog: 50 nama gaya (40 wanita + 10 pria) & tanpa Curly Hair/Afro', names20.length === 50 && shownNames.length === 50 && names20.every((n) => shownNames.indexOf(n) !== -1) && shownNames.indexOf('Curly Hair') === -1 && shownNames.indexOf('Afro') === -1, shownNames);
+    check('02c katalog: 47 nama gaya (40 wanita + 7 pria) & tanpa Curly Hair/Afro', names20.length === 47 && shownNames.length === 47 && names20.every((n) => shownNames.indexOf(n) !== -1) && shownNames.indexOf('Curly Hair') === -1 && shownNames.indexOf('Afro') === -1, shownNames);
     await click('[data-action="filter-gender"][data-filter="male"]'); await sleep(200);
     const maleCount = $$('.catalog-card').length;
     const maleAllTagged = maleCount > 0 && $$('.catalog-card .tag-gender').length === maleCount && $$('.catalog-card .tag-gender').every((x) => /Pria/.test(x.textContent));
@@ -62,12 +62,12 @@
     const femaleCount = $$('.catalog-card').length;
     const femaleAllTagged = femaleCount > 0 && $$('.catalog-card .tag-gender').length === femaleCount && $$('.catalog-card .tag-gender').every((x) => /Wanita/.test(x.textContent));
     await click('[data-action="filter-gender"][data-filter=""]'); await sleep(200);
-    check('02e1 katalog: filter gender ketat - Pria hanya 10 gaya pria, Wanita hanya 40 gaya wanita, Semua 50', maleCount === 10 && maleAllTagged && femaleCount === 40 && femaleAllTagged && $$('.catalog-card').length === 50, { maleCount, femaleCount, all: $$('.catalog-card').length });
+    check('02e1 katalog: filter gender ketat - Pria hanya 7 gaya pria, Wanita hanya 40 gaya wanita, Semua 47', maleCount === 7 && maleAllTagged && femaleCount === 40 && femaleAllTagged && $$('.catalog-card').length === 47, { maleCount, femaleCount, all: $$('.catalog-card').length });
     await click('[data-action="filter-catalog"][data-filter="wedding"]');
     const wedCount = $$('.catalog-card').length;
-    check('02d katalog: filter acara Wedding menyaring daftar', wedCount > 0 && wedCount < 50 && $$('.catalog-card').every((c) => /Wedding/.test(c.textContent)), wedCount);
+    check('02d katalog: filter acara Wedding menyaring daftar', wedCount > 0 && wedCount < 47 && $$('.catalog-card').every((c) => /Wedding/.test(c.textContent)), wedCount);
     await click('[data-action="filter-catalog"][data-filter=""]');
-    check('02e katalog: filter Semua mengembalikan 50 gaya', $$('.catalog-card').length === 50, $$('.catalog-card').length);
+    check('02e katalog: filter Semua mengembalikan 47 gaya', $$('.catalog-card').length === 47, $$('.catalog-card').length);
     await click('.catalog-card .catalog-media');
     await sleep(300);
     check('02f katalog: klik gambar membuka Hairstyle Details yang ringkas (tanpa bagian "Cocok untuk" & deskripsi panjang)', hash().indexOf('#/hairstyle/') === 0 && !!$('.detail-layout') && !$$('.detail-main h2').some((h) => /Cocok untuk/.test(h.textContent)) && !$('.detail-main .suit-grid'), hash());
@@ -186,8 +186,8 @@
     await click('[data-action="apply-review"]');
     await sleep(300);
     cards = $$('.rec-card');
-    check('30e setelah koreksi Pria: 3 rekomendasi hanya hairstyle pria (tidak ada hairstyle wanita)',
-      resultsReady(3) && cards.length === 3 && cards.every((c) => (window.CATALOG.hairstyles.find((h) => h.id === c.dataset.rec) || {}).gender === 'male'), cards.map((c) => c.dataset.rec));
+    check('30e setelah koreksi Pria + panjang Long: rekomendasi (1-3) hanya hairstyle pria yang mendukung rambut panjang (tidak ada hairstyle wanita)',
+      hash() === '#/results' && cards.length >= 1 && cards.length <= 3 && cards.every((c) => { const h = window.CATALOG.hairstyles.find((x) => x.id === c.dataset.rec) || {}; return h.gender === 'male' && (h.hairLengths || []).includes('long'); }), cards.map((c) => c.dataset.rec));
     check('30f setelah koreksi Pria + panjang Long: semua rekomendasi pria berambut panjang & chip Profil menyebut Pria/dikoreksi',
       cards.every((c) => lenOf(c.dataset.rec).includes('long')) && $$('.summary-chips .badge').some((b) => /^Profil: Pria/.test(b.textContent.trim()) && /Rambut Long/.test(b.textContent) && /dikoreksi/.test(b.textContent)), { recs: cards.map((c) => [c.dataset.rec, lenOf(c.dataset.rec)]), chips: $$('.summary-chips .badge').map((b) => b.textContent) });
     // kembalikan profil ke Wanita + preferensi long untuk tes berikutnya

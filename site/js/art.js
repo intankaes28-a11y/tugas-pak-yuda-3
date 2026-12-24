@@ -295,8 +295,8 @@
     'space-buns', 'bangs', 'soft-curtain-bangs', 'long-layered-waves', 'glass-hair-straight', 'korean-low-ponytail', 'messy-luxury-bun', 'half-up-claw-clip',
     'butterfly-haircut', 'face-framing-layers', 'loose-curls', 'silk-ribbon-ponytail', 'natural-black-glossy-hair', 'minimal-rich-girl-hairstyle', 'soft-curls', 'braided-style',
     'beach-waves', 'side-braid', 'volume-open-hair', 'natural-straight', 'claw-clip', 'short-side-braid', 'soft-waves', 'wet-look-bob',
-    'buzz-cut', 'textured-crop', 'quiff', 'curly-top-fade', 'middle-part', 'man-bun', 'mullet', 'edgar-cut',
-    'slick-back', 'long-layers'
+    'clean-shave', 'buzz-cut', 'textured-crop', 'quiff', 'curly-top-fade', 'middle-part',
+    'slick-back'
   ]);
 
   const Art = {

@@ -863,6 +863,60 @@ function detectHeadCover(img, ai) {
     };
   }
 
+  /* Deteksi kepadatan rambut pria: botak / tipis / normal, dari cakupan rambut di mahkota & sisi atas kepala. */
+  function detectHairDensity(img, ai) {
+    const box = ai && ai.available && ai.faceBox ? ai.faceBox : null;
+    if (!box || !img || !img.data) return { hairDensity: '', confidence: 0, source: 'tidak terdeteksi', coverage: 0 };
+    const d = img.data, w = img.width, h = img.height;
+    const fx = (v) => Math.max(0, Math.min(w - 1, Math.round(v * w)));
+    const fy = (v) => Math.max(0, Math.min(h - 1, Math.round(v * h)));
+    const x0 = fx(box.x0), x1 = fx(box.x1), y0 = fy(box.y0), y1 = fy(box.y1);
+    const fw = Math.max(4, x1 - x0), fh = Math.max(4, y1 - y0);
+    const corners = [[2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]];
+    let br = 0, bgc = 0, bb = 0;
+    corners.forEach(([cx, cy]) => { const k = (cy * w + cx) * 4; br += d[k]; bgc += d[k + 1]; bb += d[k + 2]; });
+    br /= 4; bgc /= 4; bb /= 4;
+    const isSkinS = (r, g, b) => {
+      const y = 0.299 * r + 0.587 * g + 0.114 * b;
+      const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+      const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+      return y > 40 && cb >= 72 && cb <= 134 && cr >= 130 && cr <= 192 && r >= g && (r - b) >= 14 && (cr - cb) >= 16;
+    };
+    const hairAt = (x, y) => {
+      const k = (y * w + x) * 4, r = d[k], g = d[k + 1], b = d[k + 2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      const distBg = Math.abs(r - br) + Math.abs(g - bgc) + Math.abs(b - bb);
+      if (distBg < 42) return false;
+      if (isSkinS(r, g, b)) return false;
+      // rambut gelap/cokelat/berwarna (bukan kulit, bukan latar)
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+      let hue = 0; const ch = mx - mn;
+      if (ch) { if (mx === r) hue = ((g - b) / ch) % 6; else if (mx === g) hue = (b - r) / ch + 2; else hue = (r - g) / ch + 4; hue *= 60; if (hue < 0) hue += 360; }
+      if (lum < 95) return true;
+      if (sat > 0.18 && lum < 225 && (hue < 60 || hue > 330 || lum < 150)) return true;
+      return false;
+    };
+    const sample = (rx0, ry0, rx1, ry1) => {
+      const xa = Math.max(0, Math.round(rx0)), xb = Math.min(w, Math.round(rx1));
+      const ya = Math.max(0, Math.round(ry0)), yb = Math.min(h, Math.round(ry1));
+      let n = 0, hair = 0;
+      for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) { n++; if (hairAt(x, y)) hair++; }
+      return { n, hair };
+    };
+    const regions = [
+      sample(x0 + fw * 0.10, y0 - fh * 0.36, x1 - fw * 0.10, y0 + fh * 0.02),
+      sample(x0 - fw * 0.20, y0 - fh * 0.06, x0 + fw * 0.04, y0 + fh * 0.46),
+      sample(x1 - fw * 0.04, y0 - fh * 0.06, x1 + fw * 0.20, y0 + fh * 0.46)
+    ];
+    // Mahkota (rambut atas) paling menentukan; sisi hanya bobot kecil karena banyak gaya pria memakai fade.
+    const covParts = regions.map((r) => (r.n ? r.hair / r.n : 0));
+    const cov = 0.80 * covParts[0] + 0.10 * covParts[1] + 0.10 * covParts[2];
+    let hairDensity = 'normal', confidence = 0.6;
+    if (cov < 0.16) { hairDensity = 'bald'; confidence = clamp(0.62 + (0.16 - cov) * 2.0, 0.55, 0.95); }
+    else if (cov < 0.42) { hairDensity = 'thin'; confidence = clamp(0.60 + (0.42 - cov) * 0.9, 0.55, 0.92); }
+    else { confidence = clamp(0.62 + (cov - 0.42) * 0.6, 0.55, 0.94); }
+    return { hairDensity: hairDensity, confidence: +confidence.toFixed(2), source: 'piksel' + (ai && ai.faces ? '+BlazeFace' : ''), coverage: +cov.toFixed(2) };
+  }
   function detectHairProfile(img, ai) {
     const aiOk = !!(ai && ai.available);
     const faces = aiOk ? (ai.faces || 0) : 0;
@@ -890,7 +944,7 @@ function detectHeadCover(img, ai) {
         0.25 * clamp(feats.gloss / 0.40, 0, 1) +
         0.35 * clamp(feats.shimmer / 0.25, 0, 1) +
         0.30 * clamp(feats.smoke / 0.25, 0, 1), 0, 1);
-      if (mk > 0.30) { female += clamp(0.25 + (mk - 0.30) * 0.7, 0, 0.75) * (faces > 0 ? 1 : 0.6); signals.push('riasan kuat'); }
+      if (mk > 0.38) { female += clamp(0.25 + (mk - 0.38) * 0.7, 0, 0.75) * (faces > 0 ? 1 : 0.6); signals.push('riasan kuat'); }
       else if (faces > 0) { male += clamp(0.28 - mk * 0.5, 0.18, 0.4); signals.push('wajah tanpa riasan'); }
     }
     if (o && o.pink > 0.2) { female += (o.pink - 0.14) * 0.28; signals.push('nuansa pink/pastel'); }
@@ -905,6 +959,7 @@ function detectHeadCover(img, ai) {
     }
     const len = estimateHairLength(img, ai);
     const headCover = detectHeadCover(img, ai);
+    const dens = detectHairDensity(img, ai);
     return {
       gender,
       genderConfidence: +genderConfidence.toFixed(2),
@@ -913,6 +968,9 @@ function detectHeadCover(img, ai) {
       hairLengthConfidence: len.confidence,
       hairLengthSource: len.source,
       hairExt: len.ext,
+      hairDensity: dens.hairDensity,
+      hairDensityConfidence: dens.confidence,
+      hairDensitySource: dens.source,
       scores: { male: +male.toFixed(3), female: +female.toFixed(3), makeup: +mk.toFixed(3) },
       signals: signals.slice(0, 6),
       faces,
@@ -1060,7 +1118,9 @@ function detectHeadCover(img, ai) {
     // ATURAN GENDER KETAT: pria hanya menerima hairstyle pria, wanita hanya menerima hairstyle wanita.
     // Bila prefs.gender kosong, default 'female' (tidak pernah mencampur pria & wanita).
     const genderPref = (prefs && prefs.gender) || 'female';
-    const active = allActive.filter((h) => (h.gender || 'female') === genderPref);
+    // Aturan kepadatan rambut pria: botak / tipis hanya boleh mendapat gaya yang realistis untuk kondisi tsb.
+    const densityPref = (genderPref === 'male' && (prefs.hairDensity === 'bald' || prefs.hairDensity === 'thin' || prefs.hairDensity === 'normal')) ? prefs.hairDensity : '';
+    const active = allActive.filter((h) => (h.gender || 'female') === genderPref && (!densityPref || !Array.isArray(h.hairDensity) || h.hairDensity.includes(densityPref)));
     const labels = catalog.labels;
     // ATURAN PANJANG RAMBUT KETAT: bila pengguna memilih panjang rambut (Short/Medium/Long),
     // hanya hairstyle yang tag panjangnya memuat pilihan tersebut yang boleh direkomendasikan
@@ -1081,7 +1141,11 @@ function detectHeadCover(img, ai) {
       const itemHit = !!(chosenItem && Array.isArray(h.outfitItems) && h.outfitItems.includes(chosenItem));
       const lengthMatch = !lengthFilterActive || (Array.isArray(h.hairLengths) && h.hairLengths.includes(prefs.hairLength));
       const eligible = lengthMatch && !(fs.hairType.score === 0 || fs.hairLength.score === 0);
-      return { h, fs, score: Math.round(clamp(score + (itemHit ? 0.08 : 0), 0, 1) * 100), eligible, itemHit, lengthMatch, reasons: [] };
+      let densBonus = 0;
+      if ((densityPref === 'bald' || densityPref === 'thin') && Array.isArray(h.hairDensity) && h.hairDensity.includes(densityPref)) {
+        densBonus = (h.id === 'clean-shave' && densityPref === 'bald') ? 0.18 : (h.id === 'textured-crop' && densityPref === 'thin') ? 0.10 : 0.06;
+      }
+      return { h, fs, score: Math.round(clamp(score + (itemHit ? 0.08 : 0) + densBonus, 0, 1) * 100), eligible, itemHit, lengthMatch, reasons: [] };
     }).sort((a, b) => b.score - a.score || a.h.name.localeCompare(b.h.name));
 
     // Kandidat yang boleh tampil: hanya yang cocok panjangnya (bila panjang dipilih).
@@ -1105,6 +1169,12 @@ function detectHeadCover(img, ai) {
       const replace = (s) => s.replace(/\{name\}/g, h.name).replace(/\{colors\}/g, colorText(analysis.outfit || {}));
       const wOf = (k) => Number(weights[k]) || 0;
 
+      // Kondisi rambut botak/tipis: alasan utama mengapa gaya ini realistis
+      if (densityPref === 'bald') {
+        cand.push({ factor: 'hairDensity', w: 2, text: (h.id === 'clean-shave' ? 'Untuk kepala botak, Clean Shave adalah pilihan paling realistis dan bersih.' : 'Untuk kepala botak/rambut sangat tipis, ' + h.name + ' tetap realistis karena hanya membutuhkan rambut sangat pendek atau tanpa gaya tambahan.') });
+      } else if (densityPref === 'thin') {
+        cand.push({ factor: 'hairDensity', w: 2, text: h.name + ' realistis untuk rambut tipis karena potongannya pendek dan tidak menuntut volume rambut tebal.' });
+      }
       // Outfit
       if (item.fs.outfit) {
         const { score, colorScore, styleHit } = item.fs.outfit;
@@ -1165,7 +1235,10 @@ function detectHeadCover(img, ai) {
       const lengthNote = lengthFilterActive
         ? ` Rekomendasi dibatasi hanya untuk rambut ${labels.hairLength[prefs.hairLength].toLowerCase()} (panjang lain tidak ditampilkan).`
         : '';
-      if (active.length < 3) {
+      if (densityPref) {
+        const dn = densityPref === 'bald' ? 'botak' : 'tipis';
+        note = `Untuk kondisi rambut ${dn}, sistem hanya menampilkan gaya yang realistis (${pool.length} gaya) dan tidak menyarankan gaya yang membutuhkan rambut tebal/panjang.`;
+      } else if (active.length < 3) {
         note = `Katalog aktif saat ini hanya memiliki ${active.length} gaya, sehingga rekomendasi ditampilkan seadanya.${lengthNote}`;
       } else if (pool.length === 0) {
         note = `Belum ada hairstyle di katalog untuk panjang rambut ${labels.hairLength[prefs.hairLength].toLowerCase()}. Coba ubah preferensi panjang rambut Anda.`;
@@ -1190,7 +1263,7 @@ function detectHeadCover(img, ai) {
     parseHex, rgbToHex, rgbToHsl, colorName, classifyPalette, hexMeta,
     imageFeatures, extractColors, analyzeOutfit, analyzeMakeup, classifyOutfitStyle,
     extractMakeupFeatures, classifyMakeupStyle, MAKEUP_STYLES, MAKEUP_PROFILES, MAKEUP_FEATURE_WEIGHTS,
-    detectHairProfile, detectHeadCover, estimateHairLength, MALE_LABEL_HINTS, FEMALE_LABEL_HINTS,
+    detectHairProfile, detectHeadCover, detectHairDensity, estimateHairLength, MALE_LABEL_HINTS, FEMALE_LABEL_HINTS,
     extractOutfitFeatures, classifyOutfitStyle, OUTFIT_STYLES, OUTFIT_PROFILES, OUTFIT_FEATURE_WEIGHTS,
     MEN_OUTFIT_STYLES, MEN_OUTFIT_PROFILES, MEN_CLASS_TO_OUTFIT, menVotesFromLabels,
     recommend, cloneConfig, HOOKS, ADJ_TYPE, ADJ_LEN

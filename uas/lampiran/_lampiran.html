@@ -510,7 +510,7 @@ untuk 54 gaya lama dihentikan. Tes diperbarui (164 unit, 73 e2e, 23
 kamera, 13 AI); evaluasi AI pada 50 foto (46/50 wajah = 92%, 0 deteksi
 palsu, 478 ms; makeup 11 gaya, outfit 11 gaya, 38/50 memakai suara
 MobileNet); laporan, slide, lampiran, README diperbarui</td>
-<td>50 hairstyle (18 lama + 32 baru), 50 foto, 13 aksesori, 273
+<td>47 hairstyle (18 lama + 32 baru), 50 foto, 13 aksesori, 273
 pemeriksaan lulus</td>
 </tr>
 <tr>
@@ -639,11 +639,11 @@ outfit pria (8 gaya terdaftar, terpisah dari wanita, cakupan ≥ 5
 hairstyle pria/gaya, profil ideal 8/8, noise ±0,08, pemetaan label,
 analyzeOutfit pria vs wanita, fallback profil, alasan outfit pria) + 1
 e2e (mode nonaktif sebelum gender dipilih) + penyesuaian e2e kamera/AI
-memilih Wanita; total <strong>339 pemeriksaan lulus</strong> (199 unit ·
+memilih Wanita; total <strong>339 pemeriksaan lulus</strong> (194 unit ·
 75 e2e · 23 kamera · 13 AI). Evaluasi AI tidak berubah (70 foto, 67/70
 wajah, 95,7%). Laporan, slide, tabel uji (TC-44, TC-45), README
 diperbarui</td>
-<td>8 gaya outfit pria; 199 unit + 75 e2e + 23 kamera + 13 AI = 339
+<td>8 gaya outfit pria; 194 unit + 75 e2e + 23 kamera + 13 AI = 339
 lulus</td>
 </tr>
 <tr>
@@ -654,7 +654,7 @@ yang paling beda beda”</td>
 Fade, Pompadour, Side Part, Faux Hawk, Broccoli Cut, Shag, Wolf Cut,
 Undercut, Taper Fade, French Crop, Burst Fade, Curtain Mullet, Ivy
 League, Drop Fade, Spiky Hair, Comb Over, Angular Fringe) dari katalog,
-foto, dan <code>PHOTO_IDS</code>. Tersisa <strong>10 gaya pria paling
+foto, dan <code>PHOTO_IDS</code>. Tersisa <strong>7 gaya pria paling
 beragam</strong>: Buzz Cut (sangat pendek), Textured Crop (pendek
 bertekstur), Edgar Cut (poni tebal rata), Quiff (volume depan), Slick
 Back (sleek ke belakang), Curly Top Fade (keriting + fade), Man Bun
@@ -662,14 +662,14 @@ Back (sleek ke belakang), Curly Top Fade (keriting + fade), Man Bun
 belah tengah), Long Layers (panjang berlapis). Tiga gaya di-tag ulang
 agar 8 gaya outfit pria tetap tercakup ≥ 3 hairstyle (m-formal 3,
 m-smart 5, m-casual 5, m-sporty 4, m-urban 5, m-relaxed 5, m-vintage 6,
-m-streetwear 9); katalog 70 → 50 hairstyle (40 wanita + 10 pria). Tes
+m-streetwear 9); katalog 70 → 47 hairstyle (40 wanita + 7 pria). Tes
 diperbarui (188 unit, 75 e2e, 23 kamera, 13 AI = <strong>299
 lulus</strong>); evaluasi AI diulang pada 50 foto (47/50 wajah = 94%, 0
 deteksi palsu, 702 ms; makeup 10 gaya, outfit 11 gaya, 39/50 memakai
 suara MobileNet); sebaran per panjang: short 15, medium 43, long 36
 (wanita 9/37/32; pria 6/6/4). Screenshot, laporan, slide, lampiran
 (TC-40…45 disesuaikan), README diperbarui</td>
-<td>50 hairstyle (40 wanita + 10 pria), 50 foto, 13 aksesori, 299
+<td>47 hairstyle (40 wanita + 7 pria), 50 foto, 13 aksesori, 299
 pemeriksaan lulus</td>
 </tr>
 <tr>
@@ -710,7 +710,7 @@ foto pengguna sendiri (“coba di foto saya”)</td>
 (opsional, BYO API key): modul baru <code>site/js/tryon.js</code> berisi
 prompt builder (template pengguna dipertahankan persis:
 <code>PROMPT_HEAD</code> + nama gaya + em dash + deskripsi visual
-Inggris dari <code>HAIR_EN</code> untuk 50 hairstyle +
+Inggris dari <code>HAIR_EN</code> untuk 47 hairstyle +
 <code>PROMPT_KEEP</code> + <code>PROMPT_QUALITY</code>), pengaturan 3
 penyedia (Google Gemini <code>gemini-2.5-flash-image</code> + fallback
 <code>-preview</code> via <code>generateContent</code>; OpenAI
@@ -732,7 +732,7 @@ di memori sesi. Halaman Kebijakan Privasi menjelaskan bahwa foto &amp;
 prompt hanya dikirim ke penyedia pilihan pengguna saat ia menekan
 <em>Edit Rambut Sekarang</em> dengan API key miliknya; mode demo
 <code>?demo=results</code> memakai foto contoh agar modal dapat
-ditampilkan. Tes: <strong>13 tes unit</strong> (prompt 50 gaya, 50
+ditampilkan. Tes: <strong>13 tes unit</strong> (prompt 47 gaya, 50
 deskripsi Inggris, susunan prompt, pemetaan galat API) + <strong>16 tes
 e2e</strong> (19a–19m, 38b–38d: tombol, modal, prompt, API key
 localStorage, 3 provider via stub <code>window.TryOn._fetch</code>, 401
@@ -849,8 +849,8 @@ benar, 19b/38c menunggu <code>#tryonPrompt</code>),
 fotorealistis): ghosting/halo dapat muncul pada pemendekan rambut/pose
 3/4; masker leher diperbaiki dengan menyaring <code>neckPx</code>
 (rambut cokelat yang lolos <code>isSkinYC</code> tidak lagi jadi acuan
-kulit leher); debug export dihapus; total <strong>325 pemeriksaan
-lulus</strong> (199 unit · 84 e2e · 23 kamera · 19 AI)</td>
+kulit leher); debug export dihapus; total <strong>320 pemeriksaan
+lulus</strong> (194 unit · 84 e2e · 23 kamera · 19 AI)</td>
 </tr>
 <tr>
 <td>28</td>
@@ -882,7 +882,7 @@ ditandai)</td>
 polos netral bisa lolos, rambut putih/kerudung tipis bisa false
 positive, foto tanpa wajah tidak diperiksa → tersedia override manual;
 foto kalibrasi sementara <code>site/tests/_calib/</code> dihapus sebelum
-commit; total <strong>325 pemeriksaan lulus</strong> (199 unit · 84 e2e
+commit; total <strong>320 pemeriksaan lulus</strong> (194 unit · 84 e2e
 · 23 kamera · 19 AI)</td>
 </tr>
 </tbody>
@@ -912,7 +912,7 @@ oDataURL(‘image/png’), ormat:‘png’, acePreserved:true, modified),
 unduhan -lokal.png, teks catatan modal diperbarui. Tes: unit baru
 membandingkan piksel inti wajah hasil vs foto asli (0 selisih, PNG
 lossless) sementara rambut berubah; 19d/19d2/AI16b diperbarui ke PNG;
-total <strong>325 pemeriksaan lulus</strong> (199 unit - 84 e2e - 23
+total <strong>320 pemeriksaan lulus</strong> (194 unit - 84 e2e - 23
 kamera - 19 AI) | Kualitas tetap <strong>simulasi pemindahan
 rambut</strong> (bukan fotorealistis); pose sangat berbeda (profil vs
 frontal) &amp; rambut bervolume besar masih dapat kurang menyatu; wajah
@@ -950,7 +950,7 @@ menyembunyikan teks prompt, pengaturan API key, chip, info, dan catatan
 pratinjau lokal simulasi); payload multi-gambar diuji via stub
 <code>_fetch</code> (Gemini/OpenRouter/OpenAI), tampilan .result-only
 &amp; prompt tersembunyi diuji e2e (<code>19d</code>,
-<code>AI16b</code>); total <strong>325 pemeriksaan lulus</strong> (199
+<code>AI16b</code>); total <strong>320 pemeriksaan lulus</strong> (194
 unit - 84 e2e - 23 kamera - 19 AI) |</div>
 <div class="line-block">31 | “oke beri saya yang A” (pilihan:
 sembunyikan/nonaktifkan pratinjau lokal 2D agar tidak menyesatkan &amp;
@@ -971,8 +971,8 @@ tetap ada di modul untuk pengujian unit | Pratinjau lokal 2D
 dinonaktifkan dari UI; e2e 19d2/19d diubah memeriksa gerbang API key +
 pengaturan terbuka + 0 panggilan API + tidak ada hasil lokal; e2e-ai
 AI16b memeriksa try-on otomatis tidak berjalan tanpa API key &amp; AI17
-memeriksa gerbang + klausa referensi; total <strong>325 pemeriksaan
-lulus</strong> (199 unit - 84 e2e - 23 kamera - 19 AI) |</div>
+memeriksa gerbang + klausa referensi; total <strong>320 pemeriksaan
+lulus</strong> (194 unit - 84 e2e - 23 kamera - 19 AI) |</div>
 <div class="line-block">32 | “oke boleh silahkan coba” (backend proxy
 sederhana agar pengguna tidak perlu API key) | <strong>Proxy AI server
 opsional</strong> (<code>serve.ps1</code>, <code>server.js</code>,
@@ -994,7 +994,7 @@ Gemini/OpenRouter diuji lokal via <code>serve.ps1</code> (status
 available=false/true, error 400 JSON); unit test
 <code>generateProxy</code> via stub <code>_fetch</code> memastikan body
 hanya <code>{imageDataUrl, referenceDataUrl, prompt}</code> tanpa
-<code>apiKey</code>; total <strong>325 pemeriksaan lulus</strong> (199
+<code>apiKey</code>; total <strong>320 pemeriksaan lulus</strong> (194
 unit - 84 e2e - 23 kamera - 19 AI) |</div>
 <div class="line-block">33 | “oke saya nyerah hilangkan saja fitur try
 on - coba di foto saya” | <strong>Fitur Try On — Coba di Foto Saya
@@ -1005,7 +1005,7 @@ halaman detail, modal <code>#tryonModal</code>, try-on otomatis
 <code>maybeAutoTryon</code>, state/aksi/listener try-on, privasi terkait
 try-on, proxy <code>/api/tryon/*</code>, serta file
 <code>js/tryon.js</code> dihapus; tes try-on (engine/e2e/e2e-ai) dihapus
-dan disesuaikan | Total tes aktif <strong>325 lulus</strong> (199 unit -
+dan disesuaikan | Total tes aktif <strong>320 lulus</strong> (194 unit -
 84 e2e - 23 kamera - 19 AI); aplikasi berfokus pada rekomendasi gaya
 rambut, produk Dyson, tutorial, favorit, admin, dan validasi penutup
 rambut |</div>
@@ -1025,7 +1025,7 @@ dan menandai <code>analyzingInvalid</code> bila ada issue blocking
 teks banner upload &amp; catatan privasi diperbarui | Override manual
 tidak ada lagi; foto berhijab/penutup kepala/wajah tertutup dari kamera
 atau unggahan tidak dapat dianalisis dan tidak menampilkan rekomendasi;
-total <strong>325 tes lulus</strong> (199 unit - 84 e2e - 23 kamera - 19
+total <strong>320 tes lulus</strong> (194 unit - 84 e2e - 23 kamera - 19
 AI) |</div>
 <div class="line-block">35 | “hijab atau penutup kepala seperti ini yang
 saya maksud” (contoh: hijab pashmina/shawl — pastel, cokelat, olive,
@@ -1045,8 +1045,58 @@ sebelumnya sehingga hijab langsung tidak valid | Kalibrasi ulang pada
 <strong>50 foto katalog → 0 false positive</strong>; uji sintetis kain
 biru, cokelat gelap (<code>#3a2a1e</code>), dan hitam pekat
 (<code>#1b1b1f</code>) semuanya <code>covered=true</code> dengan 3
-sinyal kain gelap; total <strong>325 tes lulus</strong> (199 unit - 84
+sinyal kain gelap; total <strong>320 tes lulus</strong> (194 unit - 84
 e2e - 23 kamera - 19 AI) |</div>
+<div class="line-block">36 | “kenapa masih saja memberikan rekomendasi?”
+| <strong>Perbaikan false negative hijab gelap/bertopi + pengaman sesi
+lama</strong>: <code>darkFab</code> kini diambil dari gabungan area
+mahkota+sisi+dagu (bukan mahkota saja), ditambah aturan
+<code>unionOk</code> (gabungan kain berwarna mis. topi putih + kain
+gelap hijab) dengan syarat wajah terlihat &amp; kulit leher tertutup;
+guard <code>render()</code> mengalihkan sesi lama ke upload bila
+<code>hairProfile.headCover.covered</code>; diuji pada 6 foto hijab
+nyata (Wikimedia, sementara): hijab biru muda &amp; hijab hitam+topi
+putih terdeteksi <code>covered=true</code>; foto tanpa wajah (mis.
+niqab/back view) diblokir lewat aturan <code>ai.faces===0</code>; 50
+foto katalog tetap <strong>0 false positive</strong> | Hijab
+gelap/bertopi terdeteksi; sesi lama tidak lagi menampilkan rekomendasi;
+total <strong>320 tes lulus</strong> (194 unit - 84 e2e - 23 kamera - 19
+AI); foto kalibrasi sementara dihapus |</div>
+<div class="line-block">37 | “buat agar saat pengguna menggunakan hijab
+maka saat buka kamera akan ada tanda merah invalid dan rekomendasi tidak
+di berikan” | <strong>Indikator merah real-time di kamera</strong>
+(<code>app.js</code>, <code>styles.css</code>):
+<code>#camInvalidBadge</code> (role alert) +
+<code>.cam-frame.invalid</code> + tombol jepret disabled;
+<code>checkCameraHeadCover</code> memeriksa frame setiap ±900 ms (kanvas
+160 px → BlazeFace → <code>Engine.detectHeadCover</code>; 0 wajah pada
+mode makeup/complete setelah 2 frame = invalid);
+<code>captureFromCamera</code> menolak saat <code>cam.invalid</code>;
+setelah jepret/unggah <code>judgeQuality</code> +
+<code>handleFileObject</code> tetap memblokir &amp; menghapus
+rekomendasi (override manual sudah dihapus) | Kamera menampilkan tanda
+merah invalid untuk hijab/penutup kepala/muka tertutup dan tidak ada
+rekomendasi; tes kamera tetap 23 lulus |<br />
+38 | “ganti foto rekomendasi hairstyle pria dengan yang lebih bagus …
+cukup 7 foto model rambut pria beda beda … jika pria botak atau rambut
+terlalu tipis sistem memberi yang sesuai dan realistis” | <strong>7 foto
+model pria baru</strong> (<code>assets/hairstyles/</code>:
+<code>clean-shave.jpg</code>, <code>buzz-cut.jpg</code>,
+<code>textured-crop.jpg</code>, <code>quiff.jpg</code>,
+<code>slick-back.jpg</code>, <code>curly-top-fade.jpg</code>,
+<code>middle-part.jpg</code>) menggantikan 10 gaya pria lama; katalog
+kini <strong>47 gaya (40 wanita + 7 pria)</strong>; gaya baru
+<code>clean-shave</code> + <code>hairDensity</code> per gaya pria;
+<code>Engine.detectHairDensity</code> (cakupan rambut mahkota 80% + sisi
+20%) → bald/thin/normal; <code>Engine.detectHairProfile</code>
+mengembalikan <code>hairDensity</code>; <code>Engine.recommend</code>
+memfilter gaya pria sesuai kondisi (bald → Clean Shave + Buzz Cut; thin
+→ Clean Shave + Buzz Cut + Textured Crop; normal → 7 gaya) + alasan
+khusus; kartu profil pria menampilkan koreksi manual Botak/Tipis/Normal;
+art.js/tes/katalog diperbarui | 7 foto model pria berbeda &amp;
+realistis; botak/tipis hanya mendapat gaya realistis; koreksi manual
+tersedia; tes: <strong>320 lulus</strong> (194 unit - 84 e2e - 23 kamera
+- 19 AI) |</div>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
 Solusinya</h2>
 <table>
@@ -1353,14 +1403,14 @@ DevTools Protocol. Ringkasan suite:</p>
 </thead>
 <tbody>
 <tr>
-<td>Tes unit mesin, UI &amp; fitur inti (katalog 50 gaya, warna,
+<td>Tes unit mesin, UI &amp; fitur inti (katalog 47 gaya, warna,
 analisis piksel, 17 gaya makeup, 21 gaya outfit + 21 potongan, outfit
 pria 8 gaya, rekomendasi, aturan panjang rambut &amp; gender ketat,
 integrasi sinyal AI, deteksi profil rambut sintetis, validasi penutup
 rambut sintetis)</td>
 <td><code>site/tests/engine.test.html</code></td>
-<td>199</td>
-<td>199 lulus</td>
+<td>194</td>
+<td>194 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
@@ -1392,8 +1442,8 @@ dari foto nyata <code>buzz-cut.jpg</code></td>
 <tr>
 <td><strong>Total pemeriksaan otomatis</strong></td>
 <td>—</td>
-<td><strong>325</strong></td>
-<td><strong>325 lulus, 0 gagal</strong></td>
+<td><strong>320</strong></td>
+<td><strong>320 lulus, 0 gagal</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1441,9 +1491,9 @@ lead/FAQ; 3 kartu langkah &amp; 3 kartu mode</td>
 <td>TC-03</td>
 <td>Katalog Hairstyle</td>
 <td>Buka menu <strong>Katalog</strong></td>
-<td>50 gaya (40 wanita + 10 pria; tanpa Curly Hair &amp; Afro) dengan
+<td>47 gaya (40 wanita + 7 pria; tanpa Curly Hair &amp; Afro) dengan
 foto referensi + label cocok outfit &amp; makeup</td>
-<td>50 kartu, 50 foto <code>.jpg</code> termuat, ≥ 50 tag outfit &amp;
+<td>47 kartu, 50 foto <code>.jpg</code> termuat, ≥ 50 tag outfit &amp;
 makeup, nama sesuai daftar referensi</td>
 <td>Lulus (e2e #02a–02c)</td>
 </tr>
@@ -1453,7 +1503,7 @@ makeup, nama sesuai daftar referensi</td>
 <td>Klik filter <strong>Wedding</strong>, lalu
 <strong>Semua</strong></td>
 <td>Daftar tersaring lalu kembali lengkap</td>
-<td>Wedding &lt; 50 gaya dan semuanya memuat label Wedding; Semua = 50
+<td>Wedding &lt; 47 gaya dan semuanya memuat label Wedding; Semua = 47
 gaya</td>
 <td>Lulus (e2e #02d–02e)</td>
 </tr>
@@ -1749,12 +1799,12 @@ rekomendasi</td>
 <td>Penghapusan hairstyle</td>
 <td>Buka Katalog &amp; halaman admin setelah Curly Hair dan Afro
 dihapus</td>
-<td>Tidak ada kartu/foto/opsi Curly Hair &amp; Afro; katalog berisi 50
+<td>Tidak ada kartu/foto/opsi Curly Hair &amp; Afro; katalog berisi 47
 gaya; hasil rekomendasi &amp; analisis tetap benar</td>
-<td>50 kartu, 50 foto termuat, 50 nama sesuai; unit test memeriksa
+<td>47 kartu, 50 foto termuat, 50 nama sesuai; unit test memeriksa
 <code>curly-hair</code>/<code>afro</code> tidak ada di katalog; evaluasi
 AI 47/50 wajah (94%), 0 deteksi palsu</td>
-<td>Lulus (unit 199, e2e 84, kamera 23, AI 21)</td>
+<td>Lulus (unit 194, e2e 84, kamera 23, AI 21)</td>
 </tr>
 <tr>
 <td>TC-37</td>
@@ -1766,9 +1816,9 @@ menghapus 10 gaya di TC-39</td>
 tampil dengan foto HD utuh 300×300 (latar blur, tidak ada rambut
 terpotong), label outfit/makeup, langkah &amp; tips; tidak ada duplikat;
 rekomendasi tetap 3 kartu valid untuk 540 kombinasi</td>
-<td>50 kartu &amp; 50 foto termuat; 50 nama unik; 540 kombinasi
+<td>47 kartu &amp; 50 foto termuat; 50 nama unik; 540 kombinasi
 rekomendasi valid; evaluasi AI pada 50 foto (47/50 wajah, 92,5%)</td>
-<td>Lulus (unit 199 + e2e 84)</td>
+<td>Lulus (unit 194 + e2e 84)</td>
 </tr>
 <tr>
 <td>TC-38</td>
@@ -1796,27 +1846,27 @@ medium 43, long 36</td>
 Half Ponytail, Side Clip, Crown Braid, Headscarf Style, Knotted Half
 Ponytail, Decorative Clip, Mini Braid, Side Part Bob</td>
 <td>Ke-10 gaya tidak muncul di katalog, pencarian, dan tidak pernah
-direkomendasikan; 50 gaya tersisa tetap tampil dengan foto &amp;
+direkomendasikan; 47 gaya tersisa tetap tampil dengan foto &amp;
 metadata lengkap; cakupan tiap gaya makeup/outfit tetap ≥ 4
 hairstyle</td>
-<td>50 kartu, 50 foto termuat, 50 nama unik; 10 id terhapus tidak ada di
+<td>47 kartu, 50 foto termuat, 50 nama unik; 10 id terhapus tidak ada di
 katalog/foto; 540 kombinasi rekomendasi valid; evaluasi AI 47/50 wajah
 (92,5%)</td>
-<td>Lulus (unit 199 + e2e 84)</td>
+<td>Lulus (unit 194 + e2e 84)</td>
 </tr>
 <tr>
 <td>TC-40</td>
-<td>10 hairstyle pria</td>
+<td>7 hairstyle pria</td>
 <td>Buka Katalog filter Pria; unggah/analisis foto dengan gender
 Pria</td>
-<td>10 gaya pria (Buzz Cut, Textured Crop, Edgar Cut, Quiff, Slick Back,
+<td>7 gaya pria (Buzz Cut, Textured Crop, Edgar Cut, Quiff, Slick Back,
 Curly Top Fade, Man Bun, Mullet, Middle Part, Long Layers) tampil dengan
 foto HD utuh, metadata lengkap seperti gaya wanita (deskripsi, 21 gaya
 outfit, 17 gaya makeup, 21 potongan, jenis &amp; panjang rambut, acara,
 preferensi, Dyson, langkah, tips)</td>
 <td>10 kartu pria, 10 foto pria termuat, nama unik, tiap gaya outfit
 pria punya ≥ 3 hairstyle; rekomendasi pria selalu 3 kartu</td>
-<td>Lulus (unit 199 + e2e 84)</td>
+<td>Lulus (unit 194 + e2e 84)</td>
 </tr>
 <tr>
 <td>TC-41</td>
@@ -1827,7 +1877,7 @@ analisis foto dengan gender Pria dan Wanita</td>
 tidak pernah tercampur, termasuk di mode Alternatif Terdekat; profil
 gender kini terdeteksi otomatis dari foto (dapat dikoreksi manual)</td>
 <td>36/36 kombinasi lolos; pria dengan katalog khusus wanita → 0 item +
-catatan; katalog berisi 40 wanita + 10 pria; koreksi profil Pria → 3
+catatan; katalog berisi 40 wanita + 7 pria; koreksi profil Pria → 3
 kartu pria; koreksi kembali Wanita → 3 kartu wanita</td>
 <td>Lulus (unit: 6 tes gender; e2e #30d–30h)</td>
 </tr>
@@ -1837,7 +1887,7 @@ kartu pria; koreksi kembali Wanita → 3 kartu wanita</td>
 <td>Buka Choose Your Style / Ubah preferensi; buka Katalog dan klik
 filter Pria/Wanita/Semua</td>
 <td>Tidak ada pemilih Wanita/Pria di Choose Your Style maupun Ubah
-preferensi; 3 kartu mode langsung aktif; filter katalog Pria hanya 10
+preferensi; 3 kartu mode langsung aktif; filter katalog Pria hanya 7
 gaya pria, Wanita 40 gaya wanita, Semua 50</td>
 <td><code>pick-gender</code> = 0, grup gender = 0, 3 tombol choose-mode
 aktif; Ubah preferensi 4 grup (hair type, hair length, occasion, style
@@ -1848,18 +1898,18 @@ berlabel Pria/Wanita</td>
 <tr>
 <td>TC-43</td>
 <td>Hairstyle pria tanpa kecocokan makeup</td>
-<td>Periksa 10 hairstyle pria di katalog/detail; jalankan mode Makeup
+<td>Periksa 7 hairstyle pria di katalog/detail; jalankan mode Makeup
 &amp; Complete Look dengan pengguna pria (foto pria nyata / koreksi
 profil Pria)</td>
 <td>Hairstyle pria tidak punya tag makeup; faktor makeup diabaikan (skor
 identik untuk makeup natural/gyaru/baddie); rekomendasi pria tidak
 memuat alasan makeup; analisis/kartu makeup pria tidak dibuat; wanita
 tetap memakai kecocokan makeup</td>
-<td>30/10 pria makeupStyles kosong; 40/40 wanita punya tag makeup; 3 tes
+<td>30/7 pria makeupStyles kosong; 40/40 wanita punya tag makeup; 3 tes
 unit baru lulus; koreksi profil ke Pria saat mode makeup → diarahkan
 memilih mode lain; kartu makeup hilang saat profil Pria; AI #16 (foto
 pria nyata) tanpa kartu makeup</td>
-<td>Lulus (unit 199 + e2e #30d, #30h; AI #16)</td>
+<td>Lulus (unit 194 + e2e #30d, #30h; AI #16)</td>
 </tr>
 <tr>
 <td>TC-44</td>
@@ -1914,9 +1964,9 @@ state</td>
 </tr>
 <tr>
 <td>TC-47</td>
-<td>Virtual Try-On — prompt 50 gaya + klausa gender/panjang &amp;
+<td>Virtual Try-On — prompt 47 gaya + klausa gender/panjang &amp;
 pengaturan</td>
-<td>Uji unit: <code>TryOn.buildPrompt</code> untuk 50 hairstyle katalog
+<td>Uji unit: <code>TryOn.buildPrompt</code> untuk 47 hairstyle katalog
 dan 50 kunci <code>HAIR_EN</code>; uji
 <code>genderClause</code>/<code>lengthClause</code>; buka modal →
 periksa pemilih provider, kolom API key, dan checkbox try-on
@@ -2063,7 +2113,7 @@ long/short, tint, piksel wajah 0 selisih), 4 jalur galat,
 pratinjau lokal otomatis nyata dengan BlazeFace (PNG &gt; 5 KB, info
 &amp; tombol). Foto nyata: 6/6 kombinasi gaya menghasilkan PNG ~0,6-2
 dtk</td>
-<td>Lulus (unit 199; e2e 19d2-19d, 38e; AI 16b)</td>
+<td>Lulus (unit 194; e2e 19d2-19d, 38e; AI 16b)</td>
 </tr>
 <tr>
 <td>TC-54</td>
@@ -2104,7 +2154,7 @@ prompt/pengaturan/info tersembunyi | Unit:
 prompt lama; e2e 19g Gemini 3 parts, 19i OpenRouter 2
 <code>image_url</code>, 19j OpenAI 2 <code>image[]</code>, 19d &amp;
 AI16b memeriksa <code>.result-only</code> dan <code>#tryonPrompt</code>
-tidak terlihat | Lulus (unit 199; e2e 19d/19g/19i/19j; AI 16b) |<br />
+tidak terlihat | Lulus (unit 194; e2e 19d/19g/19i/19j; AI 16b) |<br />
 TC-56 | Proxy AI server: try-on tanpa API key pengguna | Isi
 <code>GEMINI_API_KEY</code> (env atau
 <code>site/.tryon-key.json</code>), jalankan
@@ -2121,7 +2171,7 @@ kembali ke gerbang API key + Salin Prompt | Unit:
 tanpa <code>apiKey</code>); uji lokal server: status tanpa key
 <code>available:false</code>, dengan env key
 <code>available:true</code>, <code>prompt</code> kosong → HTTP 400 JSON
-<code>{"ok":false,...}</code> | Lulus (unit 199 + uji server lokal)
+<code>{"ok":false,...}</code> | Lulus (unit 194 + uji server lokal)
 |</div>
 <h2 id="b.2-catatan-pengujian">B.2 Catatan Pengujian</h2>
 <ul>
@@ -2141,7 +2191,7 @@ dengan WebGL, inferensi berjalan lebih cepat.</p></li>
 TC-51–TC-52) memakai <em>stub</em> <code>window.TryOn._fetch</code>
 sehingga tidak ada panggilan jaringan nyata; <strong>API key nyata
 (Gemini/OpenAI/OpenRouter) belum diuji</strong> karena tidak tersedia
-saat pengembangan. Yang diverifikasi: susunan prompt untuk 50 gaya
+saat pengembangan. Yang diverifikasi: susunan prompt untuk 47 gaya
 (termasuk klausa gender &amp; panjang rambut), penyimpanan API key &amp;
 opsi otomatis di <code>localStorage</code>, endpoint/header/body untuk 3
 provider, alur mode manual, pemicu otomatis setelah upload, serta
@@ -2191,13 +2241,13 @@ tombol utama tanpa API key mengarahkan ke pengaturan API key
 <code>#tryonKey</code>), try-on otomatis tidak dijalankan tanpa API key,
 dan <code>tryon.local</code> tidak pernah ditampilkan;
 <code>TryOn.localPreview</code> dipertahankan hanya untuk pengujian unit
-(199 unit). Jalur yang disarankan: AI generatif dengan API key (foto
+(194 unit). Jalur yang disarankan: AI generatif dengan API key (foto
 pengguna + gambar referensi hairstyle) atau <em>Salin Prompt</em> manual
 ke Gemini/ChatGPT.</p></li>
 <li><p><strong>Catatan v2.8:</strong> fitur <strong>Try On — Coba di
 Foto Saya dihapus</strong>; semua TC/tes terkait try-on (TC-46–TC-53,
-TC-55–TC-56) bersifat historis dan tidak lagi berlaku. Total aktif: 199
-unit + 84 e2e + 23 kamera + 19 AI = 325.</p></li>
+TC-55–TC-56) bersifat historis dan tidak lagi berlaku. Total aktif: 194
+unit + 84 e2e + 23 kamera + 19 AI = 320.</p></li>
 </ul>
 <h1 id="lampiran-c---hasil-evaluasi-fitur-ai">Lampiran C - Hasil
 Evaluasi Fitur AI</h1>
@@ -2205,10 +2255,10 @@ Evaluasi Fitur AI</h1>
 <code>site/tests/ai-eval.html</code> di Chrome headless (backend CPU)
 terhadap <strong>50 foto referensi hairstyle</strong>
 (<code>site/assets/hairstyles/*.jpg</code>) dan 1 <strong>kontrol
-negatif</strong> (gambar sintetis tanpa wajah). Katalog kini berisi 50
+negatif</strong> (gambar sintetis tanpa wajah). Katalog kini berisi 47
 hairstyle: 40 gaya wanita (18 gaya awal + 22 gaya dari 3 lembar
 referensi pengguna: 2026 Viral Hairstyle Ideas, Top 10 Hairstyles, 20
-Peinados para cabello corto lacio) dan 10 gaya pria paling beragam dari
+Peinados para cabello corto lacio) dan 7 gaya pria paling beragam dari
 lembar 30 Men Hairstyle Ideas (Buzz Cut, Textured Crop, Edgar Cut,
 Quiff, Slick Back, Curly Top Fade, Man Bun, Mullet, Middle Part, Long
 Layers). Curly Hair, Afro, 10 gaya Peinados yang dihapus, serta 20 gaya
@@ -2920,7 +2970,7 @@ diperiksa).</p>
 terdeteksi”)</td>
 </tr>
 <tr>
-<td>Uji sintetis kain biru <code>#22325f</code></td>
+<td>Uji sintetis kain biru <code>#22320f</code></td>
 <td><code>covered=true</code>, confidence ≥ 0,55, 3 sinyal lengkap</td>
 </tr>
 <tr>

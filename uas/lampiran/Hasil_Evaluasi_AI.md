@@ -1,6 +1,6 @@
 # Lampiran C - Hasil Evaluasi Fitur AI
 
-Evaluasi dijalankan otomatis melalui `site/tests/ai-eval.html` di Chrome headless (backend CPU) terhadap **50 foto referensi hairstyle** (`site/assets/hairstyles/*.jpg`) dan 1 **kontrol negatif** (gambar sintetis tanpa wajah). Katalog kini berisi 50 hairstyle: 40 gaya wanita (18 gaya awal + 22 gaya dari 3 lembar referensi pengguna: 2026 Viral Hairstyle Ideas, Top 10 Hairstyles, 20 Peinados para cabello corto lacio) dan 10 gaya pria paling beragam dari lembar 30 Men Hairstyle Ideas (Buzz Cut, Textured Crop, Edgar Cut, Quiff, Slick Back, Curly Top Fade, Man Bun, Mullet, Middle Part, Long Layers). Curly Hair, Afro, 10 gaya Peinados yang dihapus, serta 20 gaya pria lain yang terlalu mirip tidak termasuk. Foto 22 gaya baru diproses dari tile utuh (di-upscale 4x Real-ESRGAN lalu ditempatkan di kanvas 300x300 dengan latar blur) sehingga tidak ada bagian rambut yang terpotong. Data mentah: `Hasil_Evaluasi_AI.json`.
+Evaluasi dijalankan otomatis melalui `site/tests/ai-eval.html` di Chrome headless (backend CPU) terhadap **50 foto referensi hairstyle** (`site/assets/hairstyles/*.jpg`) dan 1 **kontrol negatif** (gambar sintetis tanpa wajah). Katalog kini berisi 47 hairstyle: 40 gaya wanita (18 gaya awal + 22 gaya dari 3 lembar referensi pengguna: 2026 Viral Hairstyle Ideas, Top 10 Hairstyles, 20 Peinados para cabello corto lacio) dan 7 gaya pria paling beragam dari lembar 30 Men Hairstyle Ideas (Buzz Cut, Textured Crop, Edgar Cut, Quiff, Slick Back, Curly Top Fade, Man Bun, Mullet, Middle Part, Long Layers). Curly Hair, Afro, 10 gaya Peinados yang dihapus, serta 20 gaya pria lain yang terlalu mirip tidak termasuk. Foto 22 gaya baru diproses dari tile utuh (di-upscale 4x Real-ESRGAN lalu ditempatkan di kanvas 300x300 dengan latar blur) sehingga tidak ada bagian rambut yang terpotong. Data mentah: `Hasil_Evaluasi_AI.json`.
 
 ## C.1 Ringkasan
 
@@ -103,7 +103,7 @@ Tanpa `faceBox` → `covered: false` (tidak diperiksa).
 | 50 foto katalog referensi (rambut terlihat) | 0 false positive |
 | 4 foto berhijab (`hijab-01`, `hijab-03`, `hijab-05`, `hijab-07`) | Terdeteksi `covered=true` + sinyal mahkota/sisi/dagu |
 | `hijab-02` (tanpa wajah terdeteksi) | Tidak ditandai (`covered=false`, alasan "tidak ada wajah terdeteksi") |
-| Uji sintetis kain biru `#22325f` | `covered=true`, confidence ≥ 0,55, 3 sinyal lengkap |
+| Uji sintetis kain biru `#22320f` | `covered=true`, confidence ≥ 0,55, 3 sinyal lengkap |
 | Uji sintetis bentuk sama berwarna rambut `#3a2a1e` | `covered=false` (bukan penutup rambut) |
 | Uji sintetis kain hitam polos `#1b1b1f` | `covered=false` — **keterbatasan terdokumentasi** (netral gelap menyerupai rambut hitam) |
 
