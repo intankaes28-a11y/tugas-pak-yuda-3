@@ -87,21 +87,6 @@
       /Profil Rambut Terdeteksi Otomatis/.test(profileC) && /sumber: (MobileNet \+ heuristik|heuristik piksel)/.test(profileC) && !!$('#profileCard [data-action="set-profile"][data-key="gender"][data-value="male"].active') && !$$('.attr-card').some((c) => /Analisis Makeup/.test(c.textContent)),
       { cards: $$('.attr-card').length, profile: profileC.slice(0, 160) });
     await click('[data-action="apply-review"]'); await sleep(500);
-    // Tanpa API key: pratinjau lokal 2D dinonaktifkan; try-on otomatis tidak dijalankan & modal tidak terbuka.
-    await sleep(800);
-    const autoOpened = $('#tryonModal').classList.contains('open');
-    check('AI16b tanpa API key: pratinjau lokal 2D dinonaktifkan - try-on otomatis tidak dijalankan, modal tidak terbuka & tidak ada gambar hasil lokal',
-      !autoOpened && !$('#tryonResultView') && !($('#tryonResultPane > img')),
-      { open: !!$('#tryonModal.open'), resultView: !!$('#tryonResultView'), img: !!$('#tryonResultPane > img') });
-    await click($$('.rec-card [data-action="tryon"]')[0]);
-    await waitFor(() => $('#tryonPrompt') && !$('.tryon-busy'), 15000);
-    const promptC = ($('#tryonPrompt') || {}).value || '';
-    const titleC = (($('#tryonTitle em') || {}).textContent || '').trim();
-    const hC = catC.find((h) => h.name === titleC) || {};
-    check('AI17 try-on pengguna pria: gaya pria + gerbang API key + prompt memuat klausa pria (men\'s haircut only, bukan rambut wanita), klausa panjang rambut & klausa referensi gambar',
-      !!$('#tryonModal.open') && hC.gender === 'male' && /The person is a man: use a men's haircut only and never a women's hairstyle\./.test(promptC) && /(Keep the hair (short|medium|long)[^.]*must remain (short|medium|long)|Preserve the person's current hair length — never turn long hair into short hair or short hair into long hair)/.test(promptC) && !/The person is a woman/.test(promptC) && !!$('#tryonGate') && /second image is the hairstyle reference/.test(promptC),
-      { title: titleC, tail: promptC.slice(-260) });
-    await click('#tryonDialog [data-action="tryon-close"]'); await sleep(200);
     check('AI18 tidak ada error JavaScript (bagian C)', (window.__errors || []).length === 0, window.__errors);
 
   } catch (e) {

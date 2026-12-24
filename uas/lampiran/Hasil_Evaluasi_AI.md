@@ -103,7 +103,7 @@ Tanpa `faceBox` → `covered: false` (tidak diperiksa).
 | 50 foto katalog referensi (rambut terlihat) | 0 false positive |
 | 4 foto berhijab (`hijab-01`, `hijab-03`, `hijab-05`, `hijab-07`) | Terdeteksi `covered=true` + sinyal mahkota/sisi/dagu |
 | `hijab-02` (tanpa wajah terdeteksi) | Tidak ditandai (`covered=false`, alasan "tidak ada wajah terdeteksi") |
-| Uji sintetis kain biru `#22385f` | `covered=true`, confidence ≥ 0,55, 3 sinyal lengkap |
+| Uji sintetis kain biru `#22325f` | `covered=true`, confidence ≥ 0,55, 3 sinyal lengkap |
 | Uji sintetis bentuk sama berwarna rambut `#3a2a1e` | `covered=false` (bukan penutup rambut) |
 | Uji sintetis kain hitam polos `#1b1b1f` | `covered=false` — **keterbatasan terdokumentasi** (netral gelap menyerupai rambut hitam) |
 

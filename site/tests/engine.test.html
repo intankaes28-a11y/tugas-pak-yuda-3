@@ -10,7 +10,6 @@
   <script src="../js/engine.js"></script>
   <script src="../js/art.js"></script>
   <script src="../js/ai.js"></script>
-  <script src="../js/tryon.js"></script>
   <script>
     (async function () {
       const out = [];
@@ -376,42 +375,6 @@
         { kelas: Object.keys(AI.CLASS_TO_OUTFIT_STYLES).length });
       ok('MobileNet: daftar kelas makeup/aksesori tersedia', AI.MAKEUP_CLASSES.indexOf('lipstick') !== -1 && AI.MAKEUP_CLASSES.indexOf('face powder') !== -1);
 
-      /* ---------- 10. Virtual Try-On (prompt + utilitas) ---------- */
-      const T = window.TryOn;
-      ok('try-on: modul tersedia dengan 3 provider (Gemini, OpenAI, OpenRouter) yang lengkap',
-        !!T && T.PROVIDER_ORDER.join(',') === 'gemini,openai,openrouter' && T.PROVIDER_ORDER.every((k) => !!T.PROVIDERS[k] && !!T.PROVIDERS[k].model && !!T.PROVIDERS[k].keyUrl && !!T.PROVIDERS[k].label));
-      ok('try-on: deskripsi visual Inggris tersedia untuk seluruh 50 hairstyle katalog (tanpa id asing/kosong)',
-        C.hairstyles.every((h) => typeof T.HAIR_EN[h.id] === 'string' && T.HAIR_EN[h.id].split(/\s+/).length >= 4) && Object.keys(T.HAIR_EN).length === C.hairstyles.length,
-        Object.keys(T.HAIR_EN).length);
-      const pr = T.buildPrompt(C.hairstyles.find((h) => h.id === 'long-layered-waves'));
-      ok('try-on: prompt diawali "Edit only the hairstyle ... to <NAMA>" sesuai template pengguna',
-        pr.indexOf('Edit only the hairstyle of the person in the input photo to Long Layered Waves') === 0 && pr.indexOf('cascading layers') > 0, pr.slice(0, 90));
-      ok('try-on: prompt memuat kalimat pelindung identitas (wajah, struktur wajah, kulit, ekspresi, makeup, aksesori, baju, pose, cahaya, latar)',
-        pr.indexOf(T.PROMPT_KEEP) > 0 && pr.indexOf('exact facial identity') > 0 && pr.indexOf('background completely unchanged') > 0);
-      ok('try-on: prompt memuat kalimat kualitas (hairline blending, hair strands, soft shadows, photorealistic studio quality)',
-        pr.indexOf(T.PROMPT_QUALITY) > 0 && /hairline blending/.test(pr) && /soft shadows on the forehead and neck/.test(pr) && /photorealistic studio quality/.test(pr));
-      const prMale = T.buildPrompt(C.hairstyles.find((h) => h.id === 'buzz-cut'));
-      ok('try-on: prompt pria memakai deskripsi pria (Buzz Cut → buzz cut) + klausa gender pria + klausa panjang',
-        /Buzz Cut — a very short, all-over buzz cut/.test(prMale) &&
-        prMale.indexOf(T.PROMPT_HEAD + 'Buzz Cut — ' + T.HAIR_EN['buzz-cut'] + '. ' + T.PROMPT_KEEP + ' ' + T.PROMPT_QUALITY) === 0 &&
-        prMale.indexOf(T.GENDER_CLAUSE.male) > 0 && prMale.indexOf(T.LENGTH_CLAUSE.unknown) > 0,
-        prMale.slice(-200));
-      const prFemLong = T.buildPrompt(C.hairstyles.find((h) => h.id === 'long-layered-waves'), { gender: 'female', hairLength: 'long' });
-      const prFemLongRef = T.buildPrompt(C.hairstyles.find((h) => h.id === 'long-layered-waves'), { gender: 'female', hairLength: 'long', referenceImage: true });
-      const prMaleShort = T.buildPrompt(C.hairstyles.find((h) => h.id === 'buzz-cut'), { gender: 'male', hairLength: 'short' });
-      ok('try-on: prompt wanita + rambut panjang memuat klausa wanita, "Keep the hair long ... must remain long", + klausa referensi gambar (opsional, setelah klausa panjang)',
-        prFemLong.indexOf("use a women's hairstyle only and never a men's haircut") > 0 && prFemLong.indexOf(T.LENGTH_CLAUSE.long) > 0 && prFemLong.indexOf('must remain long') > 0 &&
-        prFemLongRef.indexOf(T.LENGTH_CLAUSE.long + ' ' + T.REFERENCE_CLAUSE) > 0 && /second image is the hairstyle reference/.test(prFemLongRef) && /Never copy the second person's face/.test(prFemLongRef) && prFemLong.indexOf(T.REFERENCE_CLAUSE) === -1,
-        prFemLongRef.slice(-330));
-      ok('try-on: prompt pria + rambut pendek memuat "use a men\'s haircut only" dan "Keep the hair short ... must remain short"',
-        prMaleShort.indexOf("use a men's haircut only and never a women's hairstyle") > 0 && prMaleShort.indexOf(T.LENGTH_CLAUSE.short) > 0 && prMaleShort.indexOf('must remain short') > 0,
-        prMaleShort.slice(-230));
-      ok('try-on: klausa panjang medium & unknown tersedia dan berbeda',
-        T.lengthClause('medium') === T.LENGTH_CLAUSE.medium && /must remain medium/.test(T.lengthClause('medium')) &&
-        T.lengthClause('') === T.LENGTH_CLAUSE.unknown && /never turn long hair into short hair or short hair into long hair/.test(T.lengthClause('xyz')) &&
-        T.genderClause('male') === T.GENDER_CLAUSE.male && T.genderClause('female') === T.GENDER_CLAUSE.female && T.genderClause('') === T.GENDER_CLAUSE.female);
-      ok('try-on: prompt beragam antar gaya (50 prompt unik)', new Set(C.hairstyles.map((h) => T.buildPrompt(h))).size === C.hairstyles.length);
-
       /* ---------- 10b. Deteksi otomatis gender + panjang rambut ---------- */
       function synthImg(w, h, fill, draw) {
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -453,51 +416,6 @@
         lenShort.hairLength === 'short' && lenShort.method === 'sisi wajah' && lenShort.confidence >= 0.6, lenShort);
       const lenNone = E.estimateHairLength(synthImg(60, 60, '#888'), { available: false });
       ok('deteksi panjang: tanpa model AI/faceBox → tidak terdeteksi (hairLength kosong)', lenNone.hairLength === '' && lenNone.confidence === 0, lenNone);
-      const gImg = T.extractGeminiImage({ candidates: [{ content: { parts: [{ text: 'berikut hasilnya' }, { inlineData: { mimeType: 'image/png', data: 'QUJD' } }] } }] });
-      ok('try-on: ekstraksi gambar Gemini (inlineData) menghasilkan data URL image/png', gImg === 'data:image/png;base64,QUJD', gImg);
-      let gErr = ''; try { T.extractGeminiImage({ candidates: [{ content: { parts: [{ text: 'maaf tidak bisa' }] } }] }); } catch (e) { gErr = e.message; }
-      ok('try-on: Gemini tanpa gambar melempar pesan jelas', /tidak mengembalikan gambar/i.test(gErr), gErr);
-      const dp = T.dataUrlParts('data:image/jpeg;base64,AAAABBBB');
-      ok('try-on: data URL dipecah menjadi mime + base64', dp.mime === 'image/jpeg' && dp.b64 === 'AAAABBBB');
-      let dErr = ''; try { T.dataUrlParts('blob:xyz'); } catch (e) { dErr = e.message; }
-      ok('try-on: format foto tidak didukung ditolak dengan pesan jelas', /tidak didukung/.test(dErr), dErr);
-      T.saveSettings({ provider: 'openai', keys: { openai: 'sk-test-1' } });
-      const s1 = T.getSettings();
-      ok('try-on: pengaturan provider & API key tersimpan di localStorage',
-        s1.provider === 'openai' && s1.keys.openai === 'sk-test-1' && s1.keys.gemini === '' && JSON.parse(localStorage.getItem(T.STORAGE_KEY)).provider === 'openai');
-      T.saveSettings({ provider: 'gemini', keys: { gemini: 'AIza-test' } });
-      const s2 = T.getSettings();
-      ok('try-on: key provider lain tidak hilang saat ganti provider', s2.provider === 'gemini' && s2.keys.gemini === 'AIza-test' && s2.keys.openai === 'sk-test-1');
-      ok('try-on: mode otomatis (auto) aktif secara default', s2.auto === true && T.getSettings().auto === true, s2);
-      T.saveSettings({ auto: false });
-      const s3 = T.getSettings();
-      ok('try-on: auto=false tersimpan dan tidak hilang saat ganti provider/key',
-        s3.auto === false && s3.provider === 'gemini' && s3.keys.gemini === 'AIza-test', s3);
-      T.saveSettings({ provider: 'openai', keys: { openai: 'sk-baru' } });
-      const s4 = T.getSettings();
-      ok('try-on: menyimpan provider/key tanpa field auto mempertahankan auto=false', s4.auto === false && s4.provider === 'openai' && s4.keys.openai === 'sk-baru', s4);
-      T.saveSettings({ auto: true });
-      ok('try-on: auto dapat diaktifkan kembali', T.getSettings().auto === true);
-      localStorage.removeItem(T.STORAGE_KEY);
-      ok('try-on: tanpa localStorage → default provider gemini, auto=true, semua key kosong',
-        (function () { const s = T.getSettings(); return s.provider === 'gemini' && s.auto === true && s.keys.gemini === '' && s.keys.openai === '' && s.keys.openrouter === ''; })());
-
-      /* ---------- 10b2. Proxy AI server (API key di server, pengguna tanpa API key) ---------- */
-      let proxyReq = null;
-      const proxyFetch = async (url, opts) => {
-        const u = String(url);
-        if (/assets\/hairstyles\//.test(u)) return { ok: true, blob: async () => new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }) };
-        proxyReq = { url: u, method: (opts && opts.method) || 'GET', headers: (opts && opts.headers) || {}, body: opts && opts.body };
-        if (u === 'api/tryon/status') return { ok: true, status: 200, json: async () => ({ available: true, provider: 'gemini', model: 'gemini-2.5-flash-image' }) };
-        return { ok: true, status: 200, json: async () => ({ ok: true, imageDataUrl: 'data:image/png;base64,QUJD', provider: 'gemini', model: 'gemini-2.5-flash-image' }) };
-      };
-      const srv = await T.probeServer({ fetchImpl: proxyFetch });
-      const px = await T.generateProxy({ imageDataUrl: 'data:image/jpeg;base64,QUJD', referenceUrl: 'assets/hairstyles/bob-cut.jpg', prompt: 'Edit only the hairstyle ...', fetchImpl: proxyFetch });
-      let pxBody = null; try { pxBody = JSON.parse(proxyReq.body); } catch (e) { pxBody = null; }
-      ok('try-on: proxy server (tanpa API key pengguna) - probeServer mendeteksi server & generateProxy mengirim foto + referensi + prompt ke /api/tryon/generate lalu mengembalikan gambar',
-        srv.available === true && srv.provider === 'gemini' && px.ok !== false && px.imageDataUrl === 'data:image/png;base64,QUJD' && px.provider === 'gemini' && proxyReq && proxyReq.url === 'api/tryon/generate' && proxyReq.method === 'POST' && !!pxBody && pxBody.imageDataUrl === 'data:image/jpeg;base64,QUJD' && /^data:image\/png;base64,/.test(pxBody.referenceDataUrl || '') && pxBody.prompt === 'Edit only the hairstyle ...' && !('apiKey' in pxBody),
-        { srv: srv, px: px, url: proxyReq && proxyReq.url, body: pxBody && { hasImage: !!pxBody.imageDataUrl, hasRef: /^data:image\//.test(pxBody.referenceDataUrl || ''), keys: Object.keys(pxBody) } });
-
       /* ---------- 10c. Validasi penutup rambut (hijab/kerudung/topi) ---------- */
       const hcNoFace = E.detectHeadCover(synthImg(100, 100, '#222222'), { available: true, faces: 1, faceBox: null });
       ok('hijab: tanpa faceBox → tidak ditandai penutup rambut (covered=false, confidence 0)',
@@ -526,69 +444,6 @@
       // Keterbatasan terdokumentasi: kain hitam polos berwarna netral sangat mirip rambut hitam sehingga bisa lolos.
       ok('hijab: kain hitam pekat polos (netral) → lolos deteksi (keterbatasan terdokumentasi, covered=false)',
         hcBlackCloth.covered === false && hcBlackCloth.metrics.crownKeep === 0, hcBlackCloth.metrics);
-
-      /* ---------- 10d. Kompositor pratinjau lokal tanpa API key (TryOn.localPreview) ---------- */
-      function photoUrl(w, h, draw) {
-        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-        const c = cv.getContext('2d'); draw(c);
-        return cv.toDataURL('image/jpeg', 0.9);
-      }
-      const userPhotoUrl = photoUrl(240, 240, (c) => {
-        c.fillStyle = '#e8e2da'; c.fillRect(0, 0, 240, 240);
-        c.fillStyle = '#3a2a1e'; c.fillRect(80, 8, 84, 108);                 // rambut pengguna di atas kepala
-        c.beginPath(); c.ellipse(120, 112, 34, 48, 0, 0, Math.PI * 2); c.fill(); // mahkota rambut
-        c.fillStyle = '#e3ab88'; c.beginPath(); c.ellipse(120, 114, 27, 44, 0, 0, Math.PI * 2); c.fill(); // wajah
-        c.fillStyle = '#2b3a52'; c.fillRect(40, 180, 160, 60);                // baju
-      });
-      const refPhotoUrl = photoUrl(240, 240, (c) => {
-        c.fillStyle = '#ffffff'; c.fillRect(0, 0, 240, 240);
-        c.fillStyle = '#4a3526'; c.fillRect(26, 14, 138, 198);                // rambut panjang referensi
-        c.fillStyle = '#e3ab88'; c.beginPath(); c.ellipse(132, 132, 32, 48, 0, 0, Math.PI * 2); c.fill();
-      });
-      const blankRefUrl = photoUrl(240, 240, (c) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, 240, 240); });
-      const realDetectFaces = window.AI.detectFaces;
-      window.AI.detectFaces = async () => ({ available: true, faces: 1, faceBox: { x0: 0.34, y0: 0.24, x1: 0.66, y1: 0.70 }, landmarks: [{ x: 0.43, y: 0.42 }, { x: 0.57, y: 0.42 }, { x: 0.50, y: 0.52 }, { x: 0.50, y: 0.60 }] });
-      try {
-        const lp = await T.localPreview({ imageDataUrl: userPhotoUrl, referenceUrl: refPhotoUrl, targetHairLength: 'long' });
-        ok('try-on lokal: foto + referensi valid -> ok=true, hasil data URL PNG lossless, method=local, target panjang long',
-          lp.ok === true && /^data:image\/png;base64,/.test(lp.imageDataUrl || '') && lp.imageDataUrl.length > 2000 && lp.method === 'local' && lp.format === 'png' && lp.facePreserved === true && lp.modified === true && lp.targetHairLength === 'long' && lp.size && lp.size.width === 240 && lp.size.height === 240 && typeof lp.ms === 'number' && lp.ms >= 0, { ok: lp.ok, reason: lp.reason, ms: lp.ms, tinted: lp.tinted, removed: lp.removed });
-        ok('try-on lokal: warna rambut pengguna diterapkan (tinted) & rambut referensi terdeteksi',
-          lp.tinted === true, lp);
-        const decodePx = (url) => new Promise((res, rej) => {
-          const im = new Image();
-          im.onload = () => { const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0); res(cx.getImageData(0, 0, cv.width, cv.height)); };
-          im.onerror = rej; im.src = url;
-        });
-        const outPx = await decodePx(lp.imageDataUrl), inPx = await decodePx(userPhotoUrl);
-        let diffFace = 0, checkedFace = 0;
-        for (let y = 80; y < 149; y++) for (let x = 104; x < 136; x++) {
-          const i = (y * 240 + x) * 4; checkedFace++;
-          for (let k = 0; k < 4; k++) if (outPx.data[i + k] !== inPx.data[i + k]) { diffFace++; break; }
-        }
-        let diffHair = 0;
-        for (let y = 8; y < 30; y++) for (let x = 90; x < 150; x++) {
-          const i = (y * 240 + x) * 4;
-          for (let k = 0; k < 3; k++) if (outPx.data[i + k] !== inPx.data[i + k]) { diffHair++; break; }
-        }
-        ok('try-on lokal: wajah pengguna tidak berubah sama sekali -> piksel inti wajah identik dengan foto asli (PNG lossless), rambut berubah',
-          diffFace === 0 && checkedFace > 2000 && diffHair > 500, { diffFace: diffFace, checkedFace: checkedFace, diffHair: diffHair });
-        const lpDefault = await T.localPreview({ imageDataUrl: userPhotoUrl, referenceUrl: refPhotoUrl, targetHairLength: 'ngawur' });
-        ok('try-on lokal: targetHairLength tidak valid jatuh ke short', lpDefault.ok === true && lpDefault.targetHairLength === 'short', lpDefault.targetHairLength);
-        const lpNoPhoto = await T.localPreview({ referenceUrl: refPhotoUrl });
-        ok('try-on lokal: tanpa foto → ok=false reason=no-photo + pesan jelas', lpNoPhoto.ok === false && lpNoPhoto.reason === 'no-photo' && /Unggah foto/.test(lpNoPhoto.message || ''), lpNoPhoto);
-        const lpNoRef = await T.localPreview({ imageDataUrl: userPhotoUrl });
-        ok('try-on lokal: tanpa foto referensi → ok=false reason=no-ref', lpNoRef.ok === false && lpNoRef.reason === 'no-ref' && /referensi/i.test(lpNoRef.message || ''), lpNoRef);
-        const lpNoHair = await T.localPreview({ imageDataUrl: userPhotoUrl, referenceUrl: blankRefUrl, targetHairLength: 'long' });
-        ok('try-on lokal: referensi tanpa rambut yang bisa dipisahkan → ok=false reason=hair-not-detected', lpNoHair.ok === false && lpNoHair.reason === 'hair-not-detected', lpNoHair);
-        window.AI.detectFaces = async () => ({ available: false, faces: 0, faceBox: null, landmarks: null });
-        const lpNoFace = await T.localPreview({ imageDataUrl: userPhotoUrl, referenceUrl: refPhotoUrl });
-        ok('try-on lokal: wajah pengguna tidak terdeteksi → ok=false reason=no-face-user + pesan ramah', lpNoFace.ok === false && lpNoFace.reason === 'no-face-user' && /Wajah tidak terdeteksi/.test(lpNoFace.message || ''), lpNoFace);
-      } catch (e) {
-        ok('try-on lokal: pengujian kompositor berjalan tanpa exception', false, String(e && e.stack || e));
-      } finally {
-        window.AI.detectFaces = realDetectFaces;
-      }
-      ok('try-on lokal: AI.detectFaces asli dipasang kembali setelah pengujian', window.AI.detectFaces === realDetectFaces);
 
       /* ---------- 11. Determinisme ---------- */
       const p = { analysisType: 'complete', analysis, prefs: { hairType: 'wavy', hairLength: 'long', occasion: 'wedding', stylePreference: 'elegant' }, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig };
