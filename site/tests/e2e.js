@@ -78,9 +78,9 @@
     check('03 Get Started -> #/style', hash() === '#/style', hash());
 
     /* ===== 2. Choose Your Style ===== */
-    check('04 style: TIDAK ada pemilih Wanita/Pria - 3 kartu mode langsung aktif, banner deteksi otomatis tampil',
-      $$('.choice-card').length === 3 && $$('[data-action="pick-gender"]').length === 0 && $$('.opt-group[data-group="gender"]').length === 0 && $$('[data-action="choose-mode"]').length === 3 && $$('.note-banner').some((b) => /Deteksi otomatis/.test(b.textContent) && /MobileNet, BlazeFace/.test(b.textContent)), { cards: $$('.choice-card').length, banners: $$('.note-banner').map((b) => b.textContent.slice(0, 60)) });
-    check('04b style: paragraf panjang di flow-head sudah dihapus; banner "Deteksi otomatis" tetap menjelaskan gender & panjang rambut', !$('.flow-head p') && $$('.note-banner').some((b) => /Gender \(pria\/wanita\) dan panjang rambut/.test(b.textContent) && /dapat dikoreksi/.test(b.textContent)), ($('.flow-head') || {}).textContent);
+    check('04 style: TIDAK ada pemilih Wanita/Pria - 3 kartu mode langsung aktif, tanpa banner "Deteksi otomatis"',
+      $$('.choice-card').length === 3 && $$('[data-action="pick-gender"]').length === 0 && $$('.opt-group[data-group="gender"]').length === 0 && $$('[data-action="choose-mode"]').length === 3 && $$('.note-banner').length === 0, { cards: $$('.choice-card').length, banners: $$('.note-banner').length });
+    check('04b style: header ringkas (kicker + judul) tanpa paragraf panjang & tanpa banner teks tambahan', !$('.flow-head p') && !!$('.flow-head h1') && !!$('.flow-head .kicker') && $$('.note-banner').length === 0 && $$('.choice-card').length === 3, ($('.flow-head') || {}).textContent);
     check('04c style: 3 mode (outfit, makeup, complete) semuanya dapat diklik tanpa syarat gender', $$('.choice-card[data-action="choose-mode"]').every((b) => !b.disabled && /outfit|makeup|complete/.test(b.dataset.mode)));
     await click('[data-action="choose-mode"][data-mode="complete"]');
     await sleep(150);

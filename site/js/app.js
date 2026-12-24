@@ -895,7 +895,6 @@
         </div>
       </div>
       ${stepsBar(0)}
-      <div class="note-banner" role="note" style="margin-bottom:18px">${I.spark}<div><strong>Deteksi otomatis</strong>Gender (pria/wanita) dan panjang rambut (pendek/sedang/panjang) dikenali dari foto memakai MobileNet, BlazeFace, dan analisis piksel. Hasilnya dapat dikoreksi kapan saja di halaman <em>Koreksi Hasil Analisis AI</em>.</div></div>
       <div class="choice-grid">
         ${modes.map((m) => `<button class="choice-card" data-action="choose-mode" data-mode="${m.key}">
           <span class="mode-ico ${m.ico}">${m.icon}</span>
