@@ -70,7 +70,7 @@
     check('02e katalog: filter Semua mengembalikan 50 gaya', $$('.catalog-card').length === 50, $$('.catalog-card').length);
     await click('.catalog-card .catalog-media');
     await sleep(300);
-    check('02f katalog: klik gambar membuka Hairstyle Details dengan bagian "Cocok untuk"', hash().indexOf('#/hairstyle/') === 0 && /Cocok untuk/.test($('.detail-main').textContent) && !!$('.detail-main .tag-outfit') && !!$('.detail-main .tag-makeup'), hash());
+    check('02f katalog: klik gambar membuka Hairstyle Details yang ringkas (tanpa bagian "Cocok untuk" & deskripsi panjang)', hash().indexOf('#/hairstyle/') === 0 && !!$('.detail-layout') && !$$('.detail-main h2').some((h) => /Cocok untuk/.test(h.textContent)) && !$('.detail-main .suit-grid'), hash());
     location.hash = '#/home'; await sleep(350);
 
     await click('.hero-actions a.btn-primary');

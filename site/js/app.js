@@ -1419,13 +1419,6 @@
           <h1>${esc(h.name)}</h1>
           <p class="tagline">${esc(h.tagline)}</p>
           <div class="rec-meta">${badge(h.difficulty, 'badge-soft')}${badge('± ' + h.durationMinutes + ' menit', 'badge-soft', I.clock)}${badge('Cocok untuk ' + h.occasions.map((o) => L.occasion[o]).join(', '), 'badge-blue', I.happy)}</div>
-          <p style="margin-top:18px">${esc(h.description)}</p>
-
-          <div class="detail-section">
-            <h2>${I.layers} Cocok untuk</h2>
-            ${suitTags(h)}
-          </div>
-
           <div class="detail-section">
             <h2>${I.spark} Mengapa cocok untuk Anda</h2>
             <ul class="why-list">${reasons.map((r) => `<li>${I.check}<span>${esc(r)}</span></li>`).join('')}</ul>
