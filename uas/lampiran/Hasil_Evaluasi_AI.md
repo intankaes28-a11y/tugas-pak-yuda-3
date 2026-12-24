@@ -84,4 +84,4 @@ Evaluasi dijalankan otomatis melalui `site/tests/ai-eval.html` di Chrome headles
 
 1. Jalankan server lokal: `powershell -ExecutionPolicy Bypass -File serve.ps1` (dari folder `site`).
 2. Buka `http://localhost:8080/tests/ai-eval.html` di Chrome; halaman menampilkan JSON hasil lengkap dan mengisi `window.__evalResult`.
-3. Uji alur AI end-to-end: `powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1` (13 pemeriksaan).
+3. Uji alur AI end-to-end: `powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1` (20 pemeriksaan, termasuk auto-deteksi pengguna pria dari foto `buzz-cut.jpg`).

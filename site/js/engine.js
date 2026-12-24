@@ -552,6 +552,178 @@
     };
   }
 
+  /* ================= Deteksi otomatis profil rambut (gender + panjang) =================
+     Pengguna tidak perlu memilih Wanita/Pria atau panjang rambut sebelum unggah foto.
+     Profil diperkirakan dari:
+       1. Label MobileNet (kelas pakaian/aksesori yang berciri pria atau wanita).
+       2. Kekuatan riasan pada area wajah/bibir (makeup kuat → wanita, wajah tanpa makeup → pria).
+       3. Warna pink/pastel pada foto.
+       4. Posisi/panjang rambut di sekitar kotak wajah BlazeFace (pendek / sedang / panjang).
+     Hasil deteksi selalu dapat dikoreksi manual di halaman "Koreksi Hasil Analisis AI". */
+
+  /* Label MobileNet α0.25 sangat datar (top-1 hanya ~10–23%), sehingga label hanya dipakai
+     sebagai sinyal pendukung yang lemah. Kelas rambut/produk rambut (wig, hair slide, hair spray,
+     hand blower, shower cap) sengaja TIDAK dipakai karena muncul pada pria maupun wanita. */
+  const MALE_LABEL_HINTS = {
+    'suit': 0.5, 'bow tie': 0.7, 'jersey': 0.4, 'sweatshirt': 0.4, 'cowboy boot': 0.45, 'cowboy hat': 0.4,
+    'trench coat': 0.3, 'military uniform': 0.5, 'bulletproof vest': 0.5, 'swimming trunks': 0.8,
+    'gasmask': 0.4, 'oxygen mask': 0.4, 'ski mask': 0.4, 'knee pad': 0.3, 'neck brace': 0.3, 'crutch': 0.25,
+    'academic gown': 0.3, 'mortarboard': 0.3, 'groom': 0.3, 'sunglass': 0.2, 'sunglasses': 0.2
+  };
+  const FEMALE_LABEL_HINTS = {
+    'gown': 0.8, 'miniskirt': 0.85, 'bikini': 0.85, 'brassiere': 0.55, 'maillot': 0.7, 'lipstick': 0.7,
+    'face powder': 0.55, 'purse': 0.55, 'bonnet': 0.4, 'hoopskirt': 0.8, 'overskirt': 0.75, 'feather boa': 0.7,
+    'stole': 0.4, 'perfume': 0.35, 'kimono': 0.3, 'sarong': 0.3
+  };
+
+  function estimateHairLength(img, ai) {
+    const box = ai && ai.available && ai.faceBox ? ai.faceBox : null;
+    if (!box || !img || !img.data) {
+      return { hairLength: '', confidence: 0, source: 'tidak terdeteksi', ext: 0 };
+    }
+    const d = img.data, w = img.width, h = img.height;
+    const fx = (v) => Math.max(0, Math.min(w - 1, Math.round(v * w)));
+    const fy = (v) => Math.max(0, Math.min(h - 1, Math.round(v * h)));
+    const x0 = fx(box.x0), x1 = fx(box.x1), y0 = fy(box.y0), y1 = fy(box.y1);
+    const fw = Math.max(4, x1 - x0), fh = Math.max(4, y1 - y0);
+    // Warna latar dari sudut gambar
+    const corners = [[2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]];
+    let br = 0, bg = 0, bb = 0;
+    corners.forEach(([cx, cy]) => { const i = (cy * w + cx) * 4; br += d[i]; bg += d[i + 1]; bb += d[i + 2]; });
+    br /= 4; bg /= 4; bb /= 4;
+    const bgLum = 0.2126 * br + 0.7152 * bg + 0.0722 * bb;
+    const hairLike = (x, y) => {
+      if (x < 0 || y < 0 || x >= w || y >= h) return false;
+      const i = (y * w + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const distBg = Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb);
+      const skinLike = r > g + 12 && g > b + 4 && r > 105 && lum > 90 && lum < 238 && distBg > 26;
+      if (skinLike) return false;
+      if (distBg < 36) return false;
+      const hsl = rgbToHsl(r, g, b);
+      const dark = lum < 86;
+      const brown = hsl[0] >= 8 && hsl[0] <= 48 && hsl[1] > 0.22 && lum < 170 && lum > 40;
+      const lighterThanBg = lum < bgLum - 38 && distBg > 45;
+      return dark || brown || lighterThanBg;
+    };
+    const xL0 = Math.max(0, x0 - Math.round(fw * 0.38)), xL1 = Math.max(0, x0 - Math.round(fw * 0.04));
+    const xR0 = Math.min(w - 1, x1 + Math.round(fw * 0.04)), xR1 = Math.min(w - 1, x1 + Math.round(fw * 0.38));
+    const minScanY = Math.max(0, y0 - Math.round(fh * 0.25));
+    const maxScanY = Math.min(h - 1, y1 + Math.round(fh * 2.2));
+    let lowest = minScanY;
+    for (let y = minScanY; y <= maxScanY; y++) {
+      let n = 0, hit = 0;
+      for (let x = xL0; x <= xL1; x++) { n++; if (hairLike(x, y)) hit++; }
+      for (let x = xR0; x <= xR1; x++) { n++; if (hairLike(x, y)) hit++; }
+      if (n && hit / n >= 0.32) lowest = y;
+    }
+    const ext = (lowest - y0) / fh;
+
+    /* Sinyal kedua: apakah ada rambut yang menggantung di samping wajah/leher (warna mirip rambut
+       di atas dahi). Rambut yang menempel di sisi wajah hingga dagu/leher → sedang/panjang;
+       pria berambut pendek (sisi tipis) tidak memiliki rambut di samping dagu. */
+    const refPix = [];
+    for (let y = Math.max(0, y0 - Math.round(fh * 0.45)); y < Math.max(1, y0 - Math.round(fh * 0.05)); y++) {
+      for (let x = x0 + Math.round(fw * 0.15); x < x1 - Math.round(fw * 0.15); x++) {
+        const i = (y * w + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+        if (0.2126 * r + 0.7152 * g + 0.0722 * b < 150) refPix.push([r, g, b]);
+      }
+    }
+    let ref = [40, 32, 28];
+    if (refPix.length > 5) {
+      ref = [0, 1, 2].map((c) => { const arr = refPix.map((p) => p[c]).sort((a, z) => a - z); return arr[Math.floor(arr.length / 2)]; });
+    }
+    const isHairRef = (x, y) => {
+      if (x < 0 || y < 0 || x >= w || y >= h) return false;
+      const i = (y * w + x) * 4;
+      return Math.abs(d[i] - ref[0]) + Math.abs(d[i + 1] - ref[1]) + Math.abs(d[i + 2] - ref[2]) < 110;
+    };
+    const sideFrac = (t) => {
+      const yy = Math.max(0, Math.min(h - 1, Math.round(y1 + fh * t)));
+      const bands = [
+        [x0 - Math.round(fw * 0.35), x0 + Math.round(fw * 0.05)],
+        [x1 - Math.round(fw * 0.05), x1 + Math.round(fw * 0.35)]
+      ];
+      let n = 0, hit = 0;
+      bands.forEach(([xa, xb]) => { for (let x = xa; x < xb; x++) { if (x < 0 || x >= w) continue; n++; if (isHairRef(x, yy)) hit++; } });
+      return n ? hit / n : 0;
+    };
+    const jawT = [-0.1, 0, 0.1];
+    const sideAtJaw = Math.max.apply(null, jawT.map(sideFrac));
+    let hairLength, confidence, method;
+    if (sideAtJaw >= 0.30) {
+      let tLast = -0.1;
+      for (let t = -0.1; t <= 0.81; t += 0.1) { if (sideFrac(t) >= 0.30) tLast = +t.toFixed(2); }
+      if (tLast > 0.55) { hairLength = 'long'; confidence = clamp(0.62 + (tLast - 0.55) * 0.6, 0.62, 0.92); }
+      else if (tLast > 0.25) { hairLength = 'medium'; confidence = 0.68; }
+      else { hairLength = 'short'; confidence = clamp(0.62 + (0.30 - Math.max(0, tLast)) * 0.8, 0.62, 0.9); }
+      method = 'sisi wajah';
+    } else {
+      // Tidak ada rambut menggantung di sisi dagu: bisa rambut pendek atau rambut diikat ke atas.
+      // Ambang condong ke panjang agar rambut panjang tidak salah diubah menjadi pendek.
+      if (ext >= 1.72) { hairLength = 'long'; confidence = clamp(0.58 + (ext - 1.72) * 0.5, 0.58, 0.86); }
+      else if (ext >= 1.40) { hairLength = 'medium'; confidence = 0.62; }
+      else { hairLength = 'short'; confidence = clamp(0.62 + (1.40 - Math.max(0, ext)) * 0.5, 0.62, 0.9); }
+      method = 'ekstensi';
+    }
+    return { hairLength, confidence: +confidence.toFixed(2), source: 'piksel+BlazeFace', ext: +ext.toFixed(2), sideJaw: +sideAtJaw.toFixed(2), method };
+  }
+
+  function detectHairProfile(img, ai) {
+    const aiOk = !!(ai && ai.available);
+    const faces = aiOk ? (ai.faces || 0) : 0;
+    let male = 0, female = 0;
+    const signals = [];
+    const labels = (ai && Array.isArray(ai.labels)) ? ai.labels : [];
+    labels.slice(0, 8).forEach((l, idx) => {
+      const key = String((l && l.className) || '').split(',')[0].trim().toLowerCase();
+      const w = Math.max(0, Number(l && l.probability) || 0) * (1 - idx * 0.08);
+      if (!w) return;
+      if (MALE_LABEL_HINTS[key]) { male += w * MALE_LABEL_HINTS[key]; signals.push('label pria: ' + key); }
+      if (FEMALE_LABEL_HINTS[key]) { female += w * FEMALE_LABEL_HINTS[key]; signals.push('label wanita: ' + key); }
+    });
+    let feats = null, o = null;
+    try { feats = img && img.data ? extractMakeupFeatures(img, aiOk ? ai : null) : null; } catch (e) { feats = null; }
+    try { o = img && img.data ? extractOutfitFeatures(img) : null; } catch (e) { o = null; }
+    let mk = 0;
+    if (feats) {
+      // Kekuatan riasan yang tahan noise: rona hangat foto (warm) + kemerahan bibir, kilap bibir,
+      // shimmer mata, dan smokey eye. Blush & warmth area wajah tidak dipakai karena bias warna kulit.
+      const warm = o ? o.warm : 0;
+      mk = clamp(
+        0.55 * clamp((warm - 0.20) / 0.40, 0, 1) +
+        0.35 * clamp((feats.lipRed - 0.42) / 0.30, 0, 1) +
+        0.25 * clamp(feats.gloss / 0.40, 0, 1) +
+        0.35 * clamp(feats.shimmer / 0.25, 0, 1) +
+        0.30 * clamp(feats.smoke / 0.25, 0, 1), 0, 1);
+      if (mk > 0.30) { female += clamp(0.25 + (mk - 0.30) * 0.7, 0, 0.75) * (faces > 0 ? 1 : 0.6); signals.push('riasan kuat'); }
+      else if (faces > 0) { male += clamp(0.28 - mk * 0.5, 0.18, 0.4); signals.push('wajah tanpa riasan'); }
+    }
+    if (o && o.pink > 0.2) { female += (o.pink - 0.14) * 0.28; signals.push('nuansa pink/pastel'); }
+    const diff = female - male;
+    let gender, genderConfidence, genderSource;
+    if (Math.abs(diff) < 0.025) {
+      gender = 'female'; genderConfidence = 0.5; genderSource = 'default';
+    } else if (diff > 0) {
+      gender = 'female'; genderConfidence = clamp(0.58 + Math.min(0.36, diff * 0.9), 0.55, 0.94); genderSource = labels.length ? 'mobilenet+heuristik' : 'heuristik';
+    } else {
+      gender = 'male'; genderConfidence = clamp(0.58 + Math.min(0.36, -diff * 1.1), 0.55, 0.94); genderSource = labels.length ? 'mobilenet+heuristik' : 'heuristik';
+    }
+    const len = estimateHairLength(img, ai);
+    return {
+      gender,
+      genderConfidence: +genderConfidence.toFixed(2),
+      genderSource,
+      hairLength: len.hairLength,
+      hairLengthConfidence: len.confidence,
+      hairLengthSource: len.source,
+      hairExt: len.ext,
+      scores: { male: +male.toFixed(3), female: +female.toFixed(3), makeup: +mk.toFixed(3) },
+      signals: signals.slice(0, 6),
+      faces
+    };
+  }
+
   /* ================= Mesin Rekomendasi ================= */
   const ADJ_TYPE = { straight: { wavy: 0.5 }, wavy: { straight: 0.5, curly: 0.5 }, curly: { wavy: 0.5 } };
   const ADJ_LEN = { short: { medium: 0.5 }, medium: { short: 0.5, long: 0.5 }, long: { medium: 0.5 } };
@@ -822,6 +994,7 @@
     parseHex, rgbToHex, rgbToHsl, colorName, classifyPalette, hexMeta,
     imageFeatures, extractColors, analyzeOutfit, analyzeMakeup, classifyOutfitStyle,
     extractMakeupFeatures, classifyMakeupStyle, MAKEUP_STYLES, MAKEUP_PROFILES, MAKEUP_FEATURE_WEIGHTS,
+    detectHairProfile, estimateHairLength, MALE_LABEL_HINTS, FEMALE_LABEL_HINTS,
     extractOutfitFeatures, classifyOutfitStyle, OUTFIT_STYLES, OUTFIT_PROFILES, OUTFIT_FEATURE_WEIGHTS,
     MEN_OUTFIT_STYLES, MEN_OUTFIT_PROFILES, MEN_CLASS_TO_OUTFIT, menVotesFromLabels,
     recommend, cloneConfig, HOOKS, ADJ_TYPE, ADJ_LEN

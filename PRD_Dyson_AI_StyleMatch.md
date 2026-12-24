@@ -4,8 +4,9 @@
 |---|---|
 | **Nama Produk** | Dyson AI StyleMatch |
 | **Deskripsi** | Website berbasis Artificial Intelligence untuk rekomendasi gaya rambut berdasarkan outfit, makeup, dan preferensi rambut pengguna |
-| **Versi Dokumen** | 2.1 |
+| **Versi Dokumen** | 2.2 |
 | **Tanggal** | 23 Desember 2026 |
+| **Perubahan v2.2** | Pemilih gender Wanita/Pria dihapus → gender & panjang rambut dideteksi otomatis dari foto (dengan koreksi manual); aturan gender & panjang rambut ketat di rekomendasi dan prompt Virtual Try-On; Virtual Try-On otomatis setelah foto dianalisis (tanpa klik tambahan) dan modal **Hasil Akhir** |
 | **Status** | Untuk direview |
 | **Pemilik Produk** | Product Manager |
 | **Platform** | Website responsif (mobile-first) |
@@ -17,7 +18,7 @@
 
 **Dyson AI StyleMatch** adalah website berbasis Artificial Intelligence yang membantu pengguna menemukan rekomendasi gaya rambut berdasarkan **outfit**, **makeup**, dan **karakteristik rambut** mereka.
 
-Pengguna memilih jenis analisis (**Match My Outfit**, **Match My Makeup**, atau **Match My Complete Look**), mengunggah foto yang sesuai, dan melengkapi preferensi rambut (hair type, hair length, occasion, style preference). AI kemudian menganalisis elemen visual pada foto—warna dominan, gaya berpakaian, dan karakteristik makeup—lalu memilih **tiga gaya rambut paling relevan** dari katalog beserta alasan kecocokannya.
+Pengguna memilih jenis analisis (**Match My Outfit**, **Match My Makeup**, atau **Match My Complete Look**), mengunggah foto yang sesuai, dan secara opsional melengkapi preferensi rambut (hair type, hair length, occasion, style preference). Pengguna **tidak perlu memilih Wanita/Pria**: AI mendeteksi otomatis gender dan panjang rambut dari foto (dapat dikoreksi manual), lalu menganalisis elemen visual pada foto—warna dominan, gaya berpakaian, dan karakteristik makeup—dan memilih **tiga gaya rambut paling relevan** dari katalog beserta alasan kecocokannya. Aturan ketat berlaku: pengguna pria hanya menerima hairstyle pria (tidak pernah berubah menjadi rambut wanita), pengguna wanita hanya hairstyle wanita, dan rambut panjang tidak pernah diubah menjadi pendek (begitu pula sebaliknya). Setelah rekomendasi tampil, **hasil akhir langsung mengubah gaya rambut di foto pengguna** sesuai rekomendasi teratas melalui Virtual Try-On otomatis (bila API key tersimpan).
 
 Setiap rekomendasi terhubung ke **produk Dyson** yang dapat digunakan untuk menghasilkan gaya tersebut, **aksesori** yang dibutuhkan, **langkah styling**, dan **tips**. Pengguna dapat menyimpan rekomendasi ke daftar favorit di browser tanpa membuat akun.
 
@@ -98,7 +99,8 @@ Membangun website AI yang cepat, mudah digunakan, dan menyenangkan untuk:
 10. **Finish / Try Another Style / Back to Home**.
 11. Panel admin untuk mengelola katalog hairstyle, tutorial, produk Dyson, dan bobot rekomendasi.
 12. Analytics funnel untuk mengukur KPI.
-13. **Virtual Try-On — "Try On: Coba di Foto Saya" (opsional, BYO API key)** — mengubah hanya rambut pada foto pengguna menjadi hairstyle katalog dengan AI editor gambar generatif memakai prompt template tetap (*"Edit only the hairstyle of the person in the input photo to [HAIRSTYLE]… Keep the person's exact facial identity… completely unchanged… photorealistic studio quality."*); wajah, makeup, kacamata/aksesori, pakaian, pose, pencahayaan, dan latar tetap. Penyedia pilihan pengguna: Google Gemini (`gemini-2.5-flash-image`), OpenAI (`gpt-image-1`), OpenRouter (`google/gemini-2.5-flash-image`); API key disimpan di `localStorage` (tanpa server perantara); tanpa API key tersedia mode manual *Salin Prompt* / *Salin Prompt & Buka Gemini*; hasil dapat diunduh PNG dan hanya di memori sesi.
+13. **Virtual Try-On — "Try On: Coba di Foto Saya" (BYO API key, otomatis setelah upload)** — mengubah hanya rambut pada foto pengguna menjadi hairstyle katalog dengan AI editor gambar generatif memakai prompt template tetap (*"Edit only the hairstyle of the person in the input photo to [HAIRSTYLE]… Keep the person's exact facial identity… completely unchanged… photorealistic studio quality."*) **ditambah klausa gender + panjang rambut** (`GENDER_CLAUSE` + `LENGTH_CLAUSE`); wajah, makeup, kacamata/aksesori, pakaian, pose, pencahayaan, dan latar tetap. Penyedia pilihan pengguna: Google Gemini (`gemini-2.5-flash-image`), OpenAI (`gpt-image-1`), OpenRouter (`google/gemini-2.5-flash-image`); API key disimpan di `localStorage` (tanpa server perantara); tanpa API key tersedia mode manual *Salin Prompt* / *Salin Prompt & Buka Gemini*; hasil dapat diunduh PNG dan hanya di memori sesi. **Hasil akhir otomatis:** setelah foto unggahan nyata dianalisis dan rekomendasi tampil, modal **Hasil Akhir** terbuka sendiri dan AI langsung dipanggil tanpa klik tambahan bila API key tersimpan dan opsi otomatis aktif (dapat dimatikan); chip 3 rekomendasi memungkinkan mencoba gaya lain.
+14. **Deteksi profil rambut otomatis** — gender (Pria/Wanita) dan panjang rambut (Short/Medium/Long) dikenali dari foto memakai BlazeFace (kotak wajah), MobileNet (label pakaian/aksesori sebagai sinyal lemah), dan heuristik piksel (kekuatan riasan, rona hangat, kerapatan rambut di samping wajah, ekstensi piksel); hasil ditampilkan di kartu **Profil Rambut Terdeteksi Otomatis** pada halaman *Koreksi Hasil Analisis AI* dan dapat dikoreksi manual. Profil berlaku ketat untuk rekomendasi, badge hasil, dan Virtual Try-On.
 
 ### 5.2 Out of Scope (Fase Berikutnya)
 - Akun pengguna, sinkronisasi favorit lintas perangkat, dan riwayat analisis permanen.
@@ -125,18 +127,20 @@ Membangun website AI yang cepat, mudah digunakan, dan menyenangkan untuk:
       │  klik "Get Started"
       ▼
 [2] Choose Your Style ──► A. Match My Outfit
-      │                   B. Match My Makeup
+      │                   B. Match My Makeup      (tanpa memilih Wanita/Pria)
       │                   C. Match My Complete Look
       ▼
 [3] Upload Your Photo ──► validasi file ──(tidak valid)──► pesan error → unggah ulang
+      ▼                         (foto siap → analisis berjalan otomatis)
+[4] Personalize Your Hairstyle (opsional) ──► Hair Type, Hair Length, Occasion, Style Preference
+      │
       ▼
-[4] Personalize Your Hairstyle ──► validasi field wajib
-      │  klik "Analyze My Style"
+[5] AI Photo Analysis ──► deteksi otomatis profil (gender + panjang rambut) + analisis outfit/makeup
+      │  (gagal)──► pesan error + "Try Again"
+      │  (bila perlu) koreksi manual profil & hasil analisis AI
       ▼
-[5] AI Photo Analysis ──(gagal)──► pesan error + "Try Again"
-      │  (bila perlu) koreksi manual hasil analisis AI
-      ▼
-[6] Hairstyle Recommendation (3 hairstyle)
+[6] Hairstyle Recommendation (3 hairstyle, ketat gender & panjang)
+      │  ──► Hasil Akhir: Virtual Try-On otomatis (rambut di foto langsung diubah)
       │  klik "View Details"
       ▼
 [7] Hairstyle Details
@@ -171,7 +175,7 @@ Tiga pilihan:
 | **B. Match My Makeup** | Makeup | 1 foto makeup / foto referensi makeup |
 | **C. Match My Complete Look** | Kombinasi outfit dan makeup | 1 foto yang memperlihatkan outfit dan makeup, atau 2 foto terpisah |
 
-Sistem menyimpan pilihan pengguna sebagai `analysis_type` (`outfit` / `makeup` / `complete`) dan menggunakannya untuk menentukan kebutuhan foto serta bobot rekomendasi (lihat Bagian 8). Pengguna dapat kembali ke Homepage atau mengganti pilihan sebelum melanjutkan.
+Sistem menyimpan pilihan pengguna sebagai `analysis_type` (`outfit` / `makeup` / `complete`) dan menggunakannya untuk menentukan kebutuhan foto serta bobot rekomendasi (lihat Bagian 8). Pengguna dapat kembali ke Homepage atau mengganti pilihan sebelum melanjutkan. **Tidak ada pemilih gender Wanita/Pria** di layar ini maupun di layar preferensi; ketiga kartu mode langsung aktif dan banner menjelaskan bahwa gender & panjang rambut dideteksi otomatis dari foto.
 
 #### Langkah 3 — Upload Your Photo
 **Tujuan:** memperoleh foto yang layak dianalisis.
@@ -193,32 +197,34 @@ Perilaku sistem:
 
 Aksi pengguna: mengunggah foto → tombol **Continue** aktif bila foto valid → lanjut ke langkah 4.
 
-#### Langkah 4 — Personalize Your Hairstyle
-**Tujuan:** melengkapi informasi tambahan sebagai dasar pencocokan.
+#### Langkah 4 — Personalize Your Hairstyle (opsional)
+**Tujuan:** melengkapi informasi tambahan sebagai dasar pencocokan. Langkah ini **opsional**—analisis berjalan otomatis setelah foto siap dan dapat diubah kapan saja lewat **Ubah preferensi**.
 
 | Informasi | Pilihan | Wajib |
 |---|---|---|
-| **Hair Type** | Straight, Wavy, Curly | Ya |
-| **Hair Length** | Short, Medium, Long | Ya |
-| **Occasion** | Daily, Work, Party, Wedding, Dinner | Ya |
-| **Style Preference** | Natural, Elegant, Glamorous, Casual | Ya |
+| **Hair Type** | Straight, Wavy, Curly | Tidak (netral 0,6) |
+| **Hair Length** | Short, Medium, Long | Tidak (default: panjang rambut terdeteksi otomatis; bila dipilih berlaku ketat) |
+| **Occasion** | Daily, Work, Party, Wedding, Dinner | Tidak (netral 0,6) |
+| **Style Preference** | Natural, Elegant, Glamorous, Casual | Tidak (netral 0,6) |
 
 Perilaku sistem:
-- semua field wajib diisi sebelum analisis dapat diproses;
-- jika ada field yang belum diisi, sistem menandai kolom tersebut dan menampilkan pesan "Lengkapi informasi berikut";
-- tombol **Analyze My Style** mengirimkan foto, jenis analisis, dan preferensi ke backend.
+- tidak ada field gender; gender dan panjang rambut berasal dari deteksi otomatis foto (dapat dikoreksi di langkah 5);
+- preferensi yang kosong diberi skor netral 0,6 sehingga tidak mengeliminasi gaya;
+- memilih **Hair Length** bersifat ketat: hanya hairstyle dengan tag panjang tersebut yang boleh tampil (termasuk alternatif terdekat);
+- mengubah preferensi langsung menghitung ulang rekomendasi tanpa mengunggah ulang foto.
 
-Aksi pengguna: mengisi preferensi → menekan **Analyze My Style** → lanjut ke langkah 5.
+Aksi pengguna: (opsional) mengisi preferensi → menyimpan → rekomendasi dihitung ulang.
 
 #### Langkah 5 — AI Photo Analysis
 **Tujuan:** menganalisis foto dan memilih rekomendasi.
 
 Proses analisis:
-1. AI membaca elemen visual outfit dan/atau makeup pada foto.
-2. AI mengidentifikasi warna dominan dan karakteristik gaya yang terlihat (gaya berpakaian, gaya makeup).
-3. AI mencocokkan hasil analisis dengan informasi rambut dan preferensi pengguna.
-4. AI memilih **tiga hairstyle** yang paling relevan dari katalog gaya rambut.
-5. AI memberikan alasan untuk setiap rekomendasi.
+1. AI mendeteksi **profil rambut otomatis** dari foto: gender (Pria/Wanita) dan panjang rambut (Short/Medium/Long) memakai BlazeFace, MobileNet, dan heuristik piksel; hasil beserta keyakinan & sumbernya ditampilkan dan dapat dikoreksi manual.
+2. AI membaca elemen visual outfit dan/atau makeup pada foto.
+3. AI mengidentifikasi warna dominan dan karakteristik gaya yang terlihat (gaya berpakaian, gaya makeup).
+4. AI mencocokkan hasil analisis dengan profil rambut dan preferensi pengguna secara **ketat** (gender dan panjang rambut tidak boleh dilanggar).
+5. AI memilih **tiga hairstyle** yang paling relevan dari katalog gaya rambut.
+6. AI memberikan alasan untuk setiap rekomendasi.
 
 Tampilan selama proses: indikator progres bertahap (Mengunggah foto → Menganalisis foto → Menyusun rekomendasi) beserta estimasi waktu.
 
@@ -240,7 +246,9 @@ Setiap kartu rekomendasi berisi:
 
 Perilaku sistem:
 - rekomendasi diurutkan berdasarkan skor kecocokan tertinggi;
+- rekomendasi mematuhi aturan ketat: pengguna pria hanya menerima hairstyle pria, pengguna wanita hanya hairstyle wanita, dan panjang rambut tidak berubah (lihat Bagian 8.3); badge **Profil: …** menampilkan profil hasil deteksi/koreksi;
 - bila tidak ada hairstyle yang cocok dengan seluruh preferensi, sistem tetap menampilkan tiga **alternatif terdekat** dan menjelaskan keterbatasan rekomendasi tersebut (lihat Bagian 6.3 dan 8.5);
+- **Hasil Akhir (Virtual Try-On otomatis):** setelah rekomendasi tampil, sistem membuka modal **Hasil Akhir** untuk rekomendasi teratas dan—bila API key AI editor gambar tersimpan serta opsi otomatis aktif (default)—langsung mengubah rambut di foto pengguna sesuai rekomendasi tanpa klik tambahan. Tanpa API key, modal tetap terbuka berisi pengaturan + info (mode manual *Salin Prompt*). Mode demo dan foto tanpa data unggahan nyata tidak memicu panggilan API;
 - tersedia tombol **Try Another Style** dan **Back to Home** (lihat langkah 10).
 
 Aksi pengguna: memilih salah satu rekomendasi → menekan **View Details** → lanjut ke langkah 7.
@@ -323,12 +331,14 @@ Proses selesai.
 |---|---|---|---|---|
 | **BR-01** | Foto tidak valid | Format tidak didukung, ukuran > 10 MB, resolusi < 512×512 px, file rusak, atau bukan gambar | Menampilkan pesan kesalahan spesifik (mis. "Ukuran foto melebihi 10 MB") | Mengunggah foto baru |
 | **BR-02** | Foto kurang jelas | AI mendeteksi foto buram, gelap, terlalu ramai, atau confidence rendah | Menampilkan peringatan dan saran foto yang lebih jelas; pengguna dapat mengunggah ulang **atau** melanjutkan lalu mengoreksi hasil pembacaan AI secara manual | Mengunggah ulang atau mengoreksi hasil analisis |
-| **BR-03** | Informasi rambut/preferensi belum lengkap | Ada field wajib yang kosong saat tombol Analyze My Style ditekan | Menandai kolom yang belum diisi; tombol tidak memproses data sebelum informasi wajib dilengkapi | Melengkapi field yang ditandai |
+| **BR-03** | Preferensi tambahan belum diisi (opsional) | Pengguna tidak mengisi sebagian/seluruh field Hair Type, Hair Length, Occasion, Style Preference | Tidak mengeliminasi gaya; faktor yang kosong diberi skor netral 0,6 dan tidak menyebut alasan yang tidak sesuai | Mengisi preferensi bila ingin mempersempit hasil |
 | **BR-04** | Objek tidak terdeteksi | AI tidak menemukan outfit/makeup/wajah pada foto | Menampilkan pesan bahwa objek tidak terdeteksi beserta tombol **Try Again** / ganti foto | Mencoba lagi atau mengunggah foto lain |
 | **BR-05** | Analisis AI gagal | Timeout, error layanan AI, atau gangguan jaringan | Menampilkan pesan kegagalan dan tombol **Try Again** tanpa perlu mengunggah ulang | Menekan Try Again |
 | **BR-06** | Tidak ada hairstyle yang cocok seluruh preferensi | Tidak ada kandidat yang lolos seluruh filter kelayakan, atau skor tertinggi di bawah ambang batas | Menampilkan tiga **alternatif terdekat**, label "Alternatif Terdekat", dan penjelasan keterbatasan rekomendasi | Memilih alternatif atau mengubah preferensi (Try Another Style) |
 | **BR-07** | Katalog tidak mencukupi | Kandidat layak < 3 | Menampilkan kandidat yang tersedia dan menjelaskan keterbatasannya | Memilih yang tersedia atau mengubah preferensi |
 | **BR-08** | Foto terlalu banyak orang | Terdeteksi lebih dari satu orang pada foto | Menampilkan peringatan agar menggunakan foto dengan satu orang; pengguna dapat melanjutkan atau mengganti foto | Mengganti foto atau melanjutkan |
+| **BR-09** | Profil rambut (gender/panjang) tidak dapat dideteksi atau salah deteksi | Foto tidak memuat wajah yang jelas (`faceBox` tidak ada) atau hasil heuristik tidak yakin | Tidak mengarang panjang rambut (nilai kosong → aturan panjang memakai klausa "pertahankan panjang saat ini"); gender memakai hasil terbaik/ default Wanita bila tak ada sinyal; kartu Profil menampilkan keyakinan & sumber dan tombol koreksi manual Wanita/Pria + Short/Medium/Long | Mengoreksi profil secara manual di halaman *Koreksi Hasil Analisis AI* |
+| **BR-10** | Virtual Try-On otomatis gagal / tanpa API key | API key belum diisi, permintaan AI editor gambar gagal, atau pengguna mematikan opsi otomatis | Tanpa API key: modal **Hasil Akhir** tetap terbuka dengan form pengaturan + mode manual, 0 panggilan API. Gagal: pesan galat berbahasa Indonesia, hasil sebelumnya tetap tampil, dapat mencoba ulang atau mode manual | Mengisi API key / menekan Edit Rambut Sekarang / mematikan mode otomatis |
 
 ---
 
@@ -365,6 +375,7 @@ Proses selesai.
 | 10. Finish / Try Another Style | FR-100 s.d. FR-103 |
 | Percabangan BR-01 s.d. BR-08 | FR-110 s.d. FR-116 |
 | Panel Admin & Analytics | FR-120 s.d. FR-126 |
+| Deteksi profil rambut & Virtual Try-On | FR-130 s.d. FR-136 |
 
 ---
 
@@ -387,7 +398,7 @@ Prioritas menggunakan MoSCoW: **M** = Must, **S** = Should, **C** = Could. Selur
 
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
-| FR-10 | Menampilkan tiga pilihan jenis analisis: **Match My Outfit**, **Match My Makeup**, **Match My Complete Look**, masing-masing dengan deskripsi singkat dan tombol pilih. | M |
+| FR-10 | Menampilkan tiga pilihan jenis analisis: **Match My Outfit**, **Match My Makeup**, **Match My Complete Look**, masing-masing dengan deskripsi singkat dan tombol pilih; ketiganya langsung aktif tanpa memilih gender. | M |
 | FR-11 | Menyimpan pilihan pengguna sebagai `analysis_type` (`outfit` / `makeup` / `complete`) selama sesi analisis. | M |
 | FR-12 | Menampilkan kebutuhan foto sesuai pilihan (mis. Complete Look: 1 foto atau 2 foto terpisah) sebelum pengguna melanjutkan. | M |
 | FR-13 | Pengguna dapat kembali ke Homepage atau mengganti pilihan sebelum melanjutkan ke Upload. | M |
@@ -412,9 +423,9 @@ Prioritas menggunakan MoSCoW: **M** = Must, **S** = Should, **C** = Could. Selur
 
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
-| FR-30 | Menampilkan form dengan empat field wajib: **Hair Type** (Straight, Wavy, Curly), **Hair Length** (Short, Medium, Long), **Occasion** (Daily, Work, Party, Wedding, Dinner), **Style Preference** (Natural, Elegant, Glamorous, Casual). | M |
+| FR-30 | Menampilkan form opsional dengan empat field tanpa gender: **Hair Type** (Straight, Wavy, Curly), **Hair Length** (Short, Medium, Long), **Occasion** (Daily, Work, Party, Wedding, Dinner), **Style Preference** (Natural, Elegant, Glamorous, Casual). | M |
 | FR-31 | Setiap field berupa pilihan tunggal (radio card / segmented control) dengan ikon atau deskripsi singkat. | S |
-| FR-32 | Validasi field wajib: bila ada yang kosong saat **Analyze My Style** ditekan, tandai kolom tersebut, tampilkan pesan, dan jangan kirim data ke backend (BR-03). | M |
+| FR-32 | Preferensi bersifat opsional: field yang kosong diberi skor netral 0,6 dan tidak mengeliminasi gaya (BR-03); Hair Length yang dipilih berlaku ketat dan menimpa panjang rambut terdeteksi. | M |
 | FR-33 | Tombol **Analyze My Style** mengirim `analysis_type`, foto, dan preferensi ke backend, lalu mengarahkan ke layar AI Photo Analysis (S-05). | M |
 | FR-34 | Preferensi terakhir disimpan sementara di sesi/browser agar dapat dipakai ulang saat **Try Another Style**. | S |
 | FR-35 | Pengguna dapat kembali ke layar Upload untuk mengganti foto tanpa kehilangan preferensi yang sudah diisi. | S |
@@ -432,7 +443,7 @@ Prioritas menggunakan MoSCoW: **M** = Must, **S** = Should, **C** = Could. Selur
 | FR-46 | Memilih **tepat tiga hairstyle** paling relevan dari katalog dan menyusun alasan kecocokan untuk masing-masing (minimal 2 poin). | M |
 | FR-47 | Waktu proses total ≤ 30 detik (P90) untuk seluruh jenis analisis. | M |
 | FR-48 | Menampilkan ringkasan hasil analisis AI kepada pengguna (warna dominan, gaya outfit/makeup, confidence) sebelum/bersamaan dengan rekomendasi. | M |
-| FR-49 | **Koreksi manual**: pengguna dapat mengubah hasil pembacaan AI—warna dominan (tambah/hapus/ubah), gaya outfit, gaya makeup, dan kecocokan atribut—lalu menekan **Apply Changes** untuk menghitung ulang rekomendasi. Nilai yang dikoreksi memiliki prioritas di atas nilai AI. | M |
+| FR-49 | **Koreksi manual**: pengguna dapat mengubah hasil pembacaan AI—profil rambut (gender & panjang), warna dominan (tambah/hapus/ubah), gaya outfit, gaya makeup, dan kecocokan atribut—lalu menekan **Apply Changes** untuk menghitung ulang rekomendasi. Nilai yang dikoreksi memiliki prioritas di atas nilai AI. | M |
 | FR-50 | Jika AI gagal menganalisis (timeout/error), tampilkan pesan kesalahan yang jelas dan tombol **Try Again** tanpa perlu mengunggah ulang foto (BR-05). | M |
 | FR-51 | Jika tidak ada hairstyle yang cocok dengan seluruh preferensi atau kandidat layak < 3, tampilkan tiga alternatif terdekat dengan label dan penjelasan keterbatasan (BR-06, BR-07). | M |
 
@@ -515,6 +526,18 @@ Prioritas menggunakan MoSCoW: **M** = Must, **S** = Should, **C** = Could. Selur
 | FR-125 | Dashboard ringkas: jumlah analisis per jenis, hairstyle terpopuler, CTR produk, rasio Save Style, tingkat kepuasan. | S |
 | FR-126 | Event analytics untuk funnel: Homepage → Choose Your Style → Upload → Personalize → Analyze → Recommendation → Details → Tutorial → View Dyson Product → Save Style. | M |
 
+### 7.13 Deteksi Profil Rambut & Virtual Try-On Otomatis
+
+| ID | Kebutuhan | Prioritas |
+|---|---|---|
+| FR-130 | Mendeteksi otomatis **gender** (Pria/Wanita), **panjang rambut** (Short/Medium/Long), keyakinan, dan sumber sinyal dari foto memakai BlazeFace (kotak wajah), MobileNet (label pakaian/aksesori sebagai sinyal lemah), dan heuristik piksel (kekuatan riasan, rona hangat, kerapatan rambut di samping wajah, ekstensi piksel); tanpa kotak wajah panjang rambut dibiarkan kosong (BR-09). | M |
+| FR-131 | Menyediakan **koreksi manual** gender & panjang rambut di kartu *Profil Rambut Terdeteksi Otomatis*; koreksi menggantikan nilai AI untuk rekomendasi, badge hasil, dan Virtual Try-On. | M |
+| FR-132 | **Aturan gender ketat**: pengguna pria hanya menerima hairstyle pria dan pengguna wanita hanya hairstyle wanita (termasuk alternatif terdekat); pria & wanita tidak pernah dicampur. Pengguna pria tidak memiliki kartu/analisis makeup dan mode Match My Makeup diarahkan ke mode lain. | M |
+| FR-133 | **Aturan panjang rambut ketat**: panjang terdeteksi/koreksi/dipilih hanya menampilkan hairstyle dengan tag panjang tersebut; rambut panjang tidak pernah direkomendasikan/diubah menjadi pendek dan sebaliknya. | M |
+| FR-134 | Virtual Try-On menolak hairstyle lawan jenis (dialihkan ke rekomendasi sejenis / toast) dan menyertakan `GENDER_CLAUSE` + `LENGTH_CLAUSE` di akhir prompt untuk setiap gaya. | M |
+| FR-135 | **Hasil akhir otomatis**: setelah foto unggahan nyata dianalisis dan rute hasil tampil, modal **Hasil Akhir** terbuka untuk rekomendasi teratas dan langsung memanggil AI editor gambar bila API key tersimpan serta opsi otomatis aktif (default); tanpa API key modal tetap terbuka dengan form pengaturan + info; mode demo tidak memicu API; opsi otomatis dapat dimatikan dan tersimpan di `localStorage`. | M |
+| FR-136 | Modal **Hasil Akhir** menampilkan info profil/panjang, chip 3 rekomendasi untuk mengganti gaya & mengedit ulang otomatis, tombol **Edit Rambut Sekarang**, **Unduh Hasil**, dan mode manual. | M |
+
 ---
 
 ## 8. Aturan Bisnis & Logika Rekomendasi
@@ -525,7 +548,8 @@ Prioritas menggunakan MoSCoW: **M** = Must, **S** = Should, **C** = Could. Selur
 | **Outfit** | Analisis foto (atau koreksi manual) | Kecocokan palet warna & gaya berpakaian dengan karakteristik hairstyle. |
 | **Makeup** | Analisis foto (atau koreksi manual) | Kecocokan gaya & warna makeup dengan karakteristik hairstyle. |
 | **Hair Type** | Input pengguna | Straight, Wavy, Curly. |
-| **Hair Length** | Input pengguna | Short, Medium, Long. |
+| **Hair Length** | Deteksi otomatis foto / koreksi manual / input pengguna | Short, Medium, Long. Default dari profil terdeteksi; pilihan di Ubah preferensi menimpa dan berlaku ketat. |
+| **Gender** | Deteksi otomatis foto / koreksi manual (bukan input wajib) | Pria, Wanita. Menentukan katalog hairstyle & klausa gender try-on; bukan faktor skor. |
 | **Occasion** | Input pengguna | Daily, Work, Party, Wedding, Dinner. |
 | **Style Preference** | Input pengguna | Natural, Elegant, Glamorous, Casual. |
 
@@ -546,9 +570,12 @@ Skor akhir = Σ (skor faktor × bobot), dinormalisasi ke 0–100%.
 
 ### 8.3 Filter Kelayakan (Hard Filter)
 Hairstyle dieliminasi dari kandidat bila:
-- **Hair Length tidak memenuhi** panjang minimum hairstyle (mis. hairstyle kepang panjang untuk rambut Short), kecuali diberi tag "memerlukan extension" dan pengguna tidak memilih opsi tersebut;
+- **Gender tidak sesuai** dengan profil pengguna (Pria hanya 10 hairstyle pria; Wanita hanya 40 hairstyle wanita; berlaku juga pada alternatif terdekat — pria & wanita tidak pernah dicampur);
+- **Hair Length tidak sesuai** dengan panjang rambut efektif (panjang terdeteksi otomatis, hasil koreksi manual, atau pilihan di Ubah preferensi): hanya hairstyle yang mendukung panjang tersebut yang boleh tampil, termasuk pada alternatif terdekat. Rambut panjang tidak pernah diubah menjadi pendek dan sebaliknya;
 - **Hair Type tidak kompatibel** dengan tag hairstyle (mis. hairstyle "defined curls" hanya untuk Curly; "sleek straight" untuk Straight/Wavy);
 - status hairstyle **nonaktif** di katalog.
+
+**Aturan pada Virtual Try-On:** gaya yang ditawarkan mengikuti profil gender & panjang yang sama. `openTryOn` menolak hairstyle lawan jenis, dan prompt memuat `GENDER_CLAUSE` (mis. *"The person is a man: use a men's haircut only and never a women's hairstyle."*) serta `LENGTH_CLAUSE` (short/medium/long dipertahankan; *"Preserve the person's current hair length…"* bila panjang belum diketahui).
 
 ### 8.4 Contoh Aturan Penilaian
 | Faktor | Contoh Aturan |
@@ -630,6 +657,7 @@ Pengguna → Upload Foto (frontend, kompresi)
 | `analysis_session` | id, created_at, analysis_type (outfit/makeup/complete), preferences (JSON: hair_type, hair_length, occasion, style_preference), status, expires_at |
 | `uploaded_photo` | id, session_id, category (outfit/makeup/complete), storage_key, mime, size, quality_flags[], expires_at |
 | `ai_analysis_result` | id, session_id, factor (outfit/makeup), attributes (JSON: dominant_colors[], style, details), confidence, source (ai/user), edited_at |
+| `hair_profile` | gender, gender_confidence, gender_source, hair_length, hair_length_confidence, hair_length_source, hair_ext, signals, auto{gender, hair_length} — disimpan di state/sesi, dapat dikoreksi manual |
 | `hairstyle` | id, name, slug, description, image_url, supported_analysis_types[], outfit_tags[], makeup_tags[], hair_types[], hair_lengths[], occasions[], style_preferences[], difficulty, duration_minutes, is_active |
 | `hairstyle_reason_template` | id, hairstyle_id, factor, condition (JSON), template_text |
 | `styling_guide` | id, hairstyle_id, device_id, steps[] (order, instruction, duration), tips[] |
@@ -670,11 +698,11 @@ Pengguna → Upload Foto (frontend, kompresi)
 | Layar | Elemen Kunci | Aksi Utama |
 |---|---|---|
 | S-01 Homepage | Hero, 3 langkah cara kerja, 3 kartu contoh rekomendasi, FAQ singkat, footer privasi | Get Started |
-| S-02 Choose Your Style | 3 kartu pilihan analisis dengan ikon & deskripsi | Pilih jenis analisis → lanjut |
-| S-03 Upload Your Photo | Panduan foto, area unggah (drag & drop/kamera), pratinjau, status validasi | Continue |
-| S-04 Personalize Your Hairstyle | 4 grup pilihan (Hair Type, Hair Length, Occasion, Style Preference), error inline | Analyze My Style |
-| S-05 AI Photo Analysis | Stepper progres; state error + Try Again; panel ringkasan hasil AI yang dapat diedit (warna, gaya, confidence) + Apply Changes | Try Again / Apply Changes / lanjut |
-| S-06 Hairstyle Recommendation | 3 kartu (nomor, gambar, nama, skor, alasan, View Details), kotak penjelasan alternatif terdekat | View Details / Try Another Style |
+| S-02 Choose Your Style | 3 kartu pilihan analisis dengan ikon & deskripsi (tanpa pemilih Wanita/Pria), banner deteksi otomatis | Pilih jenis analisis → lanjut |
+| S-03 Upload Your Photo | Panduan foto, area unggah (drag & drop/kamera), pratinjau, status validasi; analisis otomatis setelah foto siap | Continue |
+| S-04 Personalize Your Hairstyle (opsional) | 4 grup pilihan tanpa gender (Hair Type, Hair Length, Occasion, Style Preference), hint panjang terdeteksi | Simpan preferensi |
+| S-05 AI Photo Analysis | Stepper progres; state error + Try Again; kartu Profil Rambut Terdeteksi Otomatis (koreksi gender & panjang) + panel ringkasan hasil AI yang dapat diedit (warna, gaya, confidence) + Apply Changes | Try Again / Apply Changes / lanjut |
+| S-06 Hairstyle Recommendation | 3 kartu (nomor, gambar, nama, skor, alasan, badge Profil, View Details), catatan aturan ketat, kotak alternatif terdekat; modal **Hasil Akhir** Virtual Try-On terbuka otomatis setelah upload | View Details / Try Another Style / Edit Rambut Sekarang |
 | S-07 Hairstyle Details | Gambar, nama, deskripsi, alasan, produk Dyson, tombol tutorial | View Styling Tutorial / Save Style |
 | S-08 Dyson Styling Tutorial | Produk, aksesori, langkah bernomor, tips, disclaimer | View Dyson Product / Save Style |
 | S-09 My Favorites | Daftar favorit tersimpan, kosong-state | Buka detail / hapus |
@@ -717,6 +745,8 @@ Loading, empty (mis. belum ada favorit), error validasi, error jaringan, error A
 | AC-10 | Save Style menyimpan hairstyle, gambar, produk Dyson, dan panduan styling ke `localStorage`; favorit tetap ada setelah browser dibuka ulang; tidak ada data pribadi yang tersimpan. | 9 |
 | AC-11 | Try Another Style membuka Choose Your Style dengan preferensi sebelumnya sebagai default dan tanpa memakai ulang foto sebelumnya; Back to Home membuka Homepage. | 10 |
 | AC-12 | Foto pengguna terhapus otomatis ≤ 24 jam; seluruh layar lolos audit aksesibilitas dasar (WCAG 2.1 AA) dan tampil baik pada viewport 375 px, 768 px, dan 1440 px. | Non-fungsional |
+| AC-13 | Choose Your Style & Ubah preferensi tidak memiliki pemilih gender; mengunggah foto pria/wanita tanpa memilih gender menghasilkan profil yang benar (dapat dikoreksi manual), 3 rekomendasi sejenis (pria hanya pria, wanita hanya wanita), dan panjang rambut terdeteksi dipertahankan ketat di rekomendasi. | 2 → 5 → 6 |
+| AC-14 | Setelah foto unggahan nyata dianalisis, modal **Hasil Akhir** terbuka sendiri dan—bila API key tersimpan serta opsi otomatis aktif—rambut di foto langsung diubah sesuai rekomendasi teratas tanpa klik tambahan; prompt memuat klausa gender & panjang; pengguna pria tidak pernah mendapat prompt/gaya rambut wanita; tanpa API key tidak ada panggilan API. | 6 |
 
 ---
 
@@ -728,6 +758,7 @@ Loading, empty (mis. belum ada favorit), error validasi, error jaringan, error A
 | Waktu proses AI melebihi target | Pengguna meninggalkan halaman | Queue & paralelisasi, kompresi di klien, timeout + retry, indikator progres bertahap. |
 | Kekhawatiran privasi pengguna | Rendahnya adopsi | Consent eksplisit, penjelasan privasi ringkas, TTL foto ≤ 24 jam, tidak ada data pribadi di localStorage. |
 | Bias model AI (warna kulit, jenis rambut tertentu) | Ketidakadilan & reputasi | Uji coba lintas kelompok pengguna, evaluasi berkala, koreksi aturan, human review sampel. |
+| Deteksi otomatis gender/panjang rambut keliru pada sebagian foto | Rekomendasi & try-on tidak sesuai | Kartu Profil menampilkan keyakinan & sumber sinyal, tombol koreksi manual (gender & panjang), aturan tidak mengarang panjang bila wajah tidak terdeteksi; kalibrasi 29 foto referensi (gender 28/29 benar). |
 | Katalog terbatas sehingga sering muncul "Alternatif Terdekat" | Kepercayaan menurun | Katalog awal ≥ 30 hairstyle yang mencakup seluruh kombinasi hair type × hair length × occasion; evaluasi cakupan katalog berkala. |
 | Rekomendasi produk terasa terlalu "menjual" | Kepercayaan menurun | Rekomendasi berbasis kebutuhan nyata, tampilkan alasan & disclaimer, hindari klaim berlebihan. |
 | Data favorit hilang (pengguna menghapus data browser / ganti perangkat) | Pengalaman pengguna | Jelaskan bahwa favorit tersimpan di browser perangkat ini; sinkronisasi akun masuk roadmap fase berikutnya. |

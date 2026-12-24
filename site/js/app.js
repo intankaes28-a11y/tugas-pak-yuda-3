@@ -130,10 +130,15 @@
   }
 
   /* ================= State ================= */
+  const blankProfile = () => ({
+    gender: '', genderConfidence: 0, genderSource: '', hairLength: '', hairLengthConfidence: 0, hairLengthSource: '',
+    auto: { gender: '', hairLength: '' }, signals: [], faces: 0, slot: ''
+  });
   const freshState = () => ({
     analysisType: null,
     completeMode: 'single',
     prefs: { gender: '', hairType: '', hairLength: '', occasion: '', stylePreference: '' },
+    hairProfile: blankProfile(),
     analysis: null, rawAnalysis: null, recommendations: null,
     currentHairstyle: null, feedback: {}, edited: false, analyzingError: null, catalogFilter: '', catalogGender: ''
   });
@@ -142,9 +147,25 @@
     const s = readSession(KEYS.sess, null);
     if (s && typeof s === 'object') state = Object.assign(freshState(), s);
     state.prefs = Object.assign({ gender: '', hairType: '', hairLength: '', occasion: '', stylePreference: '' }, state.prefs || {});
-    if (state.prefs.gender !== 'male' && state.prefs.gender !== 'female') state.prefs.gender = ''; // gender wajib dipilih eksplisit di UI (mesin tetap default wanita bila kosong)
+    state.hairProfile = Object.assign(blankProfile(), state.hairProfile || {});
+    state.hairProfile.auto = Object.assign({ gender: '', hairLength: '' }, state.hairProfile.auto || {});
+    // Gender tidak lagi dipilih pengguna: dipakai hasil deteksi otomatis (state.hairProfile).
+    state.prefs.gender = '';
   })();
   function persist() { writeSession(KEYS.sess, state); }
+
+  /* Profil rambut efektif: hasil deteksi otomatis + koreksi manual (bila ada).
+     Preferensi Hair Length yang dipilih eksplisit di halaman Personalize mengalahkan panjang terdeteksi. */
+  function effectiveGender() {
+    const hp = state.hairProfile || {};
+    return hp.gender === 'male' ? 'male' : 'female';
+  }
+  function effectiveHairLength() {
+    return state.prefs.hairLength || (state.hairProfile && state.hairProfile.hairLength) || '';
+  }
+  function effectivePrefs() {
+    return Object.assign({}, state.prefs, { gender: effectiveGender(), hairLength: effectiveHairLength() });
+  }
 
   /* uploads disimpan di memori (tidak pernah dikirim ke server pada demo ini) */
   let uploads = {};
@@ -153,6 +174,7 @@
   let busyAnalyzing = false;
   let autoTimer = null;
   let tryon = null; // state modal Virtual Try-On (foto tidak disimpan; hanya di memori)
+  let lastAutoTryonSig = null; // mencegah try-on otomatis terbuka ulang untuk hasil yang sama
 
   /* Setelah foto (unggah / kamera) siap, analisis berjalan otomatis dan rekomendasi langsung tampil. */
   const AUTO_ANALYZE_DELAY = 700;
@@ -208,9 +230,9 @@
     const map = {
       outfit: { title: 'Foto Outfit', desc: 'Unggah foto pakaian atau foto diri yang memperlihatkan outfit Anda.', hint: 'Contoh: flat lay pakaian, foto di manekin, atau OOTD.' },
       makeup: { title: 'Foto Makeup', desc: 'Unggah foto wajah dengan makeup atau foto referensi makeup.', hint: 'Pastikan wajah terlihat jelas dan pencahayaan cukup.' },
-      combined: { title: 'Foto Complete Look', desc: state.prefs.gender === 'male' ? 'Unggah satu foto yang memperlihatkan outfit dan penampilan Anda (tanpa analisis makeup).' : 'Unggah satu foto yang memperlihatkan outfit dan makeup sekaligus.', hint: 'Contoh: foto OOTD setengah badan atau seluruh badan.' }
+      combined: { title: 'Foto Complete Look', desc: 'Unggah satu foto yang memperlihatkan outfit dan penampilan Anda sekaligus (makeup hanya dianalisis untuk pengguna wanita; pria fokus pada outfit).', hint: 'Contoh: foto OOTD setengah badan atau seluruh badan.' }
     };
-    if (t === 'complete' && state.completeMode === 'separate' && state.prefs.gender !== 'male') return ['outfit', 'makeup'].map((k) => ({ key: k, ...map[k] }));
+    if (t === 'complete' && state.completeMode === 'separate') return ['outfit', 'makeup'].map((k) => ({ key: k, ...map[k] }));
     return [{ key: t === 'complete' ? 'combined' : t, ...map[t === 'complete' ? 'combined' : t] }];
   }
   function slotKeys() { return slotMeta().map((s) => s.key); }
@@ -518,17 +540,30 @@
     return u.imageData;
   }
 
+  /* Deteksi otomatis gender & panjang rambut dari foto utama (utamakan foto yang memuat wajah). */
+  function detectProfileFromUploads() {
+    const order = ['combined', 'makeup', 'outfit'];
+    for (let i = 0; i < order.length; i++) {
+      const u = uploads[order[i]];
+      if (u && u.imageData && u.imageData.data) {
+        const p = Engine.detectHairProfile(u.imageData, u.ai || null);
+        return Object.assign(blankProfile(), p, { slot: order[i], auto: { gender: p.gender, hairLength: p.hairLength } });
+      }
+    }
+    return blankProfile();
+  }
+
   function computeAnalysis() {
     const t = state.analysisType;
     const a = { outfit: null, makeup: null };
     const aiOf = (key) => (uploads[key] && uploads[key].ai) ? uploads[key].ai : null;
-    const g = state.prefs.gender === 'male' ? 'male' : 'female';
+    const g = effectiveGender();
     if (t === 'outfit') { a.outfit = Engine.analyzeOutfit(imgOf('outfit'), aiOf('outfit'), g); }
     else if (t === 'makeup') { a.makeup = Engine.analyzeMakeup(imgOf('makeup'), aiOf('makeup')); }
     else if (t === 'complete') {
-      if (state.completeMode === 'separate' && g !== 'male') {
-        a.outfit = Engine.analyzeOutfit(imgOf('outfit'), aiOf('outfit'), g);
-        a.makeup = g === 'male' ? null : Engine.analyzeMakeup(imgOf('makeup'), aiOf('makeup'));
+      if (state.completeMode === 'separate') {
+        if (uploads.outfit && uploads.outfit.imageData) a.outfit = Engine.analyzeOutfit(imgOf('outfit'), aiOf('outfit'), g);
+        if (g !== 'male' && uploads.makeup && uploads.makeup.imageData) a.makeup = Engine.analyzeMakeup(imgOf('makeup'), aiOf('makeup'));
       } else {
         const img = imgOf('combined');
         const ai = aiOf('combined');
@@ -545,7 +580,7 @@
     state.recommendations = Engine.recommend({
       analysisType: state.analysisType,
       analysis: state.analysis,
-      prefs: state.prefs,
+      prefs: effectivePrefs(),
       catalog: catalogForEngine(),
       config
     });
@@ -568,13 +603,17 @@
     persist();
     try {
       setAnalysisDom(0, 22, 'Mengunggah foto…'); await sleep(650);
-      setAnalysisDom(1, 58, 'Menganalisis elemen visual foto…'); await sleep(800);
+      setAnalysisDom(1, 58, 'Mendeteksi profil rambut & menganalisis foto…'); await sleep(800);
+      // Deteksi otomatis gender & panjang rambut (tanpa memilih Wanita/Pria lebih dulu)
+      state.hairProfile = detectProfileFromUploads();
+      track('hair_profile_detected', { gender: state.hairProfile.gender, hairLength: state.hairProfile.hairLength, source: state.hairProfile.genderSource });
       const analysis = computeAnalysis(); // dapat melempar error
-      setAnalysisDom(2, 86, 'Menyusun rekomendasi…'); await sleep(650);
+      setAnalysisDom(2, 86, 'Menyusun rekomendasi & menyiapkan hasil try-on…'); await sleep(650);
       state.rawAnalysis = clone(analysis);
       state.analysis = clone(analysis);
       state.recommendations = null;
       state.edited = false;
+      lastAutoTryonSig = null;
       // Langsung susun rekomendasi (preferensi opsional; bila kosong dipakai penilaian netral)
       recompute();
       track('analysis_completed', { type: state.analysisType });
@@ -643,7 +682,7 @@
 
   function afterRender(r) {
     if (r.name === 'home') track('home_view');
-    if (r.name === 'results') track('results_view');
+    if (r.name === 'results') { track('results_view'); maybeAutoTryon(); }
     if (r.name === 'analyzing' && !state.analyzingError && !busyAnalyzing) {
       // mulai analisis setelah panel tampil
       setTimeout(runAnalysis, 80);
@@ -824,40 +863,24 @@
       { key: 'makeup', ico: 'ico-makeup', icon: I.brush, need: ['1 foto wajah bermakeup atau referensi makeup', 'Cocok jika Anda ingin menonjolkan makeup'] },
       { key: 'complete', ico: 'ico-complete', icon: I.spark, need: ['1 foto lengkap atau 2 foto terpisah', 'Rekomendasi paling menyeluruh'] }
     ];
-    const genderChosen = state.prefs.gender === 'female' || state.prefs.gender === 'male';
-    const male = state.prefs.gender === 'male';
     return `<div class="container view">
       <div class="flow-head">
         <div>
           <span class="kicker">Langkah 2 · Choose Your Style</span>
-          <h1>Pilih gender &amp; jenis analisis</h1>
-          <p>Pilih <b>Wanita</b> atau <b>Pria</b> terlebih dahulu—mesin memakai taksonomi outfit dan hairstyle yang berbeda untuk keduanya sehingga hasil lebih akurat dan tidak tercampur. Setelah foto diunggah atau diambil dengan kamera, rekomendasi gaya rambut langsung muncul.</p>
+          <h1>Pilih jenis analisis</h1>
+          <p>Tidak perlu memilih <b>Wanita</b> atau <b>Pria</b>—gender dan panjang rambut Anda dideteksi otomatis dari foto. Mesin memakai katalog yang sesuai: pengguna pria hanya menerima hairstyle pria, dan rambut panjang tidak akan diubah menjadi pendek (begitu pula sebaliknya). Setelah foto diunggah atau diambil dengan kamera, rekomendasi muncul dan rambut di foto Anda langsung diubah sesuai rekomendasi teratas.</p>
         </div>
       </div>
       ${stepsBar(0)}
-      <div class="panel card" style="margin-bottom:18px">
-        <div class="field-group opt-group" data-group="gender" style="margin:0">
-          <div class="field-label"><span class="num">1</span>Anda<small>Wajib dipilih — rekomendasi pria &amp; wanita tidak dicampur${genderChosen ? ' · bisa diubah kapan saja' : ' · pilih salah satu untuk melanjutkan'}</small></div>
-          <div class="opt-grid">
-            ${optsFor('gender').map((o) => `<button type="button" class="opt ${state.prefs.gender === o.value ? 'selected' : ''}" data-action="pick-gender" data-value="${o.value}" aria-pressed="${state.prefs.gender === o.value}">
-              <span class="opt-emoji" aria-hidden="true">${o.emoji}</span><span>${esc(o.label)}</span><span class="tick">${I.check}</span>
-            </button>`).join('')}
-          </div>
-        </div>
-      </div>
+      <div class="note-banner" role="note" style="margin-bottom:18px">${I.spark}<div><strong>Deteksi otomatis</strong>Gender (pria/wanita) dan panjang rambut (pendek/sedang/panjang) dikenali dari foto memakai MobileNet, BlazeFace, dan analisis piksel. Hasilnya dapat dikoreksi kapan saja di halaman <em>Koreksi Hasil Analisis AI</em>.</div></div>
       <div class="choice-grid">
-        ${modes.map((m) => {
-          const disabled = !genderChosen || (m.key === 'makeup' && male);
-          const need = m.key === 'complete' && male ? ['1 foto outfit atau foto diri', 'Fokus pada outfit — tanpa makeup'] : m.need;
-          const reason = !genderChosen ? 'Pilih Wanita atau Pria terlebih dahulu' : (m.key === 'makeup' && male ? 'Tidak tersedia untuk gaya pria — hairstyle pria tidak dicocokkan dengan makeup' : `Pilih &amp; unggah foto ${I.arrowRight}`);
-          return `<button class="choice-card" ${disabled ? 'disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"' : `data-action="choose-mode" data-mode="${m.key}"`}>
+        ${modes.map((m) => `<button class="choice-card" data-action="choose-mode" data-mode="${m.key}">
           <span class="mode-ico ${m.ico}">${m.icon}</span>
           <h3>${L.analysis[m.key].title}</h3>
           <p>${L.analysis[m.key].desc}</p>
-          <span class="need">${need.map((n) => `<span>${I.check} ${n}</span>`).join('')}</span>
-          <span class="go">${reason}</span>
-        </button>`;
-        }).join('')}
+          <span class="need">${m.need.map((n) => `<span>${I.check} ${n}</span>`).join('')}</span>
+          <span class="go">Pilih &amp; unggah foto ${I.arrowRight}</span>
+        </button>`).join('')}
       </div>
       <div class="action-bar"><a class="link-back" href="#/home">${I.arrowLeft} Kembali ke Homepage</a></div>
     </div>`;
@@ -905,24 +928,21 @@
       </div>`;
     };
 
-    const isMale = state.prefs.gender === 'male';
     return `<div class="container view">
       <div class="flow-head">
         <div>
           <span class="kicker">Langkah 2 · Upload Your Photo</span>
           <h1>Unggah atau ambil foto Anda</h1>
-          <p>${esc(L.analysis[type].title)} — ${type === 'outfit' ? 'gunakan foto outfit yang jelas.' : type === 'makeup' ? 'gunakan foto wajah bermakeup atau referensi makeup yang jelas.' : (isMale ? 'gunakan satu foto outfit yang jelas — untuk pria, analisis fokus pada outfit tanpa makeup.' : 'Anda dapat mengunggah satu foto lengkap atau dua foto terpisah.')} Begitu foto siap, rekomendasi gaya rambut langsung muncul.</p>
+          <p>${esc(L.analysis[type].title)} — ${type === 'outfit' ? 'gunakan foto outfit yang jelas.' : type === 'makeup' ? 'gunakan foto wajah bermakeup atau referensi makeup yang jelas.' : 'Anda dapat mengunggah satu foto lengkap atau dua foto terpisah (analisis makeup hanya untuk pengguna wanita; pria fokus pada outfit).'} Begitu foto siap, gender &amp; panjang rambut dideteksi otomatis, rekomendasi gaya rambut langsung muncul, dan rambut di foto Anda langsung diubah sesuai rekomendasi teratas.</p>
         </div>
-        <div>${badge(L.analysis[type].title + (isMale ? ' · Pria' : (state.prefs.gender === 'female' ? ' · Wanita' : '')), 'badge-blue', I.spark)}</div>
+        <div>${badge(L.analysis[type].title, 'badge-blue', I.spark)}</div>
       </div>
       ${stepsBar(1)}
       <div class="panel card">
-        ${type === 'complete' ? (isMale
-          ? `<div class="seg" role="tablist" aria-label="Mode unggah Complete Look"><button class="active" type="button" role="tab" aria-selected="true">Satu foto outfit (tanpa makeup)</button></div>`
-          : `<div class="seg" role="tablist" aria-label="Mode unggah Complete Look">
+        ${type === 'complete' ? `<div class="seg" role="tablist" aria-label="Mode unggah Complete Look">
           <button class="${state.completeMode !== 'separate' ? 'active' : ''}" data-action="set-complete-mode" data-mode="single" role="tab" aria-selected="${state.completeMode !== 'separate'}">Satu foto (outfit + makeup)</button>
           <button class="${state.completeMode === 'separate' ? 'active' : ''}" data-action="set-complete-mode" data-mode="separate" role="tab" aria-selected="${state.completeMode === 'separate'}">Dua foto terpisah</button>
-        </div>`) : ''}
+        </div>` : ''}
         <div class="upload-grid ${single ? 'single' : ''}">
           ${slots.map(renderSlot).join('')}
         </div>
@@ -933,7 +953,8 @@
             <li>Pastikan objek utama (outfit / wajah) memenuhi sebagian besar frame.</li>
             <li>Gunakan foto dengan satu orang saja dan latar belakang yang tidak terlalu ramai.</li>
             <li>Tanpa foto di galeri? Klik <strong>Ambil Foto dengan Kamera</strong> untuk memotret langsung dari webcam atau kamera perangkat Anda (izin kamera diperlukan).</li>
-            <li>Analisis memakai model AI <strong>TensorFlow.js: MobileNet</strong> (label pakaian → 21 gaya outfit) + profil warna dan <strong>BlazeFace</strong> (deteksi wajah), berjalan di browser Anda.</li>
+            <li>Analisis memakai model AI <strong>TensorFlow.js: MobileNet</strong> (label pakaian → 21 gaya outfit) + profil warna dan <strong>BlazeFace</strong> (deteksi wajah &amp; panjang rambut), berjalan di browser Anda.</li>
+            <li><strong>Gender dan panjang rambut dideteksi otomatis</strong> dari foto: pengguna pria hanya mendapat hairstyle pria, rambut panjang tidak diubah menjadi pendek dan sebaliknya.</li>
             <li>Foto diproses langsung di browser Anda dan tidak diunggah ke server.</li>
           </ul>
         </div>
@@ -952,30 +973,32 @@
 
   /* ================= View: Personalize (opsional) ================= */
   function viewPersonalize() {
+    const detLen = state.hairProfile && state.hairProfile.hairLength;
     const groups = [
-      { key: 'gender', label: 'Untuk', hint: 'Wajib dipilih — rekomendasi pria & wanita tidak dicampur' },
       { key: 'hairType', label: 'Hair Type', hint: 'Jenis tekstur rambut Anda' },
-      { key: 'hairLength', label: 'Hair Length', hint: 'Panjang rambut saat ini — rekomendasi hanya untuk panjang ini' },
+      { key: 'hairLength', label: 'Hair Length', hint: detLen ? `Kosongkan untuk memakai panjang rambut terdeteksi otomatis (${L.hairLength[detLen]})` : 'Panjang rambut saat ini — rekomendasi hanya untuk panjang ini' },
       { key: 'occasion', label: 'Occasion', hint: 'Acara yang akan Anda hadiri' },
       { key: 'stylePreference', label: 'Style Preference', hint: 'Gaya yang Anda sukai' }
     ];
     const type = state.analysisType;
     const hasResult = !!state.analysis;
+    const hp = state.hairProfile || {};
     return `<div class="container view">
       <div class="flow-head">
         <div>
           <span class="kicker">Opsional · Personalize Your Hairstyle</span>
           <h1>Sesuaikan preferensi (opsional)</h1>
-          <p>Ingin rekomendasi yang lebih personal? Tentukan preferensi rambut, acara, dan gaya favorit Anda. Klik pilihan yang sama untuk membatalkannya—preferensi yang kosong dinilai netral.</p>
+          <p>Ingin rekomendasi yang lebih personal? Tentukan preferensi rambut, acara, dan gaya favorit Anda. Klik pilihan yang sama untuk membatalkannya—preferensi yang kosong dinilai netral. Gender &amp; panjang rambut sudah dideteksi otomatis dari foto Anda, jadi tidak perlu dipilih lagi.</p>
         </div>
         <div>${badge(L.analysis[type].title, 'badge-blue', I.spark)}</div>
       </div>
       ${stepsBar(2)}
+      <div class="note-banner" role="note" style="margin-bottom:16px">${I.spark}<div><strong>Profil rambut terdeteksi otomatis</strong>${effectiveGender() === 'male' ? 'Pria' : 'Wanita'} · Rambut ${effectiveHairLength() && L.hairLength[effectiveHairLength()] ? esc(L.hairLength[effectiveHairLength()].toLowerCase()) : 'belum terdeteksi'}${hp.genderSource === 'manual' || hp.hairLengthSource === 'manual' ? ' (dikoreksi manual)' : ''}. Koreksi profil dapat dilakukan di halaman <em>Koreksi Hasil Analisis AI</em>.</div></div>
       <div class="panel card">
         ${groups.map((g, gi) => {
           const cur = state.prefs[g.key];
           return `<div class="field-group opt-group" data-group="${g.key}">
-            <div class="field-label"><span class="num">${gi + 1}</span>${g.label}<small>${g.hint}${g.key === 'gender' ? '' : ' · opsional'}</small></div>
+            <div class="field-label"><span class="num">${gi + 1}</span>${g.label}<small>${g.hint} · opsional</small></div>
             <div class="opt-grid">
               ${optsFor(g.key).map((o) => `<button type="button" class="opt ${cur === o.value ? 'selected' : ''}" data-action="pick-pref" data-key="${g.key}" data-value="${o.value}" aria-pressed="${cur === o.value}">
                 <span class="opt-emoji" aria-hidden="true">${o.emoji}</span><span>${esc(o.label)}</span><span class="tick">${I.check}</span>
@@ -985,7 +1008,7 @@
         }).join('')}
         <div class="tips-box" style="margin-top:6px">
           <strong>${I.info} Cara kerja preferensi</strong>
-          Preferensi dipakai sebagai bobot tambahan pada skor kecocokan: <em>Hair Type</em> &amp; <em>Hair Length</em> menyaring gaya yang tidak realistis, sedangkan <em>Occasion</em> &amp; <em>Style Preference</em> menyesuaikan suasana. <b>Untuk (Wanita/Pria) bersifat ketat:</b> pengguna pria hanya menerima hairstyle pria dan pengguna wanita hanya menerima hairstyle wanita—tidak pernah tercampur, bahkan di mode Alternatif Terdekat. Khusus <em>Hair Length</em> juga berlaku <b>ketat</b>: bila Anda memilih <b>Short</b>, <b>Medium</b>, atau <b>Long</b>, rekomendasi hanya berisi hairstyle untuk panjang tersebut (termasuk saat alternatif terdekat); kosongkan pilihan untuk melihat semua panjang. Anda dapat mengubahnya kapan saja—rekomendasi langsung dihitung ulang tanpa perlu mengunggah ulang foto.
+          Preferensi dipakai sebagai bobot tambahan pada skor kecocokan: <em>Hair Type</em> &amp; <em>Hair Length</em> menyaring gaya yang tidak realistis, sedangkan <em>Occasion</em> &amp; <em>Style Preference</em> menyesuaikan suasana. <b>Gender bersifat ketat dan otomatis:</b> pengguna pria hanya menerima hairstyle pria dan pengguna wanita hanya menerima hairstyle wanita—tidak pernah tercampur, bahkan di mode Alternatif Terdekat. <b>Hair Length juga ketat:</b> bila Anda memilih <b>Short</b>, <b>Medium</b>, atau <b>Long</b>, pilihan itu menggantikan panjang rambut terdeteksi dan rekomendasi hanya berisi hairstyle untuk panjang tersebut (termasuk saat alternatif terdekat); kosongkan pilihan untuk memakai panjang rambut hasil deteksi otomatis. Anda dapat mengubahnya kapan saja—rekomendasi langsung dihitung ulang tanpa perlu mengunggah ulang foto.
         </div>
         <div class="action-bar">
           <a class="link-back" href="${hasResult ? '#/results' : '#/upload'}">${I.arrowLeft} ${hasResult ? 'Kembali ke rekomendasi' : 'Kembali ke unggah foto'}</a>
@@ -1095,9 +1118,29 @@
     const a = state.analysis;
     const conf = (v) => badge(`Keyakinan AI ${Math.round(v * 100)}%`, v >= 0.75 ? 'badge-green' : 'badge-amber', I.spark);
     let cards = '';
+    const hp = state.hairProfile || blankProfile();
+    const effG = effectiveGender();
+    const effL = effectiveHairLength();
+    const pct = (v) => Math.round((Number(v) || 0) * 100) + '%';
+    const srcLabel = (s) => s === 'manual' ? 'dikoreksi manual' : s === 'mobilenet+heuristik' ? 'MobileNet + heuristik' : s === 'heuristik' ? 'heuristik piksel' : s === 'piksel+BlazeFace' ? 'piksel + BlazeFace' : s === 'default' ? 'default (tidak ada sinyal kuat)' : (s || 'otomatis');
+    const genderBtns = [['female', 'Wanita'], ['male', 'Pria']].map(([v, label]) => `<button type="button" class="filter-chip ${effG === v ? 'active' : ''}" data-action="set-profile" data-key="gender" data-value="${v}" aria-pressed="${effG === v}">${esc(label)}</button>`).join('');
+    const lenBtns = [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']].map(([v, label]) => `<button type="button" class="filter-chip ${effL === v ? 'active' : ''}" data-action="set-profile" data-key="hairLength" data-value="${v}" aria-pressed="${effL === v}">${esc(label)}</button>`).join('');
+    cards += `<div class="card attr-card" id="profileCard">
+      <div class="attr-head"><h3>${I.spark} Profil Rambut Terdeteksi Otomatis</h3>${badge('Gender ' + pct(hp.genderConfidence) + ' · Panjang ' + pct(hp.hairLengthConfidence), 'badge-blue', I.spark)}</div>
+      <p class="attr-sub">Anda tidak perlu memilih Wanita/Pria: gender dan panjang rambut dibaca otomatis dari foto. <b>Aturan ketat:</b> pengguna pria hanya menerima (dan di-try-on dengan) hairstyle pria; rambut panjang tidak diubah menjadi pendek dan rambut pendek tidak diubah menjadi panjang. Koreksi manual di sini akan dipakai untuk rekomendasi dan try-on.</p>
+      <div class="attr-block">
+        <div class="attr-label">Gender — sumber: ${esc(srcLabel(hp.genderSource))}</div>
+        <div class="filter-row" role="group" aria-label="Koreksi gender">${genderBtns}</div>
+      </div>
+      <div class="attr-block">
+        <div class="attr-label">Panjang rambut saat ini — sumber: ${esc(srcLabel(hp.hairLengthSource))}${state.prefs.hairLength ? ' · preferensi Hair Length di halaman Personalize sedang aktif (' + esc(L.hairLength[state.prefs.hairLength] || state.prefs.hairLength) + ')' : ''}</div>
+        <div class="filter-row" role="group" aria-label="Koreksi panjang rambut">${lenBtns}</div>
+      </div>
+      ${(hp.signals && hp.signals.length) ? `<div class="attr-sub" style="margin-top:6px">Sinyal: ${hp.signals.map((s) => esc(s)).join(' · ')}${hp.faces ? ' · ' + hp.faces + ' wajah terdeteksi BlazeFace' : ''}</div>` : (hp.faces ? `<div class="attr-sub" style="margin-top:6px">${hp.faces} wajah terdeteksi BlazeFace</div>` : '')}
+    </div>`;
     if (a.outfit) {
       const o = a.outfit;
-      const maleOutfit = o.gender === 'male' || (state.prefs.gender === 'male' && o.gender !== 'female');
+      const maleOutfit = effG === 'male';
       const styleMap = maleOutfit ? (L.outfitStyleMale || {}) : L.outfitStyle;
       const styleCount = Object.keys(styleMap).length;
       cards += `<div class="card attr-card">
@@ -1129,7 +1172,7 @@
         </div>
       </div>`;
     }
-    if (a.makeup && state.prefs.gender !== 'male') {
+    if (a.makeup && effG !== 'male') {
       const m = a.makeup;
       cards += `<div class="card attr-card">
         <div class="attr-head"><h3>${I.brush} Analisis Makeup</h3>${conf(m.confidence)}</div>
@@ -1187,12 +1230,17 @@
   /* ================= View: Results ================= */
   function prefChips() {
     const p = state.prefs || {};
+    const hp = state.hairProfile || {};
     const chips = [badge(L.analysis[state.analysisType].title, 'badge-blue', I.spark)];
+    const effL = effectiveHairLength();
+    const corrected = hp.genderSource === 'manual' || hp.hairLengthSource === 'manual' || p.hairLength;
+    chips.push(badge('Profil: ' + (effectiveGender() === 'male' ? 'Pria' : 'Wanita') + (effL && L.hairLength[effL] ? ' · Rambut ' + L.hairLength[effL] : '') + (corrected ? ' (dikoreksi)' : ' (terdeteksi otomatis)'), 'badge-soft', I.spark));
+    let prefCount = 0;
     const hair = [p.hairType && L.hairType[p.hairType], p.hairLength && L.hairLength[p.hairLength]].filter(Boolean);
-    if (hair.length) chips.push(badge('Hair: ' + hair.join(' · '), 'badge-soft'));
-    if (p.occasion) chips.push(badge('Occasion: ' + L.occasion[p.occasion], 'badge-soft'));
-    if (p.stylePreference) chips.push(badge('Style: ' + L.stylePreference[p.stylePreference], 'badge-soft'));
-    if (chips.length === 1) chips.push(badge('Tanpa preferensi tambahan', 'badge-soft', I.info));
+    if (hair.length) { chips.push(badge('Hair: ' + hair.join(' · '), 'badge-soft')); prefCount++; }
+    if (p.occasion) { chips.push(badge('Occasion: ' + L.occasion[p.occasion], 'badge-soft')); prefCount++; }
+    if (p.stylePreference) { chips.push(badge('Style: ' + L.stylePreference[p.stylePreference], 'badge-soft')); prefCount++; }
+    if (!prefCount) chips.push(badge('Tanpa preferensi tambahan', 'badge-soft', I.info));
     return chips.join('');
   }
 
@@ -1245,7 +1293,7 @@
       <div class="grid-3 rec-list">
         ${items.map((it, i) => recCard(it, i)).join('') || '<p>Belum ada rekomendasi.</p>'}
       </div>
-      <p class="rec-footnote">Skor kecocokan dihitung dari bobot outfit/makeup serta preferensi opsional (hair type, hair length, occasion, style preference). Klik salah satu gaya untuk melihat detail, produk Dyson, dan panduan styling.</p>
+      <p class="rec-footnote">Skor kecocokan dihitung dari bobot outfit/makeup serta preferensi opsional (hair type, hair length, occasion, style preference). Profil pria/wanita dan panjang rambut dideteksi otomatis dan berlaku ketat: pria hanya menerima hairstyle pria, rambut panjang tetap panjang dan rambut pendek tetap pendek. Hasil akhir berupa perubahan rambut di foto Anda sesuai rekomendasi teratas langsung disiapkan otomatis (memakai API key AI editor gambar yang tersimpan) — tanpa klik tambahan.</p>
       <div class="panel card" style="margin-top:22px">
         <div class="action-bar" style="margin-top:0">
           <a class="link-back" href="#/review">${I.arrowLeft} Koreksi hasil analisis</a>
@@ -1310,7 +1358,7 @@
           </article>`;
         }).join('') || '<p>Belum ada gaya untuk filter ini.</p>'}
       </div>
-      <p class="rec-footnote">Label "Cocok dengan outfit / makeup" menunjukkan suasana gaya yang paling sesuai menurut katalog. Untuk foto Anda, rekomendasi dihitung dari hasil analisis outfit/makeup dan preferensi opsional. Gaya <b>Pria</b> dan <b>Wanita</b> tidak pernah dicampur: pilih gender Anda di halaman Choose Your Style atau Ubah preferensi. Foto referensi hairstyle wanita: vocabineer.com &amp; 3 lembar referensi pengguna; foto hairstyle pria: 30 Men's Hairstyle Ideas (referensi pengguna).</p>
+      <p class="rec-footnote">Label "Cocok dengan outfit / makeup" menunjukkan suasana gaya yang paling sesuai menurut katalog. Untuk foto Anda, rekomendasi dihitung dari hasil analisis outfit/makeup, profil gender &amp; panjang rambut yang dideteksi otomatis dari foto, dan preferensi opsional. Gaya <b>Pria</b> dan <b>Wanita</b> tidak pernah dicampur: pengguna pria hanya menerima hairstyle pria dan pengguna wanita hanya menerima hairstyle wanita (koreksi profil tersedia di halaman Koreksi Hasil Analisis AI). Filter di atas hanya untuk menjelajah katalog. Foto referensi hairstyle wanita: vocabineer.com &amp; 3 lembar referensi pengguna; foto hairstyle pria: 30 Men's Hairstyle Ideas (referensi pengguna).</p>
     </div>`;
   }
 
@@ -1552,9 +1600,22 @@
     const order = ['combined', 'makeup', 'outfit'];
     for (let i = 0; i < order.length; i++) {
       const u = uploads[order[i]];
-      if (u && u.dataUrl) return { slot: order[i], url: u.dataUrl, name: u.name || 'foto.jpg' };
+      if (u && u.dataUrl) return { slot: order[i], url: u.dataUrl, name: u.name || 'foto.jpg', real: !!u.imageData };
     }
     return null;
+  }
+
+  function tryonPickHtml(activeId) {
+    const rec = state.recommendations;
+    if (!rec || !rec.items || rec.items.length < 2) return '';
+    return `<div class="tryon-picks" role="group" aria-label="Pilih rekomendasi untuk dicoba">
+      <span class="tryon-picks-label">${I.layers} Coba rekomendasi lain:</span>
+      ${rec.items.map((it, i) => {
+        const h = hsById[it.hairstyleId];
+        if (!h) return '';
+        return `<button type="button" class="filter-chip ${it.hairstyleId === activeId ? 'active' : ''}" data-action="tryon-pick" data-id="${h.id}">#${i + 1} ${esc(h.name)}</button>`;
+      }).join('')}
+    </div>`;
   }
 
   function tryonSettingsFromDom(s) {
@@ -1612,9 +1673,9 @@
       <div class="tryon-dialog" id="tryonDialog" role="dialog" aria-modal="true" aria-labelledby="tryonTitle" tabindex="-1">
         <div class="tryon-head">
           <div>
-            <span class="kicker">Virtual Try-On · AI Image Edit</span>
+            <span class="kicker">Hasil Akhir · Virtual Try-On AI Image Edit</span>
             <h2 id="tryonTitle">Coba <em>${esc(h.name)}</em> di foto Anda</h2>
-            <p>Hanya rambut yang diubah — wajah, makeup, kacamata, pakaian, pose, dan latar tetap sama.</p>
+            <p>Hanya rambut yang diubah — wajah, makeup, kacamata, pakaian, pose, dan latar tetap sama. Profil: <b>${h.gender === 'male' ? 'Pria (hairstyle pria)' : 'Wanita (hairstyle wanita)'}</b> · rambut <b>${effectiveHairLength() && L.hairLength[effectiveHairLength()] ? esc(L.hairLength[effectiveHairLength()].toLowerCase()) + ' (panjang dipertahankan)' : 'panjang asli dipertahankan'}</b>.</p>
           </div>
           <button class="btn-icon tryon-close" type="button" data-action="tryon-close" aria-label="Tutup try-on">${I.x}</button>
         </div>
@@ -1624,12 +1685,13 @@
             <figcaption>${I.upload} Foto Anda</figcaption>
           </figure>
           <figure class="tryon-pane${res ? ' has-result' : ''}" id="tryonResultPane">
-            ${res ? `<img src="${esc(res.imageDataUrl)}" alt="Hasil try-on gaya ${esc(h.name)}">` : `<div class="tryon-empty">${I.wand}<strong>Hasil tampil di sini</strong><span>Klik <b>Edit Rambut Sekarang</b> untuk mengubah rambut di foto Anda menjadi <b>${esc(h.name)}</b>.</span></div>`}
+            ${res ? `<img src="${esc(res.imageDataUrl)}" alt="Hasil try-on gaya ${esc(h.name)}">` : `<div class="tryon-empty">${I.wand}<strong>Hasil tampil di sini</strong><span>${tryon.busy ? 'AI sedang mengubah rambut di foto Anda menjadi <b>' + esc(h.name) + '</b>…' : 'Rambut di foto Anda langsung diubah menjadi <b>' + esc(h.name) + '</b> secara otomatis bila API key tersimpan — atau klik <b>Edit Rambut Sekarang</b>.'}</span></div>`}
             ${busy ? `<div class="tryon-busy"><span class="tryon-spinner"></span><strong>AI sedang mengedit rambut…</strong><span>biasanya 10–30 detik</span></div>` : ''}
             <figcaption>${I.spark} Hasil — ${esc(h.name)}</figcaption>
           </figure>
         </div>` : `<div class="note-banner" role="status">${I.warn}<div><strong>Belum ada foto untuk diedit</strong>Virtual Try-On memakai foto yang Anda unggah di langkah Upload Photo. <a href="#/style" data-action="tryon-close"><b>Pilih gaya &amp; unggah foto</b></a> terlebih dahulu, lalu buka kembali gaya ini.</div></div>`}
         ${busy ? '' : `${photo ? `
+        ${tryonPickHtml(h.id)}
         <div class="tryon-prompt">
           <div class="tryon-prompt-head"><label for="tryonPrompt">Prompt untuk AI editor gambar</label><button class="btn btn-soft btn-sm" type="button" data-action="tryon-copy">${I.copy} Salin Prompt</button></div>
           <textarea id="tryonPrompt" rows="4" readonly>${esc(tryon.prompt)}</textarea>
@@ -1643,29 +1705,46 @@
             <label for="tryonKey">API key ${esc(provider.label)}
               <input id="tryonKey" type="password" autocomplete="off" spellcheck="false" placeholder="${esc(provider.keyPlaceholder)}" value="${esc(key)}">
             </label>
+            <label class="tryon-auto-toggle" for="tryonAuto"><input id="tryonAuto" type="checkbox"${s.auto !== false ? ' checked' : ''}> Ubah rambut di foto saya otomatis setiap kali rekomendasi muncul (tanpa klik tambahan)</label>
             <p class="tryon-hint">${esc(provider.note)} Dapatkan API key di <a href="${esc(provider.keyUrl)}" target="_blank" rel="noopener">${esc(provider.keyUrl.replace('https://', ''))}</a>. API key hanya disimpan di <em>localStorage</em> browser Anda dan tidak dikirim ke server Dyson AI StyleMatch.</p>
           </div>
         </details>` : ''}
         ${tryon.error ? `<div class="tryon-error" id="tryonError" role="alert">${I.warn}<span>${esc(tryon.error)}</span></div>` : ''}
         ${tryon.info ? `<div class="tryon-info" role="status">${I.check}<span>${esc(tryon.info)}</span></div>` : ''}
         <div class="tryon-actions">
-          ${photo ? `<button class="btn btn-primary btn-lg" type="button" data-action="tryon-generate">${I.wand} ${res ? 'Edit Ulang' : 'Edit Rambut Sekarang'}</button>` : `<a class="btn btn-primary btn-lg" href="#/style" data-action="tryon-close">Get Started ${I.arrowRight}</a>`}
+          ${photo ? `<button class="btn btn-primary btn-lg" type="button" data-action="tryon-generate">${I.wand} ${res ? 'Edit Ulang' : (tryon.auto && !tryon.busy ? 'Edit Rambut Sekarang' : 'Edit Rambut Sekarang')}</button>` : `<a class="btn btn-primary btn-lg" href="#/style" data-action="tryon-close">Get Started ${I.arrowRight}</a>`}
           ${res ? `<button class="btn btn-dark btn-lg" type="button" data-action="tryon-download">${I.download} Unduh Hasil</button>` : ''}
           ${photo ? `<button class="btn btn-outline btn-lg" type="button" data-action="tryon-manual" title="Salin prompt lalu buka editor AI favorit Anda untuk ditempeli bersama foto">${I.external} Salin Prompt &amp; Buka Gemini</button>` : ''}
         </div>
-        <p class="tryon-note">${I.shield}<span>Foto hanya dikirim ke provider AI yang Anda pilih <b>saat Anda menekan Edit Rambut Sekarang</b> memakai API key Anda sendiri — tidak pernah ke server Dyson AI StyleMatch. Tanpa API key, gunakan <b>Salin Prompt</b> lalu tempel di Gemini/ChatGPT bersama foto Anda.</span></p>`}
+        <p class="tryon-note">${I.shield}<span>Foto hanya dikirim ke provider AI yang Anda pilih saat try-on dijalankan (otomatis setelah upload bila API key tersimpan dan mode otomatis aktif, atau saat menekan <b>Edit Rambut Sekarang</b>) memakai API key Anda sendiri — tidak pernah ke server Dyson AI StyleMatch. Tanpa API key, gunakan <b>Salin Prompt</b> lalu tempel di Gemini/ChatGPT bersama foto Anda.</span></p>`}
       </div>`;
     if (tryon.forceError && $('#tryonError') && $('#tryonError').scrollIntoView) {
       try { $('#tryonError').scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
     }
   }
 
-  function openTryOn(id) {
-    const h = hsById[id];
+  function openTryOn(id, opts) {
+    opts = opts || {};
+    let h = hsById[id];
     if (!h || !TryOn) return;
+    // ATURAN GENDER KETAT saat try-on: pria hanya boleh memakai hairstyle pria (dan wanita hanya hairstyle wanita).
+    const g = effectiveGender();
+    if ((h.gender || 'female') !== g) {
+      const rec = state.recommendations;
+      const alt = rec && rec.items && rec.items.map((it) => hsById[it.hairstyleId]).filter((x) => x && (x.gender || 'female') === g)[0];
+      const msg = g === 'male'
+        ? 'Profil Anda terdeteksi pria — try-on hanya memakai hairstyle pria, bukan rambut wanita.'
+        : 'Profil Anda terdeteksi wanita — try-on hanya memakai hairstyle wanita.';
+      if (opts.auto && alt) { h = alt; id = alt.id; }
+      else { toast(msg + (alt ? '' : ' Koreksi profil di halaman Koreksi Hasil Analisis AI bila kurang tepat.'), 'warn'); if (!alt) return; h = alt; id = alt.id; }
+    }
     if (cam) closeCamera();
-    tryon = { id: id, prompt: TryOn.buildPrompt(h), busy: false, result: null, error: null, info: null, forceSettings: false, forceError: false };
-    track('tryon_open', { id: id });
+    const lengthOpt = effectiveHairLength();
+    tryon = {
+      id: id, prompt: TryOn.buildPrompt(h, { hairLength: lengthOpt, gender: h.gender || g }),
+      busy: false, result: null, error: null, info: null, forceSettings: false, forceError: false, auto: !!opts.auto
+    };
+    track('tryon_open', { id: id, auto: !!opts.auto });
     const root = $('#tryonModal');
     if (!root) return;
     renderTryOn();
@@ -1674,6 +1753,36 @@
     document.body.classList.add('tryon-open');
     const dlg = $('#tryonDialog');
     if (dlg) { try { dlg.focus(); } catch (e) { /* ignore */ } }
+    if (opts.auto) {
+      const s = TryOn.getSettings();
+      const key = (s.keys[s.provider] || '').trim();
+      if (s.auto !== false && key) {
+        // Langsung ubah rambut di foto tanpa klik tambahan
+        actions['tryon-generate']();
+      } else {
+        tryon.forceSettings = !key;
+        if (!key) tryon.info = 'API key belum diisi. Tempel API key AI editor gambar sekali di bawah, lalu tekan Edit Rambut Sekarang — berikutnya rambut di foto Anda otomatis diubah sesuai rekomendasi teratas.';
+        renderTryOn();
+      }
+    }
+  }
+
+  /* Try-on otomatis untuk rekomendasi teratas setelah hasil analisis tampil (hanya untuk foto unggahan nyata). */
+  function maybeAutoTryon() {
+    if (tryon) return;
+    const rec = state.recommendations;
+    if (!rec || !rec.items || !rec.items.length || !TryOn) return;
+    const photo = tryonPhoto();
+    if (!photo || !photo.real) return; // mode demo / tanpa foto unggahan tidak memicu API
+    const s = TryOn.getSettings();
+    if (s.auto === false) return;
+    const g = effectiveGender();
+    const item = rec.items.filter((it) => { const h = hsById[it.hairstyleId]; return h && (h.gender || 'female') === g; })[0];
+    if (!item) return;
+    const sig = state.analysisType + '|' + rec.items.map((it) => it.hairstyleId + ':' + it.score).join(',') + '|' + g + '|' + effectiveHairLength() + '|' + (photo.name || '') + '|' + (photo.url || '').length;
+    if (sig === lastAutoTryonSig) return;
+    lastAutoTryonSig = sig;
+    openTryOn(item.hairstyleId, { auto: true });
   }
 
   function closeTryOn() {
@@ -1827,29 +1936,50 @@
       track('catalog_filter', { gender: state.catalogGender || 'all' });
       persist(); render({ scroll: false });
     },
-    'pick-gender': (el) => {
-      const g = el.dataset.value === 'male' ? 'male' : 'female';
-      if (state.prefs.gender === g) return;
-      state.prefs.gender = g;
-      // Mode makeup tidak berlaku untuk pria: bila sedang di mode itu, mulai ulang pilihan mode.
-      if (g === 'male' && state.analysisType === 'makeup') {
-        state.analysisType = null; state.analysis = null; state.rawAnalysis = null; state.recommendations = null; state.analyzingError = null;
-        cancelAutoAnalysis(); uploads = {}; lastErrors = {};
-      } else if (state.analysis) { recompute(); }
-      persist();
-      track('gender_pick', { gender: g });
-      render({ scroll: false });
+    'set-profile': (el) => {
+      const key = el.dataset.key, val = el.dataset.value;
+      const hp = state.hairProfile || (state.hairProfile = blankProfile());
+      if (key === 'gender' && (val === 'male' || val === 'female')) {
+        if (effectiveGender() === val && hp.genderSource === 'manual') return;
+        hp.gender = val; hp.genderSource = 'manual'; hp.genderConfidence = 1;
+        // Aturan gender ketat juga saat koreksi: bila mode makeup dan pengguna pria, hapus analisis makeup.
+        if (val === 'male') {
+          if (state.analysisType === 'makeup') {
+            state.analysisType = null; state.analysis = null; state.rawAnalysis = null; state.recommendations = null; state.analyzingError = null;
+            cancelAutoAnalysis(); uploads = {}; lastErrors = {};
+            persist(); toast('Profil dikoreksi menjadi Pria — Match My Makeup tidak tersedia untuk pria. Pilih mode lain.'); navigate('style'); return;
+          }
+          if (state.completeMode === 'separate') state.completeMode = 'single';
+          if (state.analysis && state.analysis.makeup) { state.analysis.makeup = null; if (state.rawAnalysis) state.rawAnalysis.makeup = null; }
+        }
+        toast('Profil dikoreksi: ' + (val === 'male' ? 'Pria — hanya hairstyle pria' : 'Wanita — hanya hairstyle wanita') + '.');
+        track('profile_corrected', { key, value: val });
+      } else if (key === 'hairLength' && (val === 'short' || val === 'medium' || val === 'long')) {
+        if (effectiveHairLength() === val && hp.hairLengthSource === 'manual' && !state.prefs.hairLength) return;
+        hp.hairLength = val; hp.hairLengthSource = 'manual'; hp.hairLengthConfidence = 1;
+        state.prefs.hairLength = ''; // koreksi manual menggantikan preferensi Hair Length
+        toast('Panjang rambut dikoreksi: ' + L.hairLength[val] + ' — rekomendasi mengikuti panjang ini.');
+        track('profile_corrected', { key, value: val });
+      } else return;
+      lastAutoTryonSig = null;
+      if (state.analysis) recompute();
+      persist(); render({ scroll: false });
+    },
+    'tryon-pick': (el) => {
+      if (!tryon || tryon.busy) return;
+      const id = el.dataset.id;
+      if (!id || id === tryon.id) return;
+      openTryOn(id, { auto: true });
     },
     'choose-mode': (el) => {
       const mode = el.dataset.mode;
       if (!L.analysis[mode]) return;
-      if (state.prefs.gender !== 'female' && state.prefs.gender !== 'male') { toast('Pilih Wanita atau Pria terlebih dahulu agar rekomendasi lebih akurat.', 'warn'); return; }
-      if (mode === 'makeup' && state.prefs.gender === 'male') { toast('Match My Makeup tidak tersedia untuk gaya pria — hairstyle pria tidak dicocokkan dengan makeup. Pilih Match My Outfit atau Match My Complete Look.', 'warn'); return; }
       cancelAutoAnalysis();
       if (state.analysisType !== mode) { uploads = {}; lastErrors = {}; }
       state.analysisType = mode;
       state.analysis = null; state.rawAnalysis = null; state.recommendations = null; state.analyzingError = null; state.edited = false;
-      if (mode === 'complete' && (state.completeMode !== 'separate' || state.prefs.gender === 'male')) state.completeMode = 'single';
+      state.hairProfile = blankProfile(); lastAutoTryonSig = null;
+      state.completeMode = 'single';
       persist(); track('choose_style', { mode });
       navigate('upload');
     },
@@ -1865,15 +1995,16 @@
     'camera-capture': () => { if (cam) { track('camera_capture', { slot: cam.slot }); captureFromCamera(); } },
     'camera-switch': () => { switchCamera(); },
     'remove-photo': (el) => { cancelAutoAnalysis(); const slot = el.dataset.slot; delete uploads[slot]; delete lastErrors[slot]; render({ scroll: false }); },
-    'set-complete-mode': (el) => { cancelAutoAnalysis(); state.completeMode = (el.dataset.mode === 'separate' && state.prefs.gender !== 'male') ? 'separate' : 'single'; lastErrors = {}; persist(); render({ scroll: false }); },
+    'set-complete-mode': (el) => { cancelAutoAnalysis(); state.completeMode = el.dataset.mode === 'separate' ? 'separate' : 'single'; lastErrors = {}; persist(); render({ scroll: false }); },
     'upload-continue': () => {
       if (!hasRequiredPhotos()) { toast('Unggah foto yang dibutuhkan terlebih dahulu.', 'warn'); return; }
       cancelAutoAnalysis(); state.analyzingError = null; busyAnalyzing = false; navigate('analyzing');
     },
     'pick-pref': (el) => {
       const k = el.dataset.key;
-      if (k === 'gender') { state.prefs.gender = el.dataset.value === 'male' ? 'male' : 'female'; persist(); render({ scroll: false }); return; }
+      if (k === 'gender' || !Object.prototype.hasOwnProperty.call(state.prefs, k)) return;
       state.prefs[k] = state.prefs[k] === el.dataset.value ? '' : el.dataset.value; // klik lagi = batalkan
+      if (k === 'hairLength') lastAutoTryonSig = null;
       persist(); render({ scroll: false });
     },
     'save-prefs': () => {
@@ -1883,7 +2014,7 @@
       navigate('upload');
     },
     'retry-analysis': () => { state.analyzingError = null; busyAnalyzing = false; persist(); render({ scroll: false }); },
-    'apply-review': () => { recompute(); track('review_applied', { edited: !!state.edited }); navigate('results'); },
+    'apply-review': () => { lastAutoTryonSig = null; recompute(); track('review_applied', { edited: !!state.edited }); navigate('results'); },
     'add-color': (el) => {
       const factor = el.dataset.factor;
       if (!state.analysis) return;
@@ -1951,7 +2082,7 @@
         const out = await TryOn.generate({ provider: s.provider, apiKey: apiKey, imageDataUrl: photo.url, prompt: prompt });
         if (!tryon || tryon.id !== id) return;
         tryon.busy = false; tryon.result = out; tryon.forceSettings = false;
-        tryon.info = 'Selesai dalam ' + (out.ms / 1000).toFixed(1) + ' dtk · ' + out.model;
+        tryon.info = (tryon.auto ? 'Otomatis · ' : '') + 'Selesai dalam ' + (out.ms / 1000).toFixed(1) + ' dtk · ' + out.model;
         track('tryon_generated', { id: id, provider: out.provider });
         renderTryOn();
         toast('Hasil try-on siap!');
@@ -1968,6 +2099,7 @@
       // Preferensi tetap sebagai default; foto & hasil sebelumnya tidak dipakai ulang
       cancelAutoAnalysis(); uploads = {}; lastErrors = {}; showPrefErrors = false; busyAnalyzing = false;
       state.analysis = null; state.rawAnalysis = null; state.recommendations = null; state.analyzingError = null; state.edited = false; state.currentHairstyle = null;
+      state.hairProfile = blankProfile(); state.prefs.gender = ''; lastAutoTryonSig = null;
       persist(); track('try_another');
       navigate('style');
     },
@@ -2070,6 +2202,12 @@
       return;
     }
     if (el.id === 'tryonKey') { tryonDomKeyChanged(el); return; }
+    if (el.id === 'tryonAuto') {
+      const s = TryOn.getSettings(); s.auto = !!el.checked; TryOn.saveSettings(s);
+      if (tryon) { tryon.info = el.checked ? 'Mode otomatis aktif: rambut di foto Anda akan langsung diubah setiap kali rekomendasi muncul.' : 'Mode otomatis nonaktif: klik Edit Rambut Sekarang untuk mengubah rambut di foto.'; renderTryOn(); }
+      toast(el.checked ? 'Try-on otomatis diaktifkan.' : 'Try-on otomatis dinonaktifkan.');
+      return;
+    }
     if (el.tagName === 'INPUT' && el.type === 'file') {
       if (el.dataset.change === 'file' || el.id.indexOf('file-') === 0) { changes.file(el); return; }
     }
@@ -2120,10 +2258,15 @@
       colors: [Object.assign(Engine.hexMeta('#a61e3f'), { role: 'lip', share: 1 }), Object.assign(Engine.hexMeta('#d9a08a'), { role: 'umum', share: 0.45 }), Object.assign(Engine.hexMeta('#b98a6e'), { role: 'umum', share: 0.3 })],
       style: 'soft', lipColor: Engine.hexMeta('#a61e3f'), confidence: 0.82
     };
-    const basePrefs = { gender: 'female', hairType: 'wavy', hairLength: 'long', occasion: 'wedding', stylePreference: 'elegant' };
+    const basePrefs = { gender: '', hairType: 'wavy', hairLength: '', occasion: 'wedding', stylePreference: 'elegant' };
     state = freshState();
     uploads = {}; lastErrors = {}; showPrefErrors = false; busyAnalyzing = false;
     state.analysisType = 'complete';
+    state.hairProfile = Object.assign(blankProfile(), {
+      gender: 'female', genderConfidence: 0.86, genderSource: 'mobilenet+heuristik',
+      hairLength: 'long', hairLengthConfidence: 0.74, hairLengthSource: 'piksel+BlazeFace',
+      auto: { gender: 'female', hairLength: 'long' }, signals: ['label wanita: gown', 'riasan kuat'], faces: 1, slot: 'combined'
+    });
     if (kind === 'upload') { location.hash = '#/upload'; return; }
     state.prefs = basePrefs;
     if (kind === 'personalize') { uploads = { combined: { imageData: {} } }; location.hash = '#/personalize'; return; }

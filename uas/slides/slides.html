@@ -64,13 +64,13 @@ td b { color: #0b1f3a; }
   <div class="inner">
     <div class="k">UAS AI dalam Bisnis &middot; Proyek Individu &middot; Opsi A &mdash; Sistem Informasi dengan Fitur AI</div>
     <h1>Dyson AI StyleMatch</h1>
-    <div class="sub">Dari foto outfit &amp; makeup menjadi rekomendasi gaya rambut, produk Dyson, panduan styling, dan Virtual Try-On &mdash; dianalisis model AI di browser.</div>
+    <div class="sub">Dari foto outfit &amp; makeup menjadi profil rambut otomatis, rekomendasi gaya rambut, produk Dyson, panduan styling, dan Virtual Try-On otomatis &mdash; dianalisis model AI di browser.</div>
     <div class="meta">
       <div><b>Nama:</b> ______________________________ &nbsp;&nbsp; <b>NIM:</b> ______________________________</div>
       <div><b>Perusahaan multinasional:</b> Dyson &middot; <b>Mata kuliah:</b> AI dalam Bisnis &middot; <b>Dosen:</b> ____________________</div>
       <div><b>Tanggal:</b> 23 Desember 2026</div>
     </div>
-    <div class="chips"><span>Aplikasi web berjalan</span><span>TensorFlow.js: MobileNet + BlazeFace</span><span>Virtual Try-On (AI generatif)</span><span>328 pemeriksaan otomatis lulus</span><span>Laporan 16 halaman</span></div>
+    <div class="chips"><span>Aplikasi web berjalan</span><span>TensorFlow.js: MobileNet + BlazeFace</span><span>Profil rambut otomatis</span><span>Virtual Try-On otomatis</span><span>368 pemeriksaan otomatis lulus</span><span>Laporan 16 halaman</span></div>
   </div>
   <div class="art"></div>
 </div>
@@ -109,14 +109,14 @@ td b { color: #0b1f3a; }
   <h1>Dyson AI StyleMatch: foto &rarr; 3 rekomendasi &rarr; produk Dyson &rarr; tutorial</h1>
   <div class="cols">
     <div>
-      <div class="flow"><span class="ok">Pilih mode: Outfit / Makeup / Complete Look</span><i>&rarr;</i><span class="ok">Unggah foto atau ambil dengan kamera</span><i>&rarr;</i><span class="hl">Model AI menganalisis otomatis (&plusmn;0,5 dtk inferensi)</span><i>&rarr;</i><span class="ok">3 gaya rambut + alasan</span><i>&rarr;</i><span class="ok">Detail, produk Dyson, tutorial</span><i>&rarr;</i><span class="ok">Simpan favorit / klik View Dyson Product</span><i>&rarr;</i><span class="hl">Virtual Try-On di foto sendiri (opsional)</span></div>
+      <div class="flow"><span class="ok">Pilih mode: Outfit / Makeup / Complete Look</span><i>&rarr;</i><span class="ok">Unggah foto atau ambil dengan kamera</span><i>&rarr;</i><span class="hl">Profil rambut (gender + panjang) &amp; analisis terdeteksi otomatis</span><i>&rarr;</i><span class="ok">3 gaya rambut + alasan</span><i>&rarr;</i><span class="hl">Hasil akhir: rambut di foto langsung diubah (try-on otomatis)</span><i>&rarr;</i><span class="ok">Detail, produk Dyson, tutorial, favorit</span></div>
       <ul>
-        <li><b>Tanpa hambatan:</b> rekomendasi muncul otomatis segera setelah foto siap; tidak ada formulir wajib.</li>
-        <li><b>Personalisasi opsional:</b> Ubah preferensi (hair type, hair length, occasion, style preference) menghitung ulang skor. <b>Hair Length ketat:</b> rambut panjang hanya merekomendasikan gaya panjang, rambut pendek hanya gaya pendek (termasuk alternatif terdekat). <b>Gender ketat:</b> pengguna pria hanya menerima hairstyle pria (10 gaya), pengguna wanita hanya hairstyle wanita (40 gaya)—tidak pernah tercampur. <b>Pria tanpa makeup:</b> hairstyle pria tidak punya tag makeup; faktor makeup diabaikan dan Match My Makeup dinonaktifkan untuk pria. <b>Gender eksplisit:</b> pengguna wajib memilih Wanita/Pria sebelum memilih mode; pria memakai 8 gaya outfit pria dan tag outfit pria.</li>
-        <li><b>Transparan &amp; dapat dikoreksi:</b> warna dominan, gaya, keyakinan, metadata model AI ditampilkan dan bisa diperbaiki pengguna.</li>
-        <li><b>Dua role:</b> konsumen (tanpa akun) dan admin (bobot, ambang batas, katalog, funnel).</li>
+        <li><b>Tanpa hambatan:</b> tidak memilih Wanita/Pria dan tidak ada formulir wajib &mdash; profil, rekomendasi, dan edit rambut berjalan otomatis setelah foto siap.</li>
+        <li><b>Aturan ketat:</b> gender (Pria hanya 10 gaya pria, Wanita 40 gaya wanita) &amp; panjang rambut (long tidak pernah jadi pendek, pendek tidak pernah jadi panjang) berlaku di rekomendasi, alternatif terdekat, dan prompt try-on. Profil dapat dikoreksi manual. Pria tanpa makeup; memakai 8 gaya outfit pria.</li>
+        <li><b>Personalisasi opsional:</b> Ubah preferensi (hair type, hair length, occasion, style preference) menghitung ulang skor.</li>
+        <li><b>Transparan &amp; dapat dikoreksi:</b> kartu <i>Profil Rambut Terdeteksi Otomatis</i> (keyakinan, sumber, sinyal) + warna, gaya, metadata model AI ditampilkan dan bisa diperbaiki.</li>
       </ul>
-      <div class="box green"><b>Nilai bisnis:</b> menutup celah <i>product discovery</i> &mdash; konsumen mendapat alasan personal untuk membuka halaman produk Dyson yang tepat.</div>
+      <div class="box green"><b>Nilai bisnis:</b> menutup celah <i>product discovery</i> &mdash; konsumen langsung melihat gaya yang sesuai di fotonya sendiri dan mendapat alasan personal untuk membuka halaman produk Dyson yang tepat.</div>
     </div>
     <div style="flex:1.05">
       <img class="shot" src="../laporan/img/01-home.png" alt="Homepage" style="max-height:56mm; object-fit:cover; object-position: top">
@@ -139,12 +139,12 @@ td b { color: #0b1f3a; }
         <tr><td>Pilih jenis analisis</td><td>Match My Outfit / Makeup / Complete Look (1 atau 2 foto)</td></tr>
         <tr><td>Unggah &amp; Kamera</td><td>Drag &amp; drop, file picker, kamera <i>getUserMedia</i> (jepret, ganti kamera, Esc); validasi format/ukuran/resolusi/kualitas</td></tr>
         <tr><td>Analisis AI otomatis</td><td>Langsung ke halaman hasil; gagal &rarr; pesan + <i>Try Again</i></td></tr>
-        <tr><td>Koreksi hasil analisis</td><td>Edit warna, gaya outfit/makeup, warna lipstik &rarr; <i>Apply Changes</i></td></tr>
-        <tr><td>Preferensi opsional</td><td>4 preferensi, toggle, skor netral 0,6 bila kosong</td></tr>
-        <tr><td>Rekomendasi</td><td>Tepat 3 gaya, skor 0&ndash;100, &ge;2 alasan, label <i>Alternatif Terdekat</i></td></tr>
+        <tr><td>Deteksi profil &amp; koreksi</td><td>Kartu <b>Profil Rambut Terdeteksi Otomatis</b>: gender + panjang (koreksi manual); edit warna, gaya outfit/makeup, lipstik &rarr; <i>Apply Changes</i></td></tr>
+        <tr><td>Preferensi opsional</td><td>4 preferensi tanpa gender, toggle, skor netral 0,6 bila kosong</td></tr>
+        <tr><td>Rekomendasi</td><td>Tepat 3 gaya, skor 0&ndash;100, &ge;2 alasan, label <i>Alternatif Terdekat</i>; ketat gender &amp; panjang</td></tr>
         <tr><td>Detail &amp; Tutorial</td><td>&ldquo;Cocok untuk&rdquo;, produk Dyson, aksesori, langkah, tips, disclaimer</td></tr>
         <tr><td>Favorit, Finish, Admin, Privasi</td><td>localStorage tanpa akun; Try Another Style; bobot &amp; funnel; kebijakan privasi</td></tr>
-        <tr><td><b>Virtual Try-On</b> <i>(Try On: Coba di Foto Saya)</i></td><td>Opsional, BYO API key (Gemini / OpenAI / OpenRouter, disimpan di localStorage); ubah <b>hanya rambut</b> di foto sendiri via prompt template; tanpa API key: <i>Salin Prompt</i> ke Gemini/ChatGPT; hasil PNG</td></tr>
+        <tr><td><b>Virtual Try-On &amp; Hasil Akhir</b> <i>(Try On: Coba di Foto Saya)</i></td><td><b>Otomatis setelah upload</b>: modal <i>Hasil Akhir</i> terbuka sendiri &amp; rambut di foto langsung diubah sesuai rekomendasi teratas (BYO API key Gemini / OpenAI / OpenRouter di localStorage; opsi otomatis dapat dimatikan); chip 3 gaya; prompt + klausa gender &amp; panjang; tanpa API key: <i>Salin Prompt</i>; hasil PNG</td></tr>
       </table>
     </div>
     <div style="flex:.82">
@@ -163,17 +163,18 @@ td b { color: #0b1f3a; }
     <div>
       <table>
         <tr><th>Komponen</th><th>Peran</th></tr>
-        <tr><td><b>BlazeFace</b> (CNN deteksi wajah, tfjs Graph Model)</td><td>Jumlah wajah terdeteksi; tanpa wajah &rarr; peringatan, keyakinan makeup &le;0,66</td></tr>
+        <tr><td><b>BlazeFace</b> (CNN deteksi wajah, tfjs Graph Model)</td><td>Jumlah &amp; kotak wajah terdeteksi; tanpa wajah &rarr; peringatan, keyakinan makeup &le;0,66; kotak wajah menjadi acuan panjang rambut</td></tr>
+        <tr><td><b>Deteksi profil rambut otomatis</b> (gender + panjang)</td><td>Skor riasan tahan noise (rona hangat foto, bibir/gloss, shimmer, smoky eye) + nuansa pink + label MobileNet lemah &rarr; Pria/Wanita; pita samping wajah (<code>sideFrac</code>) + fallback ekstensi piksel &rarr; Short/Medium/Long; kalibrasi 29 foto: gender 28/29 benar; dapat dikoreksi manual</td></tr>
         <tr><td><b>MobileNet v1 &alpha;0,25</b> (CNN 1.000 kelas ImageNet, Layers Model 1,8 MB)</td><td>Top-8 label; 38 kelas pakaian/aksesori menjadi suara untuk <b>21 gaya outfit</b> (suit&rarr;old-money, jean&rarr;y2k/baggy, gown&rarr;dreamy-dress, cowboy boot&rarr;cowgirl), bobot 35%</td></tr>
         <tr><td><b>Computer vision klasik</b></td><td><b>Outfit:</b> 13 fitur warna (terang, saturasi, netral, gelap, hangat, earthy, pastel, pink, denim, &hellip;) &rarr; <b>21 gaya outfit</b> (Clean Girl, Old Money, Stockholm, City Girl, Y2K, Streetwear, Gothic, Cowgirl, Baddie, &hellip;) + 21 potongan outfit (bonus +8 poin). <b>Outfit pria:</b> taksonomi terpisah 8 gaya (Streetwear Pria, Smart Casual, Formal / Old Money, Casual Minimal, Sporty / Active, Urban / Edgy, Baggy / Relaxed, Vintage / Retro) + label pakaian pria. <b>Makeup:</b> 11 fitur area wajah &rarr; <b>17 gaya makeup</b> + aturan dominasi bibir</td></tr>
         <tr><td><b>Mesin aturan berskor</b></td><td>Bobot 6 faktor per jenis analisis &rarr; 3 gaya teratas; ambang 60% &rarr; <i>Alternatif Terdekat</i></td></tr>
       </table>
       <div class="box"><b>Privasi:</b> seluruh inferensi berjalan di browser; foto tidak pernah diunggah ke server. Model &amp; library di-host lokal di <code>vendor/</code>; bila gagal dimuat &rarr; fallback heuristik dengan pemberitahuan.</div>
-      <div class="box" style="font-size:9.4pt"><b>AI generatif (opsional, Virtual Try-On):</b> AI <i>image editing</i> dari penyedia pilihan pengguna (Gemini 2.5 Flash Image / GPT Image 1 via OpenRouter) dengan prompt template &ldquo;<i>Edit only the hairstyle &hellip; Keep the person's exact facial identity &hellip; unchanged</i>&rdquo; &mdash; hanya berjalan bila pengguna menempelkan API key sendiri.</div>
+      <div class="box" style="font-size:9.4pt"><b>AI generatif (Virtual Try-On otomatis):</b> AI <i>image editing</i> dari penyedia pilihan pengguna (Gemini 2.5 Flash Image / GPT Image 1 / OpenRouter) dengan prompt template &ldquo;<i>Edit only the hairstyle &hellip; Keep the person's exact facial identity &hellip; unchanged</i>&rdquo; + klausa gender &amp; panjang; berjalan otomatis setelah upload bila API key tersimpan.</div>
     </div>
     <div style="flex:.95">
       <img class="shot" src="../laporan/img/08-review-ai.png" alt="Review AI" style="max-height:100mm; width:auto; display:block; margin:0 auto">
-      <div class="cap">Contoh output nyata: BlazeFace 1 wajah &middot; MobileNet top-3: wig, hair slide, fur coat &middot; 497 ms &middot; ciri makeup: bibir merah 44%, gloss 32%, smoky eye 0%, blush 11% &middot; kandidat Latte/Vanilla/Natural 81% &middot; gaya terpilih <b>Latte</b> &middot; keyakinan 66%. Mode outfit menampilkan 13 fitur warna + 21 gaya + 21 potongan.</div>
+      <div class="cap">Contoh output (data demo): profil <b>Wanita 86% &middot; rambut Long 74%</b> (sumber MobileNet + heuristik / piksel + BlazeFace); outfit <b>Old Money 86%</b> (Merah, Krem, Biru tua); makeup <b>Soft 82%</b>, bibir Merah. Semua dapat dikoreksi manual.</div>
     </div>
   </div>
   <div class="sfoot"><span>UAS AI dalam Bisnis &middot; <b>Dyson AI StyleMatch</b></span><span>5 / 13</span></div>
@@ -181,23 +182,23 @@ td b { color: #0b1f3a; }
 
 <!-- 6 VIRTUAL TRY-ON -->
 <div class="slide">
-  <div class="k">5 &middot; Fitur AI Generatif &mdash; Virtual Try-On (opsional, BYO API key)</div>
-  <h1>Coba hairstyle di foto sendiri: hanya rambut diubah, wajah &amp; latar tetap</h1>
+  <div class="k">5 &middot; Fitur AI Generatif &mdash; Virtual Try-On otomatis (Hasil Akhir, BYO API key)</div>
+  <h1>Hasil akhir langsung mengubah rambut di foto sesuai rekomendasi &mdash; wajah &amp; latar tetap</h1>
   <div class="cols">
     <div style="flex:1.12">
-      <img class="shot" src="../laporan/img/19-tryon-modal.png" alt="Modal Virtual Try-On" style="max-height:104mm; width:auto; display:block; margin:0 auto">
-      <div class="cap">Modal Try On untuk <i>Long Layered Waves</i>: foto pengguna, prompt otomatis, pengaturan provider &amp; API key, tombol <i>Edit Rambut Sekarang</i> / <i>Salin Prompt &amp; Buka Gemini</i>.</div>
+      <img class="shot" src="../laporan/img/19-tryon-modal.png" alt="Modal Hasil Akhir Virtual Try-On" style="max-height:104mm; width:auto; display:block; margin:0 auto">
+      <div class="cap">Modal <b>Hasil Akhir</b> untuk <i>Long Layered Waves</i>: foto pengguna, info Profil (Wanita &middot; long), chip 3 rekomendasi, prompt + klausa gender/panjang, pengaturan provider &amp; API key, checkbox <b>ubah rambut otomatis</b>.</div>
     </div>
     <div>
-      <div class="flow"><span class="ok">Try On &mdash; Coba di Foto Saya (kartu hasil / detail)</span><i>&rarr;</i><span class="ok">Prompt otomatis untuk gaya terpilih</span><i>&rarr;</i><span class="hl">Pilih provider + tempel API key sendiri</span><i>&rarr;</i><span class="ok">Edit Rambut Sekarang (&plusmn;10&ndash;30 dtk)</span><i>&rarr;</i><span class="ok">Unduh Hasil (PNG)</span></div>
-      <div class="box" style="font-size:9.3pt"><b>Prompt template (tetap):</b> <i>&ldquo;Edit only the hairstyle of the person in the input photo to [HAIRSTYLE]. Keep the person's exact facial identity, facial structure, skin texture, expression, makeup, eyeglasses or accessories, clothing, pose, lighting, and background completely unchanged. Ensure natural hairline blending, realistic hair strands, soft shadows on the forehead and neck, and photorealistic studio quality.&rdquo;</i></div>
+      <div class="flow"><span class="hl">Upload foto &rarr; analisis &amp; rekomendasi tampil</span><i>&rarr;</i><span class="hl">Modal Hasil Akhir terbuka sendiri</span><i>&rarr;</i><span class="ok">Rambut di foto langsung diedit (API key tersimpan &amp; auto aktif)</span><i>&rarr;</i><span class="ok">Chip 3 gaya / Unduh Hasil (PNG)</span></div>
+      <div class="box" style="font-size:9.3pt"><b>Prompt (tetap + klausa):</b> <i>&ldquo;Edit only the hairstyle of the person in the input photo to [HAIRSTYLE]. Keep the person's exact facial identity &hellip; completely unchanged. Ensure natural hairline blending &hellip; photorealistic studio quality.&rdquo;</i> + <b>gender</b> (<i>&ldquo;The person is a man: use a men's haircut only and never a women's hairstyle.&rdquo;</i>) + <b>panjang</b> (<i>&ldquo;Keep the hair long &mdash; do not shorten it &hellip; must remain long.&rdquo;</i>).</div>
       <table>
         <tr><th style="width:21%">Aspek</th><th>Implementasi</th></tr>
-        <tr><td><b>Gaya</b></td><td>Nama + deskripsi visual Inggris untuk 50 hairstyle katalog (<code>HAIR_EN</code> di <code>tryon.js</code>)</td></tr>
-        <tr><td><b>Penyedia</b></td><td>Google Gemini (<code>gemini-2.5-flash-image</code>), OpenAI (<code>gpt-image-1</code>), OpenRouter (<code>google/gemini-2.5-flash-image</code>) &mdash; API key di <code>localStorage</code>, tanpa server perantara</td></tr>
-        <tr><td><b>Tanpa API key</b></td><td><i>Salin Prompt</i> / <i>Salin Prompt &amp; Buka Gemini</i> untuk edit manual di Gemini/ChatGPT</td></tr>
-        <tr><td><b>Privasi &amp; etika</b></td><td>Foto &amp; prompt hanya dikirim ke penyedia pilihan pengguna saat menekan <i>Edit Rambut Sekarang</i>; galat API (400/401/403/404/429/5xx) &rarr; pesan ramah; hasil hanya di memori sesi</td></tr>
-        <tr><td><b>Pengujian</b></td><td>13 tes unit (prompt 50 gaya, builder, error) + 16 tes e2e (stub <code>window.TryOn._fetch</code>, modal, 3 provider, mode manual, Esc); API key nyata belum diuji</td></tr>
+        <tr><td><b>Gaya</b></td><td>Nama + deskripsi visual Inggris 50 hairstyle (<code>HAIR_EN</code>); hanya gaya sejenis dengan profil (pria tidak pernah dapat gaya wanita)</td></tr>
+        <tr><td><b>Penyedia</b></td><td>Gemini (<code>gemini-2.5-flash-image</code>), OpenAI (<code>gpt-image-1</code>), OpenRouter (<code>google/gemini-2.5-flash-image</code>) &mdash; API key &amp; opsi <code>auto</code> di <code>localStorage</code>, tanpa server perantara</td></tr>
+        <tr><td><b>Tanpa API key</b></td><td>Modal tetap terbuka berisi form pengaturan + info (0 panggilan API); <i>Salin Prompt</i> / <i>Salin Prompt &amp; Buka Gemini</i> untuk edit manual</td></tr>
+        <tr><td><b>Privasi &amp; etika</b></td><td>Foto &amp; prompt dikirim ke penyedia pilihan pengguna saat try-on otomatis (API key tersimpan &amp; opsi auto aktif) atau <i>Edit Rambut Sekarang</i>; opsi auto dapat dimatikan; galat API &rarr; pesan ramah; hasil di memori sesi</td></tr>
+        <tr><td><b>Pengujian</b></td><td>22 tes unit (prompt 50 gaya, klausa gender/panjang, builder, error, opsi auto) + 20 tes e2e try-on (stub <code>TryOn._fetch</code>, otomatis tanpa klik, chip 3 gaya, 3 provider, mode manual, Esc); API key nyata belum diuji</td></tr>
       </table>
     </div>
   </div>
@@ -213,6 +214,7 @@ td b { color: #0b1f3a; }
     <div><span>0</span><small>wajah pada kontrol negatif (gambar tanpa wajah)</small></div>
     <div><span>702 ms</span><small>rata-rata inferensi/foto (CPU; maks. 833 ms)</small></div>
     <div><span>17/17 &middot; 21/21</span><small>profil makeup &amp; outfit dikenali benar; noise ±0,08: 99% (makeup) &amp; 97,7% (outfit)</small></div>
+    <div><span>28/29</span><small>gender terdeteksi benar pada 29 foto referensi (profil rambut otomatis)</small></div>
   </div>
   <div class="cols">
     <div>
@@ -222,10 +224,11 @@ td b { color: #0b1f3a; }
         <tr><td>Kontrol negatif</td><td>0 wajah &rarr; model tidak mengarang wajah pada gambar non-wajah.</td></tr>
         <tr><td>Klasifikasi 17 gaya makeup</td><td>Profil ideal <b>17/17</b> benar; noise fitur ±0,08 &rarr; <b>99%</b> (673/680). 50 foto referensi terklasifikasi ke 11 gaya berbeda (igari 19, latte 12, natural 6, vanilla 4, korean 4, lainnya 5).</td></tr>
         <tr><td>Klasifikasi 21 gaya outfit + 21 potongan</td><td>Profil ideal <b>21/21</b> benar; noise fitur ±0,08 &rarr; <b>97,7%</b> (821/840). 40 potret terklasifikasi ke 11 gaya (stockholm 12, old-money 8, romantic-minimal 8, baddie 7, y2k 4, city-girl 3, preppy 3, sporty-luxe 2, lainnya 3); 39/50 memakai suara label pakaian MobileNet. Potongan outfit memberi bonus +8 poin pada gaya yang cocok (diuji).</td></tr>
+        <tr><td>Deteksi profil rambut otomatis</td><td>Kalibrasi 29 foto referensi: gender <b>28/29 benar</b> (1 kasus <code>low-ponytail.jpg</code> terbaca pria); uji sintetis pria/wanita &amp; panjang long/medium/short lulus; foto nyata <code>buzz-cut.jpg</code> &rarr; Pria (3 rekomendasi pria, prompt pria + panjang medium), <code>bob-cut.jpg</code> &rarr; Wanita. Profil dapat dikoreksi manual.</td></tr>
       </table>
     </div>
     <div style="flex:.72">
-      <div class="box green"><b>Bukti alur AI end-to-end:</b> 13/13 pemeriksaan lulus (<code>e2e-ai.js</code>): model termuat, foto wajah &rarr; 1 wajah terdeteksi, baris &ldquo;Model AI&rdquo; tampil, rekomendasi muncul otomatis, outfit &rarr; MobileNet top-3 &amp; keterangan sumber gaya.</div>
+      <div class="box green"><b>Bukti alur AI end-to-end:</b> 20/20 pemeriksaan lulus (<code>e2e-ai.js</code>): model nyata termuat, foto wanita &rarr; profil Wanita &amp; kartu makeup/outfit, foto pria nyata &rarr; profil Pria, 3 rekomendasi pria, tanpa kartu makeup, prompt pria + klausa panjang.</div>
       <div class="box amber"><b>Keterbatasan yang diakui:</b> MobileNet &alpha;0,25 adalah model umum ImageNet dengan probabilitas tersebar; diperlukan <i>fine-tuning</i> model khusus pakaian untuk akurasi gaya outfit yang lebih tinggi.</div>
     </div>
   </div>
@@ -235,15 +238,15 @@ td b { color: #0b1f3a; }
 <!-- 7 PENGUJIAN -->
 <div class="slide">
   <div class="k">6 &middot; Pengujian &amp; Kualitas</div>
-  <h1>328 pemeriksaan otomatis lulus, tanpa error JavaScript</h1>
+  <h1>368 pemeriksaan otomatis lulus, tanpa error JavaScript</h1>
   <div class="cols">
     <div>
       <table>
         <tr><th>Suite</th><th>Fokus</th><th>Jumlah</th><th>Hasil</th></tr>
-        <tr><td>Unit mesin, UI &amp; try-on</td><td>Katalog 50 gaya, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi 540 kombinasi (aturan panjang rambut ketat &amp; pemisahan gender), preferensi kosong, sinyal AI, <b>13 tes try-on</b> (prompt 50 gaya, builder, pesan galat API)</td><td>201</td><td><b>201 lulus</b></td></tr>
-        <tr><td>E2E alur web</td><td>Homepage &rarr; katalog &rarr; pilih mode &rarr; gender &rarr; upload &rarr; otomatis &rarr; koreksi &rarr; preferensi &rarr; favorit &rarr; tutorial &rarr; finish &rarr; admin &rarr; guard + <b>16 tes Virtual Try-On</b> (modal, prompt, API key localStorage, 3 provider via stub <code>_fetch</code>, mode manual, Esc, tombol di detail)</td><td>91</td><td><b>91 lulus</b></td></tr>
+        <tr><td>Unit mesin, UI &amp; try-on</td><td>Katalog 50 gaya, ilustrasi, warna, analisis, 17 gaya makeup, 21 gaya outfit + 21 potongan, rekomendasi 540 kombinasi (aturan panjang &amp; pemisahan gender ketat), preferensi kosong, sinyal AI, deteksi profil &amp; panjang rambut sintetis, <b>22 tes try-on</b> (prompt 50 gaya + klausa gender/panjang, builder, galat API, opsi auto)</td><td>216</td><td><b>216 lulus</b></td></tr>
+        <tr><td>E2E alur web</td><td>Homepage &rarr; katalog &rarr; pilih mode (tanpa pemilih gender) &rarr; upload &rarr; otomatis &rarr; koreksi profil &rarr; preferensi &rarr; favorit &rarr; tutorial &rarr; finish &rarr; admin &rarr; guard + <b>20 tes Virtual Try-On</b> (modal Hasil Akhir, prompt + klausa, try-on otomatis tanpa klik, chip 3 gaya, API key localStorage, 3 provider via stub <code>_fetch</code>, mode manual, Esc)</td><td>109</td><td><b>109 lulus</b></td></tr>
         <tr><td>E2E kamera</td><td>Izin, pratinjau, batal/Esc, jepret, ambil ulang, analisis otomatis (kamera palsu Chrome)</td><td>23</td><td><b>23 lulus</b></td></tr>
-        <tr><td>E2E fitur AI</td><td>Model nyata via <code>http://localhost</code>: wajah terdeteksi, metadata model, outfit, hasil</td><td>13</td><td><b>13 lulus</b></td></tr>
+        <tr><td>E2E fitur AI</td><td>Model nyata via <code>http://localhost</code>: wajah terdeteksi, metadata model, outfit, hasil, <b>auto-deteksi pengguna pria</b> (<code>buzz-cut.jpg</code>) &amp; prompt pria</td><td>20</td><td><b>20 lulus</b></td></tr>
       </table>
       <p style="font-size:9pt;color:#5a6880">Dijalankan di Chrome headless via Chrome DevTools Protocol: <code>tests\run-tests.ps1</code>, <code>run-e2e.ps1</code>, <code>run-e2e-camera.ps1</code>, <code>run-e2e-ai.ps1</code>, <code>ai-eval.html</code>. Tabel black-box lengkap ada di Lampiran B. Catatan: panggilan API try-on diuji dengan <i>stub</i>; API key nyata belum diuji.</p>
     </div>
@@ -297,7 +300,7 @@ td b { color: #0b1f3a; }
   <div class="cols">
     <div>
       <h2>Alur kerja</h2>
-      <div class="flow"><span>Baca soal UAS</span><i>&rarr;</i><span>PRD + PDF</span><i>&rarr;</i><span>Revisi alur &amp; PRD v2</span><i>&rarr;</i><span class="hl">Bangun aplikasi web</span><i>&rarr;</i><span>Iterasi: kamera, otomatis, 20 gaya, hero, logo Dyson, gender</span><i>&rarr;</i><span>Tes otomatis &amp; perbaiki</span><i>&rarr;</i><span class="hl">Model AI nyata + evaluasi</span><i>&rarr;</i><span class="hl">Virtual Try-On (prompt + BYO API key)</span><i>&rarr;</i><span>Laporan, slide, git</span></div>
+      <div class="flow"><span>Baca soal UAS</span><i>&rarr;</i><span>PRD + PDF</span><i>&rarr;</i><span class="hl">Bangun aplikasi web</span><i>&rarr;</i><span>Iterasi: kamera, otomatis, 50 gaya, hero, logo Dyson</span><i>&rarr;</i><span>Tes otomatis &amp; perbaiki</span><i>&rarr;</i><span class="hl">Model AI nyata + evaluasi</span><i>&rarr;</i><span class="hl">Virtual Try-On (prompt + BYO API key)</span><i>&rarr;</i><span class="hl">Profil otomatis, aturan ketat, try-on otomatis (PRD v2.2)</span><i>&rarr;</i><span>Laporan, slide, git</span></div>
       <h2>Contoh prompt &amp; hasil</h2>
       <table>
         <tr><th>Prompt (ringkas)</th><th>Hasil</th></tr>
@@ -306,7 +309,8 @@ td b { color: #0b1f3a; }
         <tr><td>&ldquo;setelah mengunggah foto atau berfoto langsung muncul rekomendasi&rdquo;</td><td>Analisis otomatis &rarr; langsung halaman hasil; preferensi opsional</td></tr>
         <tr><td>Gambar 20 gaya + &ldquo;mana yang cocok&rdquo;</td><td>Katalog 50 gaya (40 wanita + 10 pria) + foto + label outfit/makeup</td></tr>
         <tr><td>&ldquo;lanjutkan sesuai soal UAS&rdquo;</td><td>MobileNet + BlazeFace, evaluasi AI, laporan, slide, log, git</td></tr>
-        <tr><td>Prompt try-on: &ldquo;Edit only the hairstyle &hellip; Keep the person's exact facial identity &hellip; completely unchanged &hellip; photorealistic studio quality.&rdquo;</td><td>Modul <code>tryon.js</code> (50 deskripsi visual, prompt builder, klien Gemini/OpenAI/OpenRouter), modal Try On, unduh PNG; 13 tes unit + 16 e2e</td></tr>
+        <tr><td>Prompt try-on: &ldquo;Edit only the hairstyle &hellip; Keep the person's exact facial identity &hellip; completely unchanged &hellip; photorealistic studio quality.&rdquo;</td><td>Modul <code>tryon.js</code> (50 deskripsi visual, prompt builder + klausa gender/panjang, klien Gemini/OpenAI/OpenRouter), modal <b>Hasil Akhir</b> dengan chip 3 gaya, unduh PNG; 22 tes unit + 20 tes e2e</td></tr>
+        <tr><td>&ldquo;hilangkan pilihan wanita/pria agar otomatis terdeteksi&rdquo;; &ldquo;hasil akhir langsung mengubah rambut di foto tanpa klik tambahan&rdquo;; &ldquo;pria tidak pernah menjadi rambut wanita&rdquo;</td><td>Deteksi profil otomatis + koreksi manual, aturan gender &amp; panjang ketat, <code>maybeAutoTryon()</code> (modal terbuka &amp; edit otomatis), kalibrasi 29 foto (28/29 benar), foto pria nyata <code>buzz-cut.jpg</code> &rarr; profil Pria; 368 tes lulus</td></tr>
       </table>
     </div>
     <div>
@@ -319,7 +323,8 @@ td b { color: #0b1f3a; }
         <tr><td>Model MobileNet macet di Chrome headless</td><td>Beralih ke MobileNet v1 &alpha;0,25 Layers + deteksi backend software &rarr; CPU</td></tr>
         <tr><td>Probabilitas MobileNet tersebar</td><td>Sinyal dari label pakaian di 3 peringkat teratas; fallback heuristik</td></tr>
         <tr><td>Git/Node belum ada</td><td>Git via winget; server tetap <code>serve.ps1</code> (4 shard paralel 308 ms)</td></tr>
-        <tr><td>Tes e2e try-on gagal: stub <code>_fetch</code> tak terpakai, API key invalid dibalas 400 oleh Gemini, em dash rusak</td><td>Resolusi fetch <code>api._fetch || generate._fetch || fetch</code>; pesan galat 400 ramah; <code>cdp-run.ps1 -Encoding UTF8</code>; mime foto uji disesuaikan; 91/91 e2e lulus</td></tr>
+        <tr><td>Tes e2e try-on gagal: stub <code>_fetch</code> tak terpakai, API key invalid dibalas 400 oleh Gemini, em dash rusak</td><td>Resolusi fetch <code>api._fetch || generate._fetch || fetch</code>; pesan galat 400 ramah; <code>cdp-run.ps1 -Encoding UTF8</code>; mime foto uji disesuaikan; 109/109 e2e lulus</td></tr>
+        <tr><td>Deteksi gender awal hampir selalu wanita; panjang rambut keliru (rambut panjang di belakang bahu / pria pendek terbaca long)</td><td>Skor riasan tahan noise (rona hangat foto + bibir/gloss/shimmer/smoke), label rambut dihapus &rarr; 28/29 benar; pita samping wajah (<code>sideFrac</code>) + fallback ekstensi berambang condong-panjang; tanpa <code>faceBox</code> &rarr; kosong</td></tr>
       </table>
       <p style="font-size:9pt;color:#5a6880">Mahasiswa menentukan masalah, fitur, dan verifikasi; agent menuliskan kode, tes, dokumen. Log lengkap: Lampiran A.</p>
     </div>
@@ -334,10 +339,10 @@ td b { color: #0b1f3a; }
   <div class="cols">
     <div>
       <ul>
-        <li><b>Masalah bisnis terjawab:</b> Dyson AI StyleMatch mengubah foto outfit/makeup menjadi 3 rekomendasi gaya rambut beralasan + produk Dyson + tutorial, lalu pengguna dapat mencobanya di foto sendiri lewat <b>Virtual Try-On</b> (AI generatif, BYO API key) &mdash; menutup celah <i>product discovery</i>.</li>
-        <li><b>Opsi A terpenuhi:</b> fitur AI berjalan nyata (TensorFlow.js MobileNet + BlazeFace + 17 gaya makeup + 21 gaya outfit + mesin aturan), dievaluasi kuantitatif (94% deteksi wajah, 0 deteksi palsu, 17/17 profil makeup, 21/21 profil outfit, 97,7&ndash;99% noise ±0,08, 702 ms).</li>
-        <li><b>Kelengkapan sistem:</b> 13 fitur (termasuk Virtual Try-On), dua role (pengguna &amp; admin), dashboard funnel, favorit, penanganan error, privasi.</li>
-        <li><b>Kualitas:</b> 328 pemeriksaan otomatis lulus (201 unit, 91 e2e, 23 kamera, 13 AI), tanpa error JavaScript.</li>
+        <li><b>Masalah bisnis terjawab:</b> Dyson AI StyleMatch mengubah foto outfit/makeup menjadi profil rambut otomatis + 3 rekomendasi gaya rambut beralasan (ketat gender &amp; panjang) + produk Dyson + tutorial, lalu rambut di foto langsung diubah lewat <b>Virtual Try-On otomatis</b> (AI generatif, BYO API key) &mdash; menutup celah <i>product discovery</i>.</li>
+        <li><b>Opsi A terpenuhi:</b> fitur AI berjalan nyata (TensorFlow.js MobileNet + BlazeFace + deteksi profil rambut + 17 gaya makeup + 21 gaya outfit + mesin aturan), dievaluasi kuantitatif (94% deteksi wajah, 0 deteksi palsu, 17/17 profil makeup, 21/21 profil outfit, 97,7&ndash;99% noise ±0,08, 702 ms, gender 28/29).</li>
+        <li><b>Kelengkapan sistem:</b> seluruh fitur (termasuk Virtual Try-On &amp; Hasil Akhir otomatis), dua role (pengguna &amp; admin), dashboard funnel, favorit, penanganan error, privasi.</li>
+        <li><b>Kualitas:</b> 368 pemeriksaan otomatis lulus (216 unit, 109 e2e, 23 kamera, 20 AI), tanpa error JavaScript.</li>
         <li><b>Dampak terukur:</b> target K1 4%&rarr;9&ndash;10%, K2 12&rarr;&le;3 menit, K3 58%&rarr;&le;42%, K4 &ge;20%, K5 &minus;30% tiket CS.</li>
       </ul>
     </div>
@@ -366,7 +371,7 @@ td b { color: #0b1f3a; }
     <div class="chips">
       <span>Aplikasi: <b>site/index.html</b> &middot; http://localhost:8080</span>
       <span>Laporan 16 halaman + Lampiran A&ndash;D</span>
-      <span>328 tes lulus &middot; Evaluasi AI &middot; Log coding agent &middot; Tabel uji</span>
+      <span>368 tes lulus &middot; Evaluasi AI &middot; Log coding agent &middot; Tabel uji</span>
     </div>
     <div class="meta" style="margin-top:6mm"><b>Nama:</b> ______________________________ &nbsp;&nbsp; <b>NIM:</b> ______________________________</div>
   </div>

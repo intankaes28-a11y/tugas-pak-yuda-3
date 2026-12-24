@@ -391,9 +391,66 @@
       ok('try-on: prompt memuat kalimat kualitas (hairline blending, hair strands, soft shadows, photorealistic studio quality)',
         pr.indexOf(T.PROMPT_QUALITY) > 0 && /hairline blending/.test(pr) && /soft shadows on the forehead and neck/.test(pr) && /photorealistic studio quality/.test(pr));
       const prMale = T.buildPrompt(C.hairstyles.find((h) => h.id === 'buzz-cut'));
-      ok('try-on: prompt pria memakai deskripsi pria (Buzz Cut → buzz cut) dan susunan tepat',
-        /Buzz Cut — a very short, all-over buzz cut/.test(prMale) && prMale === T.PROMPT_HEAD + 'Buzz Cut — ' + T.HAIR_EN['buzz-cut'] + '. ' + T.PROMPT_KEEP + ' ' + T.PROMPT_QUALITY);
+      ok('try-on: prompt pria memakai deskripsi pria (Buzz Cut → buzz cut) + klausa gender pria + klausa panjang',
+        /Buzz Cut — a very short, all-over buzz cut/.test(prMale) &&
+        prMale.indexOf(T.PROMPT_HEAD + 'Buzz Cut — ' + T.HAIR_EN['buzz-cut'] + '. ' + T.PROMPT_KEEP + ' ' + T.PROMPT_QUALITY) === 0 &&
+        prMale.indexOf(T.GENDER_CLAUSE.male) > 0 && prMale.indexOf(T.LENGTH_CLAUSE.unknown) > 0,
+        prMale.slice(-200));
+      const prFemLong = T.buildPrompt(C.hairstyles.find((h) => h.id === 'long-layered-waves'), { gender: 'female', hairLength: 'long' });
+      const prMaleShort = T.buildPrompt(C.hairstyles.find((h) => h.id === 'buzz-cut'), { gender: 'male', hairLength: 'short' });
+      ok('try-on: prompt wanita + rambut panjang memuat klausa wanita dan "Keep the hair long ... must remain long"',
+        prFemLong.indexOf("use a women's hairstyle only and never a men's haircut") > 0 && prFemLong.indexOf(T.LENGTH_CLAUSE.long) > 0 && prFemLong.indexOf('must remain long') > 0,
+        prFemLong.slice(-230));
+      ok('try-on: prompt pria + rambut pendek memuat "use a men\'s haircut only" dan "Keep the hair short ... must remain short"',
+        prMaleShort.indexOf("use a men's haircut only and never a women's hairstyle") > 0 && prMaleShort.indexOf(T.LENGTH_CLAUSE.short) > 0 && prMaleShort.indexOf('must remain short') > 0,
+        prMaleShort.slice(-230));
+      ok('try-on: klausa panjang medium & unknown tersedia dan berbeda',
+        T.lengthClause('medium') === T.LENGTH_CLAUSE.medium && /must remain medium/.test(T.lengthClause('medium')) &&
+        T.lengthClause('') === T.LENGTH_CLAUSE.unknown && /never turn long hair into short hair or short hair into long hair/.test(T.lengthClause('xyz')) &&
+        T.genderClause('male') === T.GENDER_CLAUSE.male && T.genderClause('female') === T.GENDER_CLAUSE.female && T.genderClause('') === T.GENDER_CLAUSE.female);
       ok('try-on: prompt beragam antar gaya (50 prompt unik)', new Set(C.hairstyles.map((h) => T.buildPrompt(h))).size === C.hairstyles.length);
+
+      /* ---------- 10b. Deteksi otomatis gender + panjang rambut ---------- */
+      function synthImg(w, h, fill, draw) {
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const c = cv.getContext('2d'); c.fillStyle = fill; c.fillRect(0, 0, w, h);
+        if (draw) draw(c);
+        return c.getImageData(0, 0, w, h);
+      }
+      const grayImg = synthImg(80, 80, '#8a8a8a');
+      const peachImg = synthImg(80, 80, '#e8b89a');
+      const profMale = E.detectHairProfile(grayImg, { available: true, faces: 1, faceBox: null, labels: [{ className: 'suit', probability: 0.8 }] });
+      ok('deteksi profil: wajah tanpa riasan + label pria → gender male',
+        profMale.gender === 'male' && profMale.genderConfidence >= 0.55 && profMale.scores.male > profMale.scores.female && profMale.signals.some((s) => /tanpa riasan/.test(s)),
+        { gender: profMale.gender, scores: profMale.scores, signals: profMale.signals });
+      const profFemale = E.detectHairProfile(peachImg, { available: true, faces: 1, faceBox: null, labels: [{ className: 'gown', probability: 0.8 }] });
+      ok('deteksi profil: foto bernuansa hangat/riasan + label wanita → gender female',
+        profFemale.gender === 'female' && profFemale.genderConfidence >= 0.55 && profFemale.scores.female > profFemale.scores.male && profFemale.signals.some((s) => /riasan kuat/.test(s)),
+        { gender: profFemale.gender, scores: profFemale.scores, signals: profFemale.signals });
+      ok('deteksi profil: tanpa faceBox → hairLength kosong (tidak mengarang panjang), gender tetap terdeteksi',
+        procNoFace(profFemale), { len: profFemale.hairLength });
+      function procNoFace(p) { return p.hairLength === '' && p.hairLengthSource === 'tidak terdeteksi' && (p.gender === 'female' || p.gender === 'male'); }
+      const HAIR = '#3a2a1e';
+      function profileWithHair(sideBottomT) {
+        const box = { x0: 0.35, y0: 0.30, x1: 0.65, y1: 0.65 };
+        const img = synthImg(100, 100, '#e6e6e6', (c) => {
+          c.fillStyle = HAIR;
+          c.fillRect(0.30 * 100, 0.10 * 100, 0.40 * 100, (0.30 - 0.10) * 100); // rambut di atas dahi
+          const fh = (box.y1 - box.y0) * 100, yStop = box.y1 * 100 + fh * sideBottomT;
+          c.fillRect(0.22 * 100, 0.18 * 100, 0.13 * 100, yStop - 0.18 * 100); // sisi kiri
+          c.fillRect(0.65 * 100, 0.18 * 100, 0.13 * 100, yStop - 0.18 * 100); // sisi kanan
+        });
+        return E.estimateHairLength(img, { available: true, faces: 1, faceBox: box });
+      }
+      const lenLong = profileWithHair(0.8), lenMed = profileWithHair(0.5), lenShort = profileWithHair(0.0);
+      ok('deteksi panjang: rambut di samping wajah sampai bawah dagu/leher → long',
+        lenLong.hairLength === 'long' && lenLong.method === 'sisi wajah' && lenLong.confidence >= 0.6, lenLong);
+      ok('deteksi panjang: rambut di samping wajah sampai dagu → medium',
+        lenMed.hairLength === 'medium' && lenMed.method === 'sisi wajah', lenMed);
+      ok('deteksi panjang: rambut hanya di atas/sisi atas kepala (tidak sampai dagu) → short',
+        lenShort.hairLength === 'short' && lenShort.method === 'sisi wajah' && lenShort.confidence >= 0.6, lenShort);
+      const lenNone = E.estimateHairLength(synthImg(60, 60, '#888'), { available: false });
+      ok('deteksi panjang: tanpa model AI/faceBox → tidak terdeteksi (hairLength kosong)', lenNone.hairLength === '' && lenNone.confidence === 0, lenNone);
       const gImg = T.extractGeminiImage({ candidates: [{ content: { parts: [{ text: 'berikut hasilnya' }, { inlineData: { mimeType: 'image/png', data: 'QUJD' } }] } }] });
       ok('try-on: ekstraksi gambar Gemini (inlineData) menghasilkan data URL image/png', gImg === 'data:image/png;base64,QUJD', gImg);
       let gErr = ''; try { T.extractGeminiImage({ candidates: [{ content: { parts: [{ text: 'maaf tidak bisa' }] } }] }); } catch (e) { gErr = e.message; }
@@ -409,7 +466,19 @@
       T.saveSettings({ provider: 'gemini', keys: { gemini: 'AIza-test' } });
       const s2 = T.getSettings();
       ok('try-on: key provider lain tidak hilang saat ganti provider', s2.provider === 'gemini' && s2.keys.gemini === 'AIza-test' && s2.keys.openai === 'sk-test-1');
+      ok('try-on: mode otomatis (auto) aktif secara default', s2.auto === true && T.getSettings().auto === true, s2);
+      T.saveSettings({ auto: false });
+      const s3 = T.getSettings();
+      ok('try-on: auto=false tersimpan dan tidak hilang saat ganti provider/key',
+        s3.auto === false && s3.provider === 'gemini' && s3.keys.gemini === 'AIza-test', s3);
+      T.saveSettings({ provider: 'openai', keys: { openai: 'sk-baru' } });
+      const s4 = T.getSettings();
+      ok('try-on: menyimpan provider/key tanpa field auto mempertahankan auto=false', s4.auto === false && s4.provider === 'openai' && s4.keys.openai === 'sk-baru', s4);
+      T.saveSettings({ auto: true });
+      ok('try-on: auto dapat diaktifkan kembali', T.getSettings().auto === true);
       localStorage.removeItem(T.STORAGE_KEY);
+      ok('try-on: tanpa localStorage → default provider gemini, auto=true, semua key kosong',
+        (function () { const s = T.getSettings(); return s.provider === 'gemini' && s.auto === true && s.keys.gemini === '' && s.keys.openai === '' && s.keys.openrouter === ''; })());
 
       /* ---------- 11. Determinisme ---------- */
       const p = { analysisType: 'complete', analysis, prefs: { hairType: 'wavy', hairLength: 'long', occasion: 'wedding', stylePreference: 'elegant' }, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig };

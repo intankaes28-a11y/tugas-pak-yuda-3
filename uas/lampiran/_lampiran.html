@@ -127,6 +127,11 @@ pembaruan dokumen.</li>
 <li><strong>Dokumentasi &amp; luaran</strong> — laporan (16 halaman
 konten), slide (13 slide), log ini, repositori git dengan riwayat
 commit.</li>
+<li><strong>Deteksi otomatis &amp; try-on otomatis</strong> — menghapus
+pemilih gender, mendeteksi gender &amp; panjang rambut otomatis dari
+foto (dengan koreksi manual), menerapkan aturan gender/panjang ketat di
+rekomendasi dan prompt try-on, serta menjalankan try-on otomatis setelah
+upload tanpa klik tambahan.</li>
 </ol>
 <h2 id="a.3-prompt-penting-hasil-dan-perbaikan">A.3 Prompt Penting,
 Hasil, dan Perbaikan</h2>
@@ -603,6 +608,63 @@ diverifikasi dengan stub; foto uji e2e ber-mime <code>image/jpeg</code>
 hasil kompresi kanvas; modal dirapikan agar muat di 1280×900; 19
 screenshot di <code>uas/laporan/img/</code>; 328 pemeriksaan lulus</td>
 </tr>
+<tr>
+<td>26</td>
+<td>“hilangkan pilihan wanita/pria agar otomatis terdeteksi dari foto”,
+“hasil akhirnya langsung mengubah gaya rambut di foto saya sesuai
+rekomendasi (tanpa klik tambahan)”, “bedakan rambut pendek/panjang
+dengan tegas: rambut panjang tidak boleh diubah jadi pendek dan
+sebaliknya”, “pria setelah upload langsung diubah sesuai rekomendasi
+rambut pria dan tidak pernah menjadi rambut wanita”</td>
+<td>(a) <strong>Deteksi profil otomatis</strong>
+<code>Engine.detectHairProfile</code> +
+<code>Engine.estimateHairLength</code> (<code>engine.js</code>): gender
+dari label MobileNet (hanya sinyal lemah), kekuatan riasan yang tahan
+noise (rona hangat foto + kemerahan/kilap bibir + shimmer + smoky eye),
+nuansa pink, dan posisi rambut; panjang rambut 2 tahap — pita samping
+wajah (apakah rambut menggantung hingga dagu/leher,
+<code>sideFrac</code>/<code>tLast</code>) lalu fallback ekstensi piksel
+dengan ambang condong-panjang; tanpa <code>faceBox</code> → panjang
+kosong (tidak mengarang). (b) <strong>UI tanpa pemilih gender</strong>:
+Choose Your Style &amp; Ubah preferensi tidak lagi punya pilihan
+Wanita/Pria; <code>prefs.gender</code> selalu dikosongkan saat restore;
+<code>hairProfile</code> disimpan di state &amp; sesi; kartu
+<strong>Profil Rambut Terdeteksi Otomatis</strong> di halaman Koreksi
+Hasil Analisis AI dengan tombol koreksi manual gender (Wanita/Pria)
+&amp; panjang (Short/Medium/Long) via aksi <code>set-profile</code>;
+koreksi ke Pria di mode makeup mengarahkan ke <code>#/style</code>,
+menghapus analisis makeup, dan mengosongkan
+<code>prefs.hairLength</code> saat panjang dikoreksi. (c) <strong>Aturan
+ketat</strong>:
+<code>effectiveGender()</code>/<code>effectiveHairLength()</code>/<code>effectivePrefs()</code>
+dipakai di rekomendasi, badge “Profil: …” di halaman hasil, dan
+<code>openTryOn</code> (menolak hairstyle lawan jenis, fallback ke
+rekomendasi sejenis). (d) <strong>Prompt try-on</strong> ditambah
+<code>GENDER_CLAUSE</code> + <code>LENGTH_CLAUSE</code> di
+<code>tryon.js</code> (pria: “use a men’s haircut only and never a
+women’s hairstyle.”; wanita sebaliknya; panjang
+short/medium/long/unknown dengan “must remain …” / “never turn long hair
+into short hair or short hair into long hair”). (e) <strong>Try-on
+otomatis tanpa klik</strong>: <code>maybeAutoTryon()</code> dipanggil di
+<code>afterRender</code> saat rute <code>results</code> untuk foto
+unggahan nyata → <code>openTryOn(topId, {auto:true})</code> → otomatis
+memanggil generate bila API key tersimpan dan opsi <code>auto</code>
+aktif; modal <strong>Hasil Akhir</strong> memuat info profil/panjang,
+chip 3 rekomendasi (<code>tryon-pick</code>), checkbox
+<code>#tryonAuto</code>; demo/tanpa foto nyata tidak memicu API;
+<code>lastAutoTryonSig</code> mencegah buka ulang untuk hasil sama. (f)
+<strong>Tes</strong>: unit 216 (termasuk profil sintetis pria/wanita,
+panjang long/medium/short/tanpa model, klausa prompt, opsi auto), e2e
+109 (tanpa pemilih gender, badge profil &amp; footnote, koreksi profil
+30c–30h, try-on otomatis 49–49f dengan stub), kamera 23, AI 20 (termasuk
+foto pria nyata <code>buzz-cut.jpg</code> → profil Pria, 3 rekomendasi
+pria, prompt pria; <code>bob-cut.jpg</code> → wanita). Kalibrasi pada 29
+foto referensi: gender 28/29 benar. Screenshot <code>04</code>,
+<code>06</code>, <code>08</code>, <code>09</code>, <code>19</code>
+diambil ulang; laporan, slide, PRD, README, lampiran diperbarui</td>
+<td>368 pemeriksaan lulus (216 unit · 109 e2e · 23 kamera · 20 AI); API
+key nyata tetap belum diuji (stub <code>TryOn._fetch</code>)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
@@ -732,6 +794,49 @@ penambahan F13 dan kotak 3.3b</td>
 17 halaman (cover + 16) diverifikasi tiap halaman berakhir di
 footer</td>
 </tr>
+<tr>
+<td>Deteksi gender awal membaca hampir semua foto referensi sebagai
+wanita (beberapa pria terbaca wanita)</td>
+<td>Skor riasan awal memakai <code>feats.warmth</code> area wajah &amp;
+blush yang bias warna kulit, sedangkan label MobileNet α0.25 sangat
+datar dan kelas rambut/produk rambut (wig, hair slide, hair spray)
+muncul di pria maupun wanita</td>
+<td>Skor diganti memakai rona hangat foto
+(<code>extractOutfitFeatures().warm</code>) + bibir/gloss/shimmer/smoke;
+blush &amp; warmth wajah tidak dipakai; label rambut dihapus dari daftar
+petunjuk; sinyal “tanpa riasan” khusus pria saat riasan lemah; probe 29
+aset → 28/29 benar</td>
+</tr>
+<tr>
+<td>Deteksi panjang rambut awal salah membaca rambut panjang sebagai
+pendek/pendek sebagai panjang (mis. rambut panjang di belakang bahu,
+pria berambut pendek terbaca long)</td>
+<td>Ekstensi piksel saja tidak bisa membedakan rambut yang menempel di
+sisi wajah dari warna latar/baju, dan ambang lama terlalu longgar</td>
+<td>Ditambah sinyal “sisi wajah” (apakah rambut sewarna rambut di dahi
+menggantung di pita samping wajah hingga dagu/leher, ambang 30%),
+fallback ekstensi dengan ambang condong-panjang (≥ 1,72 long, ≥ 1,40
+medium); tanpa <code>faceBox</code> → kosong</td>
+</tr>
+<tr>
+<td>Tes e2e utama timeout 300 detik</td>
+<td>Chome headless <code>file://</code> menjalankan seluruh 109
+pemeriksaan + fallback AI lebih lama dari batas; run tetap selesai tanpa
+kegagalan</td>
+<td>Jalankan <code>run-e2e.ps1</code> dengan batas waktu lebih longgar
+(atau di background) lalu baca berkas hasil</td>
+</tr>
+<tr>
+<td>Tiga pemeriksaan e2e gagal setelah perubahan (04, 49b, 49d)</td>
+<td>Teks banner dipindah ke paragraf flow-head; foto outfit sintetis
+tidak punya <code>faceBox</code> sehingga klausa panjang = “Preserve the
+person’s current hair length…”; pemeriksaan 49d memakai
+<code>indexOf(...) === 0</code> padahal prompt diawali “Edit only…”</td>
+<td>Uji disesuaikan dengan teks &amp; perilaku baru (klausa unknown
+diterima untuk foto tanpa wajah, cek prompt diawali
+<code>PROMPT_HEAD</code>); AI17 juga menerima klausa medium (“…must
+remain medium”)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="a.5-contoh-prompt-yang-terstruktur-pola-yang-dipakai">A.5 Contoh
@@ -821,19 +926,21 @@ DevTools Protocol. Ringkasan suite:</p>
 <td>Tes unit mesin, UI &amp; Virtual Try-On (katalog 50 gaya, warna,
 analisis piksel, 17 gaya makeup, 21 gaya outfit + 21 potongan, outfit
 pria 8 gaya, rekomendasi, aturan panjang rambut &amp; gender ketat,
-integrasi sinyal AI, prompt try-on 50 gaya, builder, pesan galat
-API)</td>
+integrasi sinyal AI, deteksi otomatis profil rambut (gender + panjang)
+sintetis, prompt try-on 50 gaya + klausa gender/panjang, builder, pesan
+galat API, opsi auto)</td>
 <td><code>site/tests/engine.test.html</code></td>
-<td>201</td>
-<td>201 lulus</td>
+<td>216</td>
+<td>216 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
 model AI fallback; termasuk 16 tes Virtual Try-On dengan stub
-<code>window.TryOn._fetch</code>)</td>
+<code>window.TryOn._fetch</code>, koreksi profil manual, dan try-on
+otomatis tanpa klik)</td>
 <td><code>site/tests/e2e.js</code></td>
-<td>91</td>
-<td>91 lulus</td>
+<td>109</td>
+<td>109 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end kamera (kamera palsu Chrome)</td>
@@ -843,10 +950,11 @@ model AI fallback; termasuk 16 tes Virtual Try-On dengan stub
 </tr>
 <tr>
 <td>Tes end-to-end fitur AI dengan model TensorFlow.js nyata
-(<code>http://localhost</code>)</td>
+(<code>http://localhost</code>) — termasuk auto-deteksi pengguna pria
+dari foto nyata <code>buzz-cut.jpg</code></td>
 <td><code>site/tests/e2e-ai.js</code></td>
-<td>13</td>
-<td>13 lulus</td>
+<td>20</td>
+<td>20 lulus</td>
 </tr>
 <tr>
 <td>Evaluasi model AI (50 foto referensi + kontrol negatif)</td>
@@ -857,8 +965,8 @@ model AI fallback; termasuk 16 tes Virtual Try-On dengan stub
 <tr>
 <td><strong>Total pemeriksaan otomatis</strong></td>
 <td>—</td>
-<td><strong>328</strong></td>
-<td><strong>328 lulus, 0 gagal</strong></td>
+<td><strong>368</strong></td>
+<td><strong>368 lulus, 0 gagal</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1219,7 +1327,7 @@ gaya; hasil rekomendasi &amp; analisis tetap benar</td>
 <td>50 kartu, 50 foto termuat, 50 nama sesuai; unit test memeriksa
 <code>curly-hair</code>/<code>afro</code> tidak ada di katalog; evaluasi
 AI 47/50 wajah (94%), 0 deteksi palsu</td>
-<td>Lulus (unit 201, e2e 91, kamera 23, AI 13)</td>
+<td>Lulus (unit 216, e2e 109, kamera 23, AI 20)</td>
 </tr>
 <tr>
 <td>TC-37</td>
@@ -1233,23 +1341,26 @@ terpotong), label outfit/makeup, langkah &amp; tips; tidak ada duplikat;
 rekomendasi tetap 3 kartu valid untuk 540 kombinasi</td>
 <td>50 kartu &amp; 50 foto termuat; 50 nama unik; 540 kombinasi
 rekomendasi valid; evaluasi AI pada 50 foto (47/50 wajah, 92,5%)</td>
-<td>Lulus (unit 201 + e2e 91)</td>
+<td>Lulus (unit 216 + e2e 109)</td>
 </tr>
 <tr>
 <td>TC-38</td>
 <td>Aturan panjang rambut ketat</td>
-<td>Pilih Hair Length = Long/Short/Medium di Ubah preferensi atau uji
-540 kombinasi preferensi (3 mode × 3 jenis rambut × 3 panjang × 5 acara
-× 4 preferensi gaya)</td>
+<td>Pilih Hair Length = Long/Short/Medium di Ubah preferensi, atau
+koreksi panjang rambut di kartu profil, atau uji 540 kombinasi
+preferensi (3 mode × 3 jenis rambut × 3 panjang × 5 acara × 4 preferensi
+gaya)</td>
 <td>Jika Long → hanya gaya bertag long; Short → hanya short; Medium →
-hanya medium; termasuk saat mode Alternatif Terdekat; tanpa pilihan
-panjang → semua panjang</td>
+hanya medium; termasuk saat mode Alternatif Terdekat; panjang rambut
+terdeteksi otomatis juga berlaku ketat; tanpa pilihan panjang → semua
+panjang</td>
 <td>540/540 kombinasi: 3 item valid &amp; semuanya mendukung panjang
 terpilih; rambut panjang tidak pernah menampilkan gaya short-only (mis.
 Pixie Cut), rambut pendek tidak pernah menampilkan gaya long-only;
-jumlah gaya per panjang: short 15, medium 43, long 36; catatan
-Alternatif Terdekat menyebut batas panjang</td>
-<td>Lulus (unit: 5 tes baru, total 149)</td>
+preferensi Long di UI → 3 kartu semuanya long; koreksi profil Long +
+Pria → 3 kartu pria semuanya long; jumlah gaya per panjang: short 15,
+medium 43, long 36</td>
+<td>Lulus (unit: 5 tes; e2e #30b, #30f)</td>
 </tr>
 <tr>
 <td>TC-39</td>
@@ -1264,7 +1375,7 @@ hairstyle</td>
 <td>50 kartu, 50 foto termuat, 50 nama unik; 10 id terhapus tidak ada di
 katalog/foto; 540 kombinasi rekomendasi valid; evaluasi AI 47/50 wajah
 (92,5%)</td>
-<td>Lulus (unit 201 + e2e 91)</td>
+<td>Lulus (unit 216 + e2e 109)</td>
 </tr>
 <tr>
 <td>TC-40</td>
@@ -1278,7 +1389,7 @@ outfit, 17 gaya makeup, 21 potongan, jenis &amp; panjang rambut, acara,
 preferensi, Dyson, langkah, tips)</td>
 <td>10 kartu pria, 10 foto pria termuat, nama unik, tiap gaya outfit
 pria punya ≥ 3 hairstyle; rekomendasi pria selalu 3 kartu</td>
-<td>Lulus (unit 201 + e2e 91)</td>
+<td>Lulus (unit 216 + e2e 109)</td>
 </tr>
 <tr>
 <td>TC-41</td>
@@ -1286,52 +1397,59 @@ pria punya ≥ 3 hairstyle; rekomendasi pria selalu 3 kartu</td>
 <td>Uji 36 kombinasi gender × mode × jenis rambut × panjang (unit) serta
 analisis foto dengan gender Pria dan Wanita</td>
 <td>Pria hanya menerima hairstyle pria, Wanita hanya hairstyle wanita;
-tidak pernah tercampur, termasuk di mode Alternatif Terdekat; tanpa
-pilihan gender = Wanita</td>
-<td>36/36 kombinasi lolos; default Wanita; pria dengan katalog khusus
-wanita → 0 item + catatan; katalog berisi 40 wanita + 10 pria</td>
-<td>Lulus (unit: 6 tes gender)</td>
+tidak pernah tercampur, termasuk di mode Alternatif Terdekat; profil
+gender kini terdeteksi otomatis dari foto (dapat dikoreksi manual)</td>
+<td>36/36 kombinasi lolos; pria dengan katalog khusus wanita → 0 item +
+catatan; katalog berisi 40 wanita + 10 pria; koreksi profil Pria → 3
+kartu pria; koreksi kembali Wanita → 3 kartu wanita</td>
+<td>Lulus (unit: 6 tes gender; e2e #30d–30h)</td>
 </tr>
 <tr>
 <td>TC-42</td>
-<td>Pemilih gender &amp; filter katalog</td>
-<td>Buka Choose Your Style / Ubah preferensi; klik Pria lalu Wanita;
-buka Katalog dan klik filter Pria/Wanita/Semua</td>
-<td>Pilihan gender tersimpan dan rekomendasi dihitung ulang tanpa
-mencampur gender; filter Pria hanya 10 gaya pria, Wanita hanya 40 gaya
-wanita, Semua 70</td>
-<td>Pemilih gender tampil (default Wanita), Ubah preferensi memiliki 5
-grup (gender + 4 preferensi), filter katalog Pria 10 / Wanita 40 / Semua
-50, setiap kartu berlabel Pria/Wanita</td>
-<td>Lulus (e2e #02e1, #04, #25–28)</td>
+<td>Tanpa pemilih gender &amp; filter katalog</td>
+<td>Buka Choose Your Style / Ubah preferensi; buka Katalog dan klik
+filter Pria/Wanita/Semua</td>
+<td>Tidak ada pemilih Wanita/Pria di Choose Your Style maupun Ubah
+preferensi; 3 kartu mode langsung aktif; filter katalog Pria hanya 10
+gaya pria, Wanita 40 gaya wanita, Semua 50</td>
+<td><code>pick-gender</code> = 0, grup gender = 0, 3 tombol choose-mode
+aktif; Ubah preferensi 4 grup (hair type, hair length, occasion, style
+preference); filter katalog Pria 10 / Wanita 40 / Semua 50, setiap kartu
+berlabel Pria/Wanita</td>
+<td>Lulus (e2e #02e1, #04–04c, #25–28; AI #01b)</td>
 </tr>
 <tr>
 <td>TC-43</td>
 <td>Hairstyle pria tanpa kecocokan makeup</td>
 <td>Periksa 10 hairstyle pria di katalog/detail; jalankan mode Makeup
-&amp; Complete Look dengan gender Pria; coba pilih Match My Makeup saat
-gender Pria</td>
+&amp; Complete Look dengan pengguna pria (foto pria nyata / koreksi
+profil Pria)</td>
 <td>Hairstyle pria tidak punya tag makeup; faktor makeup diabaikan (skor
 identik untuk makeup natural/gyaru/baddie); rekomendasi pria tidak
-memuat alasan makeup; Match My Makeup tidak tersedia untuk pria; wanita
+memuat alasan makeup; analisis/kartu makeup pria tidak dibuat; wanita
 tetap memakai kecocokan makeup</td>
 <td>30/10 pria makeupStyles kosong; 40/40 wanita punya tag makeup; 3 tes
-baru lulus (mode makeup pria identik, alasan tanpa makeup, wanita tetap
-memakai makeup); tombol Match My Makeup nonaktif untuk pria</td>
-<td>Lulus (unit 201 + e2e 91)</td>
+unit baru lulus; koreksi profil ke Pria saat mode makeup → diarahkan
+memilih mode lain; kartu makeup hilang saat profil Pria; AI #16 (foto
+pria nyata) tanpa kartu makeup</td>
+<td>Lulus (unit 216 + e2e #30d, #30h; AI #16)</td>
 </tr>
 <tr>
 <td>TC-44</td>
-<td>Gender wajib dipilih eksplisit</td>
-<td>Buka Get Started (#/style) dengan sesi baru; amati kartu mode; coba
-klik mode tanpa memilih gender; lalu pilih Wanita/Pria</td>
-<td>Belum ada gender tersorot, 3 kartu mode nonaktif dan handler menolak
-dengan pesan; setelah memilih Wanita/Pria, 3 mode aktif (kecuali Match
-My Makeup untuk Pria) dan rekomendasi memakai gender tersebut</td>
-<td>Sebelum memilih: 0 <code>.opt.selected</code>, 0 tombol choose-mode
-aktif; setelah memilih Wanita: 1 tersorot &amp; 3 mode aktif; pemilih
-gender juga ada di Ubah preferensi (5 grup)</td>
-<td>Lulus (e2e #04, #04b, #25–28)</td>
+<td>Deteksi otomatis gender dari foto (tanpa memilih)</td>
+<td>Buka Get Started (#/style) dengan sesi baru → unggah foto wajah
+wanita (<code>bob-cut.jpg</code>) dan foto pria
+(<code>buzz-cut.jpg</code>) tanpa memilih gender</td>
+<td>Gender dikenali otomatis (MobileNet + heuristik piksel + BlazeFace);
+foto wanita → Wanita, 3 rekomendasi wanita; foto pria → Pria, 3
+rekomendasi pria; badge “Profil: …” tampil di halaman hasil</td>
+<td>3 kartu mode aktif tanpa memilih gender; foto
+<code>bob-cut.jpg</code> → profil Wanita, 3 kartu wanita; foto
+<code>buzz-cut.jpg</code> → profil Pria, 3 kartu pria; 28/29 aset foto
+referensi terdeteksi benar saat probe kalibrasi; deteksi sintetis
+pria/wanita lulus unit test</td>
+<td>Lulus (e2e #04–04c, #19x, #30d–30h; AI #14–AI16; unit: 3 tes
+profil)</td>
 </tr>
 <tr>
 <td>TC-45</td>
@@ -1350,35 +1468,46 @@ formal memuat “Outfit formal Anda” tanpa teks gaya wanita</td>
 </tr>
 <tr>
 <td>TC-46</td>
-<td>Virtual Try-On — tombol &amp; modal</td>
+<td>Virtual Try-On — tombol &amp; modal “Hasil Akhir”</td>
 <td>Di halaman hasil klik <strong>Try On — Coba di Foto Saya</strong>
 pada kartu ke-1; di halaman Hairstyle Details klik tombol yang sama</td>
 <td>Tiap kartu rekomendasi (3) dan halaman detail punya tombol Try On;
-modal terbuka berisi foto pengguna + prompt template yang diawali “Edit
-only the hairstyle of the person in the input photo to &lt;Nama Gaya&gt;
-—” dan diakhiri “…photorealistic studio quality.”</td>
+modal berjudul <strong>Hasil Akhir</strong> terbuka berisi foto
+pengguna, info profil/panjang, chip 3 rekomendasi, dan prompt template
+yang diawali “Edit only the hairstyle of the person in the input photo
+to &lt;Nama Gaya&gt; —” serta klausa gender + panjang rambut di
+akhir</td>
 <td>3 tombol di hasil, 1 di detail; modal <code>.open</code> dengan
-<code>#tryonPrompt</code> berisi nama gaya + deskripsi visual,
-<code>#tryonTitle</code> sesuai gaya, panel “Foto Anda” termuat; prompt
-length &gt; 400 karakter; Escape &amp; tombol tutup menutup modal dan
-membersihkan state</td>
-<td>Lulus (e2e 19a–19c, 19k–19m, 38b–38d)</td>
+<code>#tryonPrompt</code> berisi nama gaya + deskripsi visual + klausa
+gender &amp; panjang, <code>#tryonTitle</code> sesuai gaya, panel “Foto
+Anda” termuat, 3 chip <code>.tryon-picks</code>; prompt length &gt; 400
+karakter; Escape &amp; tombol tutup menutup modal dan membersihkan
+state</td>
+<td>Lulus (e2e 19a–19c2, 19k–19m, 38b–38d, 49c)</td>
 </tr>
 <tr>
 <td>TC-47</td>
-<td>Virtual Try-On — prompt 50 gaya &amp; pengaturan</td>
+<td>Virtual Try-On — prompt 50 gaya + klausa gender/panjang &amp;
+pengaturan</td>
 <td>Uji unit: <code>TryOn.buildPrompt</code> untuk 50 hairstyle katalog
-dan 50 kunci <code>HAIR_EN</code>; buka modal → periksa pemilih provider
-&amp; kolom API key</td>
-<td>Prompt setiap gaya memuat nama, deskripsi visual Inggris, dan
-kalimat “Keep…completely unchanged” + “Ensure…photorealistic studio
-quality”; 3 provider (Gemini, OpenAI, OpenRouter) tersedia; kolom API
-key bertipe <code>password</code>; tanpa key muncul status “API key
-belum diisi”</td>
-<td>50/50 prompt valid, 50/50 deskripsi Inggris ada, 3 opsi provider,
-<code>#tryonKey.type === 'password'</code>; menekan Edit Rambut Sekarang
+dan 50 kunci <code>HAIR_EN</code>; uji
+<code>genderClause</code>/<code>lengthClause</code>; buka modal →
+periksa pemilih provider, kolom API key, dan checkbox try-on
+otomatis</td>
+<td>Prompt setiap gaya memuat nama, deskripsi visual Inggris, kalimat
+“Keep…completely unchanged” + “Ensure…photorealistic studio quality”,
+lalu klausa gender (mis. “The person is a man: use a men’s haircut only
+and never a women’s hairstyle.”) dan klausa panjang (mis. “Keep the hair
+long — do not shorten it… must remain long.” / “…must remain short.” /
+“…must remain medium.” / “Preserve the person’s current hair length…”);
+3 provider tersedia; kolom API key <code>password</code>; checkbox
+otomatis default aktif</td>
+<td>50/50 prompt valid &amp; unik; klausa pria/wanita/panjang
+pendek/sedang/panjang/unknown terverifikasi; 3 opsi provider;
+<code>#tryonKey.type === 'password'</code>;
+<code>#tryonAuto.checked === true</code>; menekan Edit Rambut Sekarang
 tanpa key → pesan “API key belum diisi…” dan 0 panggilan API</td>
-<td>Lulus (unit 13 tes try-on; e2e 19c, 19d)</td>
+<td>Lulus (unit 22 tes try-on; e2e 19b–19d, 30g; AI #17)</td>
 </tr>
 <tr>
 <td>TC-48</td>
@@ -1403,6 +1532,76 @@ not valid” → “API key … tidak valid atau sudah kedaluwarsa”; provider
 &amp; key tersimpan saat modal dibuka ulang; 0 error JavaScript</td>
 <td>Lulus (e2e 19e–19j, 19l, 38b–38d; unit: pemetaan galat API)</td>
 </tr>
+<tr>
+<td>TC-49</td>
+<td>Deteksi otomatis panjang rambut</td>
+<td>Uji unit <code>Engine.estimateHairLength</code> dengan gambar
+sintetis (rambut di samping wajah sampai leher, sampai dagu, hanya di
+atas kepala, tanpa faceBox); unggah foto nyata; koreksi manual di kartu
+profil</td>
+<td>Rambut di samping wajah hingga leher → Long; sampai dagu → Medium;
+hanya di atas/sisi atas kepala → Short; tanpa faceBox → panjang tidak
+dikarang (kosong); rekomendasi memakai panjang terdeteksi (atau pilihan
+manual) secara ketat</td>
+<td>3/3 kasus sintetis + kasus tanpa model lulus; kartu profil
+menampilkan sumber “piksel + BlazeFace”; preferensi Long → 3 kartu long;
+koreksi Long/Pria → 3 kartu pria long; foto sintetis Fashion/wanita →
+klausa panjang sesuai</td>
+<td>Lulus (unit: 4 tes panjang; e2e #30b, #30c, #30f; AI #15b, #17)</td>
+</tr>
+<tr>
+<td>TC-50</td>
+<td>Koreksi manual profil (gender &amp; panjang rambut)</td>
+<td>Di halaman <strong>Koreksi Hasil Analisis AI</strong> (kartu Profil
+Rambut Terdeteksi Otomatis) klik Pria, lalu Long, Apply Changes; lalu
+kembalikan ke Wanita</td>
+<td>Pilihan tersorot, sumber berubah “dikoreksi manual”, kartu makeup
+hilang untuk Pria, rekomendasi dihitung ulang ketat (pria hanya
+hairstyle pria, panjang Long saja), chip Profil di hasil ikut
+berubah</td>
+<td>Tombol Pria/Long aktif; kartu makeup hilang (3 → 2 kartu); 3 kartu
+pria semuanya long; chip “Profil: Pria · Rambut Long · dikoreksi”;
+kembali ke Wanita → 3 kartu wanita; koreksi Pria saat mode makeup →
+diarahkan ke #/style</td>
+<td>Lulus (e2e #20, #20b, #30c–30h)</td>
+</tr>
+<tr>
+<td>TC-51</td>
+<td>Try-on OTOMATIS setelah upload (tanpa klik tambahan)</td>
+<td>Simpan API key Gemini + mode otomatis aktif; unggah foto outfit
+(mode Outfit); amati layar tanpa klik apa pun. Lalu pilih chip
+rekomendasi lain di modal</td>
+<td>Setelah rekomendasi tampil, modal <strong>Hasil Akhir</strong>
+terbuka sendiri dan AI langsung mengedit rambut di foto sesuai
+rekomendasi teratas (1 panggilan API otomatis, info “Otomatis · Selesai
+dalam …”); chip #2/#3 mengganti gaya &amp; mengedit ulang otomatis;
+tanpa API key modal tetap terbuka dengan form pengaturan + info (tidak
+ada panggilan API); mode otomatis dapat dimatikan lewat checkbox
+(tersimpan, tidak hilang saat ganti provider/key)</td>
+<td><code>fetchCalls</code> = 1 setelah upload tanpa klik; prompt = gaya
+teratas + klausa gender/panjang; hasil tampil; klik chip #2 →
+<code>fetchCalls</code> = 2 dengan prompt gaya #2; Escape menutup modal;
+<code>saveSettings({auto:false})</code> dihormati; mode demo/tanpa foto
+nyata tidak memicu API; unit: 5 tes pengaturan auto</td>
+<td>Lulus (e2e #49–49f; unit: tes auto settings)</td>
+</tr>
+<tr>
+<td>TC-52</td>
+<td>Aturan gender &amp; panjang ketat di Virtual Try-On</td>
+<td>Pengguna pria (terdeteksi/koreksi) membuka Try On dari kartu
+rekomendasi pria; uji juga <code>openTryOn</code> dengan id hairstyle
+lawan jenis</td>
+<td>Try-on menolak hairstyle lawan jenis (dialihkan ke rekomendasi
+sejenis / toast); prompt memuat klausa pria (“The person is a man: use a
+men’s haircut only and never a women’s hairstyle.”) dan klausa panjang
+sesuai (short/medium/long/unknown); tidak pernah memakai klausa
+wanita</td>
+<td>Judul modal = gaya pria; prompt foto <code>buzz-cut.jpg</code>
+memuat klausa pria + panjang medium (“…must remain medium.”); koreksi
+Pria + Long → prompt memuat klausa pria + “must remain long.”; 0 error
+JavaScript</td>
+<td>Lulus (e2e #30g; AI #17; unit: prompt gender/panjang)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="b.2-catatan-pengujian">B.2 Catatan Pengujian</h2>
@@ -1419,16 +1618,30 @@ sehingga model TensorFlow.js dimuat dari folder
 <li>Waktu inferensi pada pengujian memakai backend <strong>CPU</strong>
 (Chrome headless tanpa GPU). Pada browser pengguna dengan WebGL,
 inferensi berjalan lebih cepat.</li>
-<li>Pengujian <strong>Virtual Try-On</strong> (TC-46–TC-48) memakai
-<em>stub</em> <code>window.TryOn._fetch</code> sehingga tidak ada
-panggilan jaringan nyata; <strong>API key nyata
+<li>Pengujian <strong>Virtual Try-On</strong> (TC-46–TC-48, TC-51–TC-52)
+memakai <em>stub</em> <code>window.TryOn._fetch</code> sehingga tidak
+ada panggilan jaringan nyata; <strong>API key nyata
 (Gemini/OpenAI/OpenRouter) belum diuji</strong> karena tidak tersedia
-saat pengembangan. Yang diverifikasi: susunan prompt untuk 50 gaya,
-penyimpanan API key di <code>localStorage</code>, endpoint/header/body
-untuk 3 provider, alur mode manual, serta pemetaan galat API menjadi
-pesan berbahasa Indonesia. Foto &amp; prompt pada mode nyata hanya
-dikirim ke penyedia pilihan pengguna saat ia menekan <em>Edit Rambut
-Sekarang</em>.</li>
+saat pengembangan. Yang diverifikasi: susunan prompt untuk 50 gaya
+(termasuk klausa gender &amp; panjang rambut), penyimpanan API key &amp;
+opsi otomatis di <code>localStorage</code>, endpoint/header/body untuk 3
+provider, alur mode manual, pemicu otomatis setelah upload, serta
+pemetaan galat API menjadi pesan berbahasa Indonesia. Foto &amp; prompt
+pada mode nyata hanya dikirim ke penyedia pilihan pengguna saat try-on
+berjalan (otomatis bila API key tersimpan dan mode otomatis aktif, atau
+saat menekan <em>Edit Rambut Sekarang</em>).</li>
+<li><strong>Deteksi otomatis profil rambut</strong> (TC-44, TC-49–TC-50)
+dikalibrasi terhadap 29 foto referensi di
+<code>assets/hairstyles/</code>: gender benar 28/29 (satu kasus
+<code>low-ponytail.jpg</code> terbaca pria), panjang rambut sesuai untuk
+aset ber-<code>faceBox</code> (tanpa <code>faceBox</code> → panjang
+kosong dan tidak mengarang). Foto pria nyata <code>buzz-cut.jpg</code>
+diuji ujung-ke-ujung di suite AI (profil Pria → 3 rekomendasi pria →
+prompt try-on pria); foto wanita nyata <code>bob-cut.jpg</code> diuji di
+bagian A. Karena hasil heuristik dapat keliru pada foto tertentu, kartu
+<strong>Profil Rambut Terdeteksi Otomatis</strong> menyediakan koreksi
+manual gender &amp; panjang rambut yang langsung dipakai untuk
+rekomendasi dan try-on.</li>
 </ul>
 <h1 id="lampiran-c---hasil-evaluasi-fitur-ai">Lampiran C - Hasil
 Evaluasi Fitur AI</h1>
@@ -2092,7 +2305,8 @@ Chrome; halaman menampilkan JSON hasil lengkap dan mengisi
 <code>window.__evalResult</code>.</li>
 <li>Uji alur AI end-to-end:
 <code>powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1</code>
-(13 pemeriksaan).</li>
+(20 pemeriksaan, termasuk auto-deteksi pengguna pria dari foto
+<code>buzz-cut.jpg</code>).</li>
 </ol>
 <h1 id="daftar-pustaka">Daftar Pustaka</h1>
 <ol type="1">

@@ -692,6 +692,9 @@ body.tryon-open { overflow: hidden; }
 .tryon-busy { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(6, 14, 28, .8); color: #fff; font-size: .9rem; text-align: center; padding: 18px; }
 .tryon-busy span:last-child { color: #b9cbe6; font-size: .8rem; }
 .tryon-spinner { width: 40px; height: 40px; border-radius: 50%; border: 3.5px solid rgba(255, 255, 255, .2); border-top-color: #6fb1ff; border-right-color: #b39bff; animation: spin 1s linear infinite; }
+.tryon-picks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.tryon-picks-label { font-size: .82rem; font-weight: 700; color: var(--navy); display: inline-flex; align-items: center; gap: 5px; }
+.tryon-picks-label svg { width: 15px; height: 15px; }
 .tryon-prompt { margin-top: 14px; }
 .tryon-prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .tryon-prompt-head label { font-weight: 700; font-size: .86rem; color: var(--navy); }
@@ -705,6 +708,8 @@ body.tryon-open { overflow: hidden; }
 .tryon-settings-body { padding: 4px 14px 14px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; align-items: end; }
 .tryon-settings-body label { display: flex; flex-direction: column; gap: 5px; font-size: .8rem; font-weight: 700; color: var(--navy); }
 .tryon-settings-body select, .tryon-settings-body input { border: 1px solid var(--line-dark); border-radius: 12px; padding: 9px 11px; font: inherit; font-size: .86rem; font-weight: 500; background: #fff; color: var(--text); width: 100%; }
+.tryon-settings-body label.tryon-auto-toggle { flex-direction: row; align-items: flex-start; gap: 8px; grid-column: 1 / -1; font-weight: 600; font-size: .82rem; line-height: 1.45; color: var(--navy); cursor: pointer; }
+.tryon-settings-body label.tryon-auto-toggle input { width: 16px; height: 16px; flex: none; margin: 2px 0 0; padding: 0; accent-color: var(--blue-dark); }
 .tryon-hint { grid-column: 1 / -1; margin: 0; font-size: .78rem; color: var(--muted); line-height: 1.5; }
 .tryon-hint a { color: var(--blue-dark); font-weight: 700; word-break: break-all; }
 .tryon-error, .tryon-info { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; font-size: .86rem; line-height: 1.5; }

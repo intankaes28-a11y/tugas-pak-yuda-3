@@ -13,7 +13,6 @@
   try {
     /* ===== Masuk ke Upload (Match My Makeup) ===== */
     await click('.hero-actions a.btn-primary'); await sleep(150);
-    await click('[data-action="pick-gender"][data-value="female"]'); await sleep(150);
     await click('[data-action="choose-mode"][data-mode="makeup"]'); await sleep(180);
     check('C01 upload: tombol Ambil Foto dengan Kamera tersedia', !!$('[data-action="open-camera"][data-slot="makeup"]') && /Ambil Foto dengan Kamera/.test($('[data-action="open-camera"]').textContent), hash());
     check('C02 upload: tombol Unggah Foto tetap tersedia', !!$('.upload-alt [data-action="pick-file"][data-slot="makeup"]'));
@@ -68,7 +67,9 @@
     check('C20 hasil: preferensi belum diisi -> dinilai netral (badge tanpa preferensi)', $$('.summary-chips .badge').some((b) => /Tanpa preferensi tambahan/.test(b.textContent)), $$('.summary-chips .badge').map((b) => b.textContent));
     check('C21 analisis foto kamera: kartu review berisi Analisis Makeup', (() => { location.hash = '#/review'; return true; })());
     await sleep(350);
-    check('C22 review: hanya kartu Analisis Makeup (mode makeup)', $$('.attr-card').length === 1 && /Analisis Makeup/.test(($('.attr-card h3') || {}).textContent || ''), $$('.attr-card').length);
+    const camCards = $$('.attr-card');
+    check('C22 review: kartu profil otomatis + kartu Analisis Makeup (mode makeup, tanpa kartu outfit)',
+      camCards.length === 2 && !!$('#profileCard') && camCards.some((c) => c.id !== 'profileCard' && /Analisis Makeup/.test(c.textContent)) && !camCards.some((c) => /Analisis Outfit/.test(c.textContent)), camCards.map((c) => (c.querySelector('h3') || {}).textContent));
     check('C23 tidak ada error JavaScript', (window.__errors || []).length === 0, window.__errors);
 
   } catch (e) {

@@ -110,10 +110,28 @@
   };
 
   /* ---------- Prompt ---------- */
-  function buildPrompt(h) {
+  /* Aturan tambahan agar hasil edit tidak melanggar gender & panjang rambut:
+     - pria hanya memakai potongan pria (tidak pernah berubah menjadi rambut wanita), wanita sebaliknya;
+     - rambut panjang tetap panjang, rambut pendek tetap pendek (tidak ditukar). */
+  const GENDER_CLAUSE = {
+    male: "The person is a man: use a men's haircut only and never a women's hairstyle.",
+    female: "The person is a woman: use a women's hairstyle only and never a men's haircut."
+  };
+  const LENGTH_CLAUSE = {
+    long: 'Keep the hair long — do not shorten it into a short or medium hairstyle; the final hair length must remain long.',
+    medium: 'Keep the hair medium length — do not make it very short or very long; the final hair length must remain medium.',
+    short: 'Keep the hair short — do not lengthen it into a medium or long hairstyle; the final hair length must remain short.',
+    unknown: "Preserve the person's current hair length — never turn long hair into short hair or short hair into long hair."
+  };
+  function genderClause(gender) { return GENDER_CLAUSE[gender === 'male' ? 'male' : 'female']; }
+  function lengthClause(hairLength) { return LENGTH_CLAUSE[hairLength === 'long' || hairLength === 'short' || hairLength === 'medium' ? hairLength : 'unknown']; }
+  function buildPrompt(h, opts) {
     if (!h) throw new Error('Hairstyle tidak ditemukan.');
+    opts = opts || {};
     const visual = HAIR_EN[h.id] || h.tagline || h.name;
-    return PROMPT_HEAD + h.name + ' — ' + visual + '. ' + PROMPT_KEEP + ' ' + PROMPT_QUALITY;
+    const gender = opts.gender === 'male' || opts.gender === 'female' ? opts.gender : (h.gender || 'female');
+    const base = PROMPT_HEAD + h.name + ' — ' + visual + '. ' + PROMPT_KEEP + ' ' + PROMPT_QUALITY;
+    return base + ' ' + genderClause(gender) + ' ' + lengthClause(opts.hairLength);
   }
 
   /* ---------- Pengaturan (provider + API key) di localStorage ---------- */
@@ -129,13 +147,14 @@
     const provider = PROVIDERS[raw.provider] ? raw.provider : 'gemini';
     const keys = {};
     PROVIDER_ORDER.forEach((k) => { keys[k] = raw.keys && typeof raw.keys[k] === 'string' ? raw.keys[k] : ''; });
-    return { provider: provider, keys: keys };
+    return { provider: provider, keys: keys, auto: raw.auto !== false };
   }
   function saveSettings(s) {
     const cur = getSettings();
     const next = {
       provider: s && PROVIDERS[s.provider] ? s.provider : cur.provider,
-      keys: Object.assign({}, cur.keys, (s && s.keys) || {})
+      keys: Object.assign({}, cur.keys, (s && s.keys) || {}),
+      auto: s && typeof s.auto === 'boolean' ? s.auto : cur.auto
     };
     PROVIDER_ORDER.forEach((k) => { next.keys[k] = typeof next.keys[k] === 'string' ? next.keys[k] : ''; });
     try { global.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); return true; } catch (e) { return false; }
@@ -313,6 +332,10 @@
     PROMPT_HEAD: PROMPT_HEAD,
     PROMPT_KEEP: PROMPT_KEEP,
     PROMPT_QUALITY: PROMPT_QUALITY,
+    GENDER_CLAUSE: GENDER_CLAUSE,
+    LENGTH_CLAUSE: LENGTH_CLAUSE,
+    genderClause: genderClause,
+    lengthClause: lengthClause,
     buildPrompt: buildPrompt,
     getSettings: getSettings,
     saveSettings: saveSettings,

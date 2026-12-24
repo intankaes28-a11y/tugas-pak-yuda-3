@@ -78,9 +78,10 @@
     check('03 Get Started -> #/style', hash() === '#/style', hash());
 
     /* ===== 2. Choose Your Style ===== */
-    check('04 style: gender wajib dipilih eksplisit - belum ada yang terpilih & 3 kartu mode nonaktif', $$('.choice-card').length === 3 && $$('[data-action="pick-gender"]').length === 2 && $$('.opt.selected').length === 0 && $$('[data-action="choose-mode"]').length === 0);
-    await click('[data-action="pick-gender"][data-value="female"]'); await sleep(200);
-    check('04b style: pilih Wanita -> Wanita tersorot & 3 mode analisis aktif', $$('.opt-group[data-group="gender"] .opt.selected').length === 1 && /Wanita/.test($('.opt-group[data-group="gender"] .opt.selected').textContent) && $$('[data-action="choose-mode"]').length === 3);
+    check('04 style: TIDAK ada pemilih Wanita/Pria - 3 kartu mode langsung aktif, banner deteksi otomatis tampil, rambut langsung diubah',
+      $$('.choice-card').length === 3 && $$('[data-action="pick-gender"]').length === 0 && $$('.opt-group[data-group="gender"]').length === 0 && $$('[data-action="choose-mode"]').length === 3 && $$('.note-banner').some((b) => /Deteksi otomatis/.test(b.textContent) && /MobileNet, BlazeFace/.test(b.textContent)) && /langsung diubah/i.test($('.flow-head').textContent), { cards: $$('.choice-card').length, banners: $$('.note-banner').map((b) => b.textContent.slice(0, 60)) });
+    check('04b style: copy menjelaskan gender & panjang rambut dideteksi otomatis (tanpa memilih Wanita/Pria)', /Tidak perlu memilih/i.test($('.flow-head').textContent) && /dideteksi otomatis/i.test($('.flow-head').textContent) && /rambut panjang tidak akan diubah menjadi pendek/i.test($('.flow-head').textContent));
+    check('04c style: 3 mode (outfit, makeup, complete) semuanya dapat diklik tanpa syarat gender', $$('.choice-card[data-action="choose-mode"]').every((b) => !b.disabled && /outfit|makeup|complete/.test(b.dataset.mode)));
     await click('[data-action="choose-mode"][data-mode="complete"]');
     await sleep(150);
     check('05 pilih Complete Look -> #/upload', hash() === '#/upload', hash());
@@ -115,7 +116,8 @@
     const gotResults = await waitFor(() => resultsReady(3), 10000);
     const elapsed = Math.round(performance.now() - tUpload);
     check('15 analisis selesai -> rekomendasi langsung tampil (#/results, 3 kartu), total < 12 detik', !!gotResults && elapsed < 12000, { hash: hash(), cards: $$('.rec-card').length, elapsed });
-    check('16 results: tanpa preferensi -> badge "Tanpa preferensi tambahan"', $$('.summary-chips .badge').some((b) => /Tanpa preferensi tambahan/.test(b.textContent)), $$('.summary-chips .badge').map((b) => b.textContent));
+    check('16 results: tanpa preferensi -> badge "Tanpa preferensi tambahan" + badge profil terdeteksi otomatis', $$('.summary-chips .badge').some((b) => /Tanpa preferensi tambahan/.test(b.textContent)) && $$('.summary-chips .badge').some((b) => /^Profil: (Pria|Wanita)/.test(b.textContent.trim()) && /terdeteksi otomatis|dikoreksi/.test(b.textContent)), $$('.summary-chips .badge').map((b) => b.textContent));
+    check('16b results: catatan menjelaskan aturan gender & panjang rambut ketat serta try-on otomatis', /pria hanya menerima hairstyle pria/i.test($('.rec-footnote').textContent) && /rambut panjang tetap panjang/i.test($('.rec-footnote').textContent) && /otomatis/i.test($('.rec-footnote').textContent));
 
     /* ===== 6. Hasil rekomendasi ===== */
     let cards = $$('.rec-card');
@@ -130,14 +132,19 @@
     /* ===== 6b. Virtual Try-On (Try On — edit hairstyle dengan AI) ===== */
     const tryonBtns = $$('.rec-card [data-action="tryon"]');
     check('19a results: tiap kartu punya tombol Try On — Coba di Foto Saya', tryonBtns.length === 3 && tryonBtns.every((b) => /Try On/.test(b.textContent) && b.dataset.id === b.closest('.rec-card').dataset.rec), tryonBtns.length);
+    // Rekomendasi untuk foto sintetis (wanita) harus berisi hairstyle wanita
+    const recGenders = cards.map((c) => (window.CATALOG.hairstyles.find((h) => h.id === c.dataset.rec) || {}).gender);
+    check('19x results: rekomendasi mengikuti profil gender terdeteksi (wanita) - 3 kartu hairstyle wanita', recGenders.every((g) => g === 'female'), recGenders);
     const recName = cards[0].querySelector('h3').textContent.trim();
     await click(tryonBtns[0]);
     await sleep(250);
     const tPrompt = $('#tryonPrompt');
-    check('19b try-on: modal terbuka dengan foto Anda + prompt template berisi nama hairstyle',
-      !!$('#tryonModal.open') && !!$('#tryonDialog') && !!$('.tryon-pane img') && !!tPrompt && tPrompt.value.indexOf('Edit only the hairstyle of the person in the input photo to ' + recName + ' — ') === 0 && /Keep the person's exact facial identity, facial structure, skin texture, expression, makeup, eyeglasses or accessories, clothing, pose, lighting, and background completely unchanged\./.test(tPrompt.value) && /Ensure natural hairline blending, realistic hair strands, soft shadows on the forehead and neck, and photorealistic studio quality\.$/.test(tPrompt.value), tPrompt && tPrompt.value.slice(0, 120));
-    check('19c try-on: prompt memuat deskripsi visual gaya & pengaturan 3 provider + API key tersedia',
-      tPrompt.value.length > 400 && $$('#tryonProvider option').length === 3 && !!$('#tryonKey') && $('#tryonKey').type === 'password' && /API key belum diisi/.test(($('#tryonKeyState') || {}).textContent || ''));
+    check('19b try-on: modal terbuka dengan foto Anda + prompt template berisi nama hairstyle + klausa gender & panjang rambut',
+      !!$('#tryonModal.open') && !!$('#tryonDialog') && !!$('.tryon-pane img') && !!tPrompt && tPrompt.value.indexOf('Edit only the hairstyle of the person in the input photo to ' + recName + ' — ') === 0 && /Keep the person's exact facial identity, facial structure, skin texture, expression, makeup, eyeglasses or accessories, clothing, pose, lighting, and background completely unchanged\./.test(tPrompt.value) && /Ensure natural hairline blending, realistic hair strands, soft shadows on the forehead and neck, and photorealistic studio quality\./.test(tPrompt.value) && /The person is a woman: use a women's hairstyle only and never a men's haircut\./.test(tPrompt.value) && /(Keep the hair (long|medium|short)|Preserve the person's current hair length)/.test(tPrompt.value), tPrompt && tPrompt.value.slice(0, 160));
+    check('19c try-on: prompt memuat deskripsi visual gaya & pengaturan 3 provider + API key tersedia + opsi otomatis',
+      tPrompt.value.length > 400 && $$('#tryonProvider option').length === 3 && !!$('#tryonKey') && $('#tryonKey').type === 'password' && /API key belum diisi/.test(($('#tryonKeyState') || {}).textContent || '') && !!$('#tryonAuto') && $('#tryonAuto').checked === true);
+    check('19c2 try-on: modal punya judul Hasil Akhir, info profil/panjang, dan chip pilih 3 rekomendasi',
+      /Hasil Akhir/.test($('#tryonDialog').textContent) && /Profil:/.test($('#tryonDialog').textContent) && $$('.tryon-picks [data-action="tryon-pick"]').length === 3);
     let fetchCalls = 0, lastReq = null;
     const realFetch = window.fetch ? window.fetch.bind(window) : null;
     const tinyPng = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -204,17 +211,22 @@
     window.TryOn._fetch = null;
     localStorage.removeItem(window.TryOn.STORAGE_KEY);
     check('19m try-on: tombol tutup menutup modal; state pengujian try-on dibersihkan', !$('#tryonModal').classList.contains('open') && window.TryOn._fetch === null && !localStorage.getItem(window.TryOn.STORAGE_KEY));
+    // Matikan try-on otomatis sementara untuk pengujian halaman lain (diaktifkan kembali di bagian 13)
+    window.TryOn.saveSettings({ auto: false });
 
     /* ===== 7. Koreksi hasil analisis (opsional, dari halaman hasil) ===== */
     await click('a.link-back[href="#/review"]');
     await sleep(200);
-    check('20 Koreksi hasil analisis -> #/review dengan 2 kartu (outfit & makeup)', hash() === '#/review' && $$('.attr-card').length === 2, { hash: hash(), cards: $$('.attr-card').length });
-    const chipsBefore = $$('.attr-card')[0].querySelectorAll('.color-chip').length;
+    check('20 Koreksi hasil analisis -> #/review dengan 3 kartu (profil otomatis, outfit & makeup)', hash() === '#/review' && $$('.attr-card').length === 3 && !!$('#profileCard') && /Profil Rambut Terdeteksi Otomatis/.test($('#profileCard').textContent), { hash: hash(), cards: $$('.attr-card').length });
+    check('20b review: kartu profil menampilkan tombol koreksi gender (Wanita/Pria) & panjang rambut (Short/Medium/Long) + sumber deteksi',
+      $$('#profileCard [data-action="set-profile"][data-key="gender"]').length === 2 && $$('#profileCard [data-action="set-profile"][data-key="hairLength"]').length === 3 && /Sinyal:|wajah terdeteksi|otomatis/i.test($('#profileCard').textContent));
+    const outfitCard = () => $$('.attr-card').find((c) => c.id !== 'profileCard' && c.querySelector('[data-factor="outfit"]'));
+    const chipsBefore = outfitCard().querySelectorAll('.color-chip').length;
     await click('[data-action="add-color"][data-factor="outfit"]');
-    const chipsAfterAdd = $$('.attr-card')[0].querySelectorAll('.color-chip').length;
+    const chipsAfterAdd = outfitCard().querySelectorAll('.color-chip').length;
     check('21 review: tambah warna menambah chip', chipsAfterAdd === chipsBefore + 1, { chipsBefore, chipsAfterAdd });
     await click('.attr-card [data-action="remove-color"]');
-    check('22 review: hapus warna mengurangi chip', $$('.attr-card')[0].querySelectorAll('.color-chip').length === chipsBefore);
+    check('22 review: hapus warna mengurangi chip', outfitCard().querySelectorAll('.color-chip').length === chipsBefore);
     const sel = $('select[data-change="makeup-style"]');
     sel.value = 'baddie'; sel.dispatchEvent(new Event('change', { bubbles: true }));
     await sleep(120);
@@ -226,22 +238,61 @@
     /* ===== 8. Preferensi opsional ===== */
     await click('a[href="#/personalize"].btn');
     await sleep(200);
-    check('25 Ubah preferensi -> #/personalize (opsional; gender Wanita terpilih default, preferensi lain kosong)', hash() === '#/personalize' && $$('.opt-group').length === 5 && $$('.opt.selected').length === 1 && !!$('.opt-group[data-group="gender"] .opt.selected') && /Wanita/.test($('.opt-group[data-group="gender"] .opt.selected').textContent), { hash: hash(), sel: $$('.opt.selected').length });
-    check('26 personalize: label opsional & tombol simpan tampil', /opsional/i.test($('.flow-head').textContent) && !!$('[data-action="save-prefs"]'));
+    check('25 Ubah preferensi -> #/personalize (opsional; tanpa grup gender, preferensi kosong, banner profil otomatis tampil)',
+      hash() === '#/personalize' && $$('.opt-group').length === 4 && !$('.opt-group[data-group="gender"]') && $$('.opt.selected').length === 0 && /Profil rambut terdeteksi otomatis/.test($('.note-banner').textContent), { hash: hash(), groups: $$('.opt-group').map((g) => g.dataset.group), sel: $$('.opt.selected').length });
+    check('26 personalize: label opsional, hint Hair Length memakai panjang terdeteksi, & tombol simpan tampil', /opsional/i.test($('.flow-head').textContent) && !!$('[data-action="save-prefs"]') && /terdeteksi otomatis|Panjang rambut saat ini/.test($('.opt-group[data-group="hairLength"]').textContent));
     for (const [k, v] of [['hairType', 'wavy'], ['hairLength', 'long'], ['occasion', 'wedding'], ['stylePreference', 'elegant']]) {
       await click('[data-action="pick-pref"][data-key="' + k + '"][data-value="' + v + '"]');
     }
-    check('27 personalize: 4 pilihan + gender Wanita tersimpan (5 terpilih)', $$('.opt.selected').length === 5, $$('.opt.selected').length);
+    check('27 personalize: 4 pilihan tersimpan (4 terpilih, tanpa gender)', $$('.opt.selected').length === 4, $$('.opt.selected').length);
     await click('[data-action="pick-pref"][data-key="hairType"][data-value="wavy"]');
     const afterDeselect = $$('.opt.selected').length;
     await click('[data-action="pick-pref"][data-key="hairType"][data-value="wavy"]');
-    check('28 personalize: klik ulang membatalkan pilihan (toggle), gender tetap terpilih', afterDeselect === 4 && $$('.opt.selected').length === 5, { afterDeselect, now: $$('.opt.selected').length });
+    check('28 personalize: klik ulang membatalkan pilihan (toggle)', afterDeselect === 3 && $$('.opt.selected').length === 4, { afterDeselect, now: $$('.opt.selected').length });
     await click('[data-action="save-prefs"]');
     await sleep(250);
     const chips2 = $$('.summary-chips .badge').map((b) => b.textContent.trim());
-    check('29 Simpan preferensi -> #/results dengan ringkasan preferensi', resultsReady(3) && chips2.some((t) => /Wavy/.test(t) && /Long/.test(t)) && chips2.some((t) => /Wedding/.test(t)) && chips2.some((t) => /Elegant/.test(t)), { hash: hash(), chips2 });
+    check('29 Simpan preferensi -> #/results dengan ringkasan preferensi + badge profil', resultsReady(3) && chips2.some((t) => /Wavy/.test(t) && /Long/.test(t)) && chips2.some((t) => /Wedding/.test(t)) && chips2.some((t) => /Elegant/.test(t)) && chips2.some((t) => /^Profil: Wanita/.test(t)), { hash: hash(), chips2 });
     cards = $$('.rec-card');
     check('30 hasil tetap 3 kartu dengan alasan setelah preferensi diubah', cards.length === 3 && cards.every((c) => c.querySelectorAll('.reason-list li').length >= 2));
+    const lenOf = (id) => (window.CATALOG.hairstyles.find((h) => h.id === id) || {}).hairLengths || [];
+    check('30b preferensi Hair Length long: 3 rekomendasi semuanya hairstyle rambut panjang (ketat)', cards.every((c) => lenOf(c.dataset.rec).includes('long')), cards.map((c) => [c.dataset.rec, lenOf(c.dataset.rec)]));
+
+    /* ===== 8b. Koreksi manual profil (gender & panjang rambut) + aturan ketat ===== */
+    await click('a.link-back[href="#/review"]');
+    await sleep(220);
+    await click('#profileCard [data-action="set-profile"][data-key="hairLength"][data-value="long"]');
+    await sleep(180);
+    check('30c koreksi profil: tombol Long aktif & sumber berubah menjadi "dikoreksi manual"', !!$('#profileCard [data-action="set-profile"][data-key="hairLength"][data-value="long"].active') && /dikoreksi manual/.test($('#profileCard').textContent), $('#profileCard').textContent.slice(0, 160));
+    await click('#profileCard [data-action="set-profile"][data-key="gender"][data-value="male"]');
+    await sleep(180);
+    check('30d koreksi profil Pria: gender Pria aktif, kartu makeup hilang (pria tanpa makeup), koreksi tercatat manual',
+      !!$('#profileCard [data-action="set-profile"][data-key="gender"][data-value="male"].active') && !$$('.attr-card').some((c) => c.id !== 'profileCard' && /Makeup/.test(c.textContent)) && $$('.attr-card').length === 2);
+    await click('[data-action="apply-review"]');
+    await sleep(300);
+    cards = $$('.rec-card');
+    check('30e setelah koreksi Pria: 3 rekomendasi hanya hairstyle pria (tidak ada hairstyle wanita)',
+      resultsReady(3) && cards.length === 3 && cards.every((c) => (window.CATALOG.hairstyles.find((h) => h.id === c.dataset.rec) || {}).gender === 'male'), cards.map((c) => c.dataset.rec));
+    check('30f setelah koreksi Pria + panjang Long: semua rekomendasi pria berambut panjang & chip Profil menyebut Pria/dikoreksi',
+      cards.every((c) => lenOf(c.dataset.rec).includes('long')) && $$('.summary-chips .badge').some((b) => /^Profil: Pria/.test(b.textContent.trim()) && /Rambut Long/.test(b.textContent) && /dikoreksi/.test(b.textContent)), { recs: cards.map((c) => [c.dataset.rec, lenOf(c.dataset.rec)]), chips: $$('.summary-chips .badge').map((b) => b.textContent) });
+    await click(cards[0].querySelector('[data-action="tryon"]'));
+    await sleep(240);
+    const malePrompt = ($('#tryonPrompt') || {}).value || '';
+    const maleTryonTitle = (($('#tryonTitle em') || {}).textContent || '').trim();
+    const maleTryonH = window.CATALOG.hairstyles.find((h) => h.name === maleTryonTitle) || {};
+    check('30g try-on pengguna pria: hanya hairstyle pria + prompt memuat klausa pria & klausa rambut panjang',
+      !!$('#tryonModal.open') && maleTryonH.gender === 'male' && /The person is a man: use a men's haircut only and never a women's hairstyle\./.test(malePrompt) && /Keep the hair long — do not shorten it into a short or medium hairstyle; the final hair length must remain long\./.test(malePrompt), { title: maleTryonTitle, tail: malePrompt.slice(-260) });
+    await click('#tryonDialog [data-action="tryon-close"]');
+    await sleep(150);
+    // kembalikan profil ke Wanita + preferensi long untuk tes berikutnya
+    await click('a.link-back[href="#/review"]');
+    await sleep(220);
+    await click('#profileCard [data-action="set-profile"][data-key="gender"][data-value="female"]');
+    await sleep(180);
+    await click('[data-action="apply-review"]');
+    await sleep(300);
+    check('30h koreksi kembali ke Wanita: rekomendasi kembali hairstyle wanita (3 kartu)', resultsReady(3) && $$('.rec-card').every((c) => (window.CATALOG.hairstyles.find((h) => h.id === c.dataset.rec) || {}).gender === 'female'), $$('.rec-card').map((c) => c.dataset.rec));
+    cards = $$('.rec-card');
 
     /* ===== 9. Umpan balik & Save Style ===== */
     await click(cards[0].querySelector('[data-action="feedback"][data-vote="up"]'));
@@ -294,10 +345,14 @@
     await sleep(200);
     check('45 Try Another Style -> #/style', hash() === '#/style', hash());
 
-    /* ===== 13. Alur kedua: Match My Outfit dengan analisis otomatis ===== */
+    /* ===== 13. Alur kedua: Match My Outfit + try-on OTOMATIS tanpa klik tambahan ===== */
     await click('[data-action="choose-mode"][data-mode="outfit"]');
     await sleep(150);
     check('46 pilih Match My Outfit -> #/upload (1 dropzone)', hash() === '#/upload' && $$('.dropzone').length === 1, { hash: hash(), dz: $$('.dropzone').length });
+    // Siapkan API key tersimpan + mode otomatis + stub jaringan untuk membuktikan try-on berjalan tanpa klik
+    fetchCalls = 0; lastReq = null;
+    window.TryOn._fetch = stubFetch;
+    window.TryOn.saveSettings({ provider: 'gemini', keys: { gemini: 'AIza-auto-key' }, auto: true });
     const tUpload2 = performance.now();
     await uploadFile('outfit', await makeOutfitFile());
     await waitFor(() => $('.photo-card'), 4000);
@@ -306,6 +361,29 @@
     check('48 OTOMATIS (outfit): tanpa klik, rekomendasi langsung tampil', !!gotResults2, { hash: hash(), cards: $$('.rec-card').length, ms: Math.round(performance.now() - tUpload2) });
     cards = $$('.rec-card');
     check('49 hasil outfit: 3 kartu, alasan menyebut outfit, preferensi lama tetap dipakai', cards.length === 3 && cards.some((c) => /outfit/i.test(c.querySelector('.reason-list').textContent)) && $$('.summary-chips .badge').some((b) => /Wavy/.test(b.textContent)), cards.map((c) => c.querySelector('.reason-list').textContent.slice(0, 50)));
+    // Try-on otomatis: modal terbuka sendiri, API dipanggil tanpa klik, hasil tampil
+    const autoTryonDone = await waitFor(() => $('#tryonModal.open') && $('#tryonResultPane > img') && /Otomatis/.test(($('.tryon-info') || {}).textContent || ''), 6000);
+    check('49a try-on OTOMATIS: setelah upload + rekomendasi, modal Hasil Akhir terbuka sendiri & rambut di foto langsung diubah (API dipanggil tanpa klik)',
+      !!autoTryonDone && fetchCalls >= 1 && !!lastReq && /generativelanguage\.googleapis\.com/.test(lastReq.url) && /Otomatis · Selesai dalam/.test($('.tryon-info').textContent), { open: !!$('#tryonModal.open'), calls: fetchCalls, info: ($('.tryon-info') || {}).textContent });
+    const autoPrompt = ($('#tryonPrompt') || {}).value || '';
+    check('49b try-on OTOMATIS: rekomendasi teratas yang dipakai sesuai gender terdeteksi & prompt memuat klausa gender + panjang',
+      /Edit only the hairstyle of the person in the input photo to /.test(autoPrompt) && /The person is a (man|woman): use a (men's|women's) (haircut|hairstyle) only and never a (women's|men's) (hairstyle|haircut)\./.test(autoPrompt) && /(Keep the hair long — do not shorten it|Preserve the person's current hair length — never turn long hair into short hair or short hair into long hair)/.test(autoPrompt) && /Hasil Akhir/.test($('#tryonDialog').textContent),
+      autoPrompt.slice(-230));
+    check('49c try-on OTOMATIS: chip pilih rekomendasi & tombol unduh hasil tersedia', $$('.tryon-picks [data-action="tryon-pick"]').length === 3 && !!$('#tryonDialog [data-action="tryon-download"]'));
+    // pindah ke rekomendasi #2 lewat chip -> otomatis generate ulang dengan prompt gaya lain
+    const beforePick = fetchCalls;
+    const pickBtn = $$('.tryon-picks [data-action="tryon-pick"]').find((b) => !b.classList.contains('active'));
+    await click(pickBtn);
+    const pickDone = await waitFor(() => fetchCalls > beforePick && $('#tryonResultPane > img') && !$('.tryon-busy'), 4000);
+    const pickName = (window.CATALOG.hairstyles.find((h) => h.id === pickBtn.dataset.id) || {}).name || '';
+    check('49d try-on: chip rekomendasi lain mengganti gaya & otomatis mengedit ulang', !!pickDone && fetchCalls === beforePick + 1 && (($('#tryonPrompt') || {}).value || '').indexOf('Edit only the hairstyle of the person in the input photo to ' + pickName + ' — ') === 0 && /Otomatis · Selesai dalam/.test($('.tryon-info').textContent), { beforePick, now: fetchCalls, pickName, prompt: (($('#tryonPrompt') || {}).value || '').slice(0, 90) });
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await sleep(160);
+    check('49e try-on OTOMATIS: Escape menutup modal, halaman hasil tetap 3 kartu', !$('#tryonModal').classList.contains('open') && $$('.rec-card').length === 3);
+    window.TryOn._fetch = null;
+    window.TryOn.saveSettings({ auto: false });
+    localStorage.removeItem(window.TryOn.STORAGE_KEY);
+    check('49f state pengujian try-on otomatis dibersihkan (stub dilepas, key & auto dihapus)', window.TryOn._fetch === null && !localStorage.getItem(window.TryOn.STORAGE_KEY));
 
     /* ===== 14. Favorites page ===== */
     location.hash = '#/favorites';

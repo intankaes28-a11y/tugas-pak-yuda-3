@@ -16,7 +16,7 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 
 **Lampiran (tidak dihitung 16 halaman):** `uas/lampiran/Lampiran_UAS_Dyson_AI_StyleMatch.pdf` berisi:
 - **Lampiran A** — Log Penggunaan Coding Agent
-- **Lampiran B** — Tabel Pengujian Fungsional (black-box, TC-01…TC-48)
+- **Lampiran B** — Tabel Pengujian Fungsional (black-box, TC-01…TC-52)
 - **Lampiran C** — Hasil Evaluasi Fitur AI (ringkasan + 20 foto + distribusi; data mentah `Hasil_Evaluasi_AI.json`)
 - **Daftar Pustaka**
 
@@ -24,9 +24,10 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 
 **Dyson AI StyleMatch** mengubah foto outfit/makeup konsumen menjadi **3 rekomendasi gaya rambut** (dari 50 gaya populer) beserta alasan, **produk Dyson** + aksesori, dan **panduan styling**.
 
-- **Alur:** pilih gender (Wanita/Pria) dan mode (Outfit / Makeup / Complete Look) → unggah foto atau **ambil foto dengan kamera** → analisis berjalan **otomatis** → 3 rekomendasi langsung tampil → detail → tutorial → simpan favorit / klik *View Dyson Product*; opsional **coba gaya di foto sendiri** lewat *Virtual Try-On*.
-- **Opsi opsional:** *Ubah preferensi* (hair type, hair length, occasion, style preference) dan *Koreksi hasil analisis AI* (warna, gaya outfit/makeup, lipstik).
-- **Virtual Try-On — "Try On: Coba di Foto Saya" (opsional, BYO API key):** mengubah **hanya rambut** pada foto pengguna menjadi hairstyle katalog dengan prompt template tetap (*"Edit only the hairstyle of the person in the input photo to [HAIRSTYLE]… Keep the person's exact facial identity… completely unchanged… photorealistic studio quality."*) memakai penyedia AI pilihan pengguna (**Google Gemini** `gemini-2.5-flash-image`, **OpenAI** `gpt-image-1`, **OpenRouter** `google/gemini-2.5-flash-image`). API key pengguna disimpan di `localStorage` (tanpa server perantara); tanpa API key tersedia mode manual *Salin Prompt* / *Salin Prompt & Buka Gemini*. Hasil dapat diunduh PNG dan hanya di memori sesi. Detail: bagian *Virtual Try-On* di `site/README.md`.
+- **Alur:** pilih mode (Outfit / Makeup / Complete Look) — **tanpa memilih Wanita/Pria** → unggah foto atau **ambil foto dengan kamera** → **gender & panjang rambut dideteksi otomatis** (MobileNet + BlazeFace + heuristik piksel) dan analisis berjalan **otomatis** → 3 rekomendasi langsung tampil → **hasil akhir langsung mengubah gaya rambut di foto pengguna** sesuai rekomendasi teratas lewat try-on otomatis (tanpa klik tambahan, bila API key tersimpan) → detail → tutorial → simpan favorit / klik *View Dyson Product*.
+- **Aturan ketat:** pengguna pria hanya menerima hairstyle pria (dan di-try-on dengan gaya pria — tidak pernah menjadi rambut wanita); pengguna wanita hanya hairstyle wanita. Rambut panjang tidak pernah diubah menjadi pendek dan rambut pendek tidak pernah diubah menjadi panjang, baik di rekomendasi maupun di prompt try-on. Profil hasil deteksi dapat dikoreksi manual di halaman **Koreksi Hasil Analisis AI** (kartu *Profil Rambut Terdeteksi Otomatis*: gender Wanita/Pria, panjang Short/Medium/Long).
+- **Opsi opsional:** *Ubah preferensi* (hair type, hair length, occasion, style preference) dan *Koreksi hasil analisis AI* (profil otomatis, warna, gaya outfit/makeup, lipstik).
+- **Virtual Try-On — "Try On: Coba di Foto Saya" (BYO API key):** mengubah **hanya rambut** pada foto pengguna menjadi hairstyle katalog dengan prompt template tetap (*"Edit only the hairstyle of the person in the input photo to [HAIRSTYLE]… Keep the person's exact facial identity… completely unchanged… photorealistic studio quality."*) **ditambah klausa gender + panjang rambut** (`GENDER_CLAUSE` + `LENGTH_CLAUSE` di `tryon.js`) memakai penyedia AI pilihan pengguna (**Google Gemini** `gemini-2.5-flash-image`, **OpenAI** `gpt-image-1`, **OpenRouter** `google/gemini-2.5-flash-image`). Modal **Hasil Akhir** terbuka **otomatis** setelah foto dianalisis dan langsung memanggil AI editor gambar bila API key tersimpan serta mode otomatis aktif (opsi *auto* dapat dimatikan); tersedia chip untuk mencoba 3 rekomendasi. API key pengguna disimpan di `localStorage` (tanpa server perantara); tanpa API key tersedia mode manual *Salin Prompt* / *Salin Prompt & Buka Gemini*. Hasil dapat diunduh PNG dan hanya di memori sesi. Detail: bagian *Virtual Try-On* di `site/README.md`.
 - **Role:** Pengguna (tanpa akun, favorit di `localStorage`) dan **Admin** (`#/admin`, sandi demo `admin123`: bobot 6 faktor per jenis analisis, ambang batas, status katalog, statistik funnel).
 - **Halaman:** Homepage (hero foto Dyson), Katalog 50 gaya, Choose Your Style, Upload/Kamera, Analisis, Hasil, Detail, Tutorial, Favorites, Finish, Preferensi, Kebijakan Privasi, Admin.
 
@@ -34,7 +35,8 @@ Proyek individu UAS mata kuliah **AI dalam Bisnis**: memilih perusahaan multinas
 
 | Komponen | Teknologi | Output |
 |---|---|---|
-| Deteksi wajah | **BlazeFace** (TensorFlow.js Graph Model) | jumlah wajah; 0 wajah → peringatan + keyakinan makeup ≤ 0,66 |
+| **Deteksi profil rambut otomatis** (gender + panjang) | BlazeFace (kotak wajah) + MobileNet (label pakaian/aksesori) + heuristik piksel: kekuatan riasan yang tahan noise (rona hangat foto, kemerahan/kilap bibir, shimmer, smoky eye), nuansa pink, kerapatan rambut di samping wajah (`sideFrac`) & ekstensi piksel | `gender` (Pria/Wanita + keyakinan + sumber), `hairLength` (Short/Medium/Long + keyakinan), sinyal yang terbaca; dipakai ketat untuk rekomendasi & prompt try-on; dapat dikoreksi manual di kartu *Profil Rambut Terdeteksi Otomatis* |
+| Deteksi wajah | **BlazeFace** (Graph Model) | jumlah wajah; 0 wajah → peringatan + keyakinan makeup ≤ 0,66; kotak wajah dipakai untuk deteksi panjang rambut |
 | Klasifikasi pakaian/adegan | **MobileNet v1 α0,25** (Layers Model, 1.000 kelas ImageNet) | Top-8 label → 38 kelas pakaian/aksesori menjadi suara untuk 21 gaya outfit (bobot 35% digabung dengan profil warna 65%) |
 | Analisis outfit 21 gaya + 21 potongan | 13 fitur warna outfit (kecerahan, saturasi, kontras, keragaman, netral, gelap, terang, hangat, dingin, earthy, pastel, pink, denim) + suara label pakaian MobileNet (35%) | Gaya outfit dari 21 gaya (Clean Girl, Old Money, Stockholm, City Girl, Soft Casual, Rich Girl, Preppy, Romantic Minimal, Coquette, Cottage Girl, Dreamy Dress, Vintage, Y2K, Streetwear, Urban Edge, Sporty Luxe, Baggy, Casual Cool, Gothic, Baddie, Cowgirl) + 21 jenis potongan outfit (bonus +8 poin) + 3 kandidat + keyakinan; dapat dikoreksi manual |
 | **Analisis outfit pria 8 gaya** (khusus gender Pria) | 13 fitur warna yang sama + label pakaian pria MobileNet (suit, trench coat, jean, sweatshirt, jersey, running shoe, dll.) | Taksonomi terpisah dari 21 gaya wanita: **Streetwear Pria, Smart Casual, Formal / Old Money, Casual Minimal, Sporty / Active, Urban / Edgy, Baggy / Relaxed, Vintage / Retro**; 10 hairstyle pria hanya memakai tag outfit pria (`m-*`) sehingga pencocokan outfit pria lebih sensitif dan tidak pernah memakai gaya/teks outfit wanita. |
@@ -62,15 +64,15 @@ powershell -ExecutionPolicy Bypass -File serve.ps1      # -> http://localhost:80
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 201 tes unit/UI/try-on -> 201 lulus
-powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 91 tes e2e (16 try-on) -> 0 gagal
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 216 tes unit/UI/try-on -> 216 lulus
+powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 109 tes e2e (try-on manual & otomatis, koreksi profil) -> 0 gagal
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> 0 gagal
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1
-powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 13 tes AI     -> 0 gagal
+powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 20 tes AI (termasuk foto pria nyata) -> 0 gagal
 # evaluasi model: buka http://localhost:8080/tests/ai-eval.html
 ```
 
-Total **328 pemeriksaan otomatis lulus** (201 unit, 91 e2e, 23 kamera, 13 AI), tanpa error JavaScript. Tes Virtual Try-On memakai stub `window.TryOn._fetch` (API key nyata belum diuji). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
+Total **368 pemeriksaan otomatis lulus** (216 unit, 109 e2e, 23 kamera, 20 AI), tanpa error JavaScript. Tes Virtual Try-On memakai stub `window.TryOn._fetch` (API key nyata belum diuji). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
 
 ## 4. Struktur Folder
 
@@ -99,6 +101,10 @@ Total **328 pemeriksaan otomatis lulus** (201 unit, 91 e2e, 23 kamera, 13 AI), t
 
 # Slide presentasi
 & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="uas\slides\Slide_Presentasi_UAS_Dyson_AI_StyleMatch.pdf" "file:///C:/Users/Hetty/Documents/pakk%20yuda%203/uas/slides/slides.html"
+
+# PRD (Markdown -> HTML -> PDF)
+pandoc PRD_Dyson_AI_StyleMatch.md -f markdown -t html5 -s --metadata title="PRD Dyson AI StyleMatch" --css prd.css -o build\prd.html
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="PRD_Dyson_AI_StyleMatch.pdf" "file:///C:/Users/Hetty/Documents/pakk%20yuda%203/build/prd.html"
 
 # Lampiran (Markdown -> HTML -> PDF)
 cd uas\lampiran
@@ -144,7 +150,7 @@ Catatan: Vercel **tidak memerlukan SSH key** untuk deploy dari GitHub — koneks
 |---|---|
 | Perusahaan multinasional | Dyson (80+ negara; produk hair care Airwrap, Supersonic, Corrale, Airstrait) |
 | Masalah bisnis nyata + dampak | *Product discovery* hair care: relevansi rendah, waktu pencocokan 12 menit, tiket CS 20–30%, konversi 4% (estimasi baseline dinyatakan) |
-| Opsi A — minimal satu fitur AI benar-benar berjalan | TensorFlow.js MobileNet + BlazeFace + computer vision + mesin aturan; 13/13 e2e AI, evaluasi 50 foto; ditambah Virtual Try-On (AI generatif opsional, BYO API key) |
+| Opsi A — minimal satu fitur AI benar-benar berjalan | TensorFlow.js MobileNet + BlazeFace + computer vision + mesin aturan (termasuk deteksi otomatis gender & panjang rambut); 20/20 e2e AI, evaluasi 50 foto; ditambah Virtual Try-On (AI generatif, BYO API key) yang berjalan otomatis setelah upload |
 | Aplikasi web dapat dijalankan & didemokan | `site/` berjalan di `http://localhost:8080` (atau `index.html`) |
 | Dikembangkan dengan AI coding agent | OpenCode + DeepSeek V4.1 Flash; log di Lampiran A |
 | Kode di repositori Git dengan riwayat commit | git lokal, branch `main`, 8+ commit |

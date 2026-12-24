@@ -13,8 +13,9 @@
 
   try {
     location.hash = '#/style'; await sleep(500);
-    await click('[data-action="pick-gender"][data-value="female"]'); await sleep(200);
     check('AI01 modul AI tersedia di halaman', typeof window.AI === 'object' && !!window.AI.ensure);
+    check('AI01b halaman Choose Your Style tanpa pemilih gender (deteksi otomatis) & 3 mode aktif',
+      $$('[data-action="pick-gender"]').length === 0 && $$('.opt-group[data-group="gender"]').length === 0 && $$('[data-action="choose-mode"]').length === 3 && $$('.choice-card').length === 3);
 
     /* ===== A. Match My Makeup dengan foto wajah asli (bob-cut.jpg) ===== */
     await click('[data-action="choose-mode"][data-mode="makeup"]'); await sleep(300);
@@ -34,7 +35,8 @@
     check('AI04 halaman koreksi makeup menampilkan hasil model AI (BlazeFace + MobileNet)', /Model AI:/.test(aiLineA) && /BlazeFace: \d+ wajah terdeteksi/.test(aiLineA) && /MobileNet/.test(aiLineA) && /waktu inferensi \d+ ms/.test(aiLineA), aiLineA.slice(0, 220));
     const faceN = parseInt((aiLineA.match(/BlazeFace: (\d+) wajah/) || [])[1] || '0', 10);
     check('AI05 BlazeFace mendeteksi wajah pada foto referensi bob-cut.jpg', faceN >= 1, { faceN, aiLineA: aiLineA.slice(0, 160) });
-    check('AI06 kartu makeup menyatakan wajah terdeteksi & analisis dijalankan', /Wajah terdeteksi BlazeFace/.test($('.attr-card').textContent), $('.attr-card').textContent.slice(-200));
+    const makeupCardA = $$('.attr-card').find((c) => c.id !== 'profileCard' && /Analisis Makeup/.test(c.textContent));
+    check('AI06 kartu makeup menyatakan wajah terdeteksi & analisis dijalankan (di samping kartu profil otomatis)', !!makeupCardA && /Wajah terdeteksi BlazeFace/.test(makeupCardA.textContent) && !!$('#profileCard') && /Profil Rambut Terdeteksi Otomatis/.test($('#profileCard').textContent), makeupCardA && makeupCardA.textContent.slice(-200));
     await click('[data-action="apply-review"]'); await sleep(500);
     check('AI07 kembali ke rekomendasi (3 kartu) setelah Apply Changes', hash() === '#/results' && $$('.rec-card').length === 3, { hash: hash(), cards: $$('.rec-card').length });
     check('AI08 tidak ada error JavaScript (bagian A)', (window.__errors || []).length === 0, window.__errors);
@@ -58,6 +60,43 @@
     await click('[data-action="apply-review"]'); await sleep(500);
     check('AI12 hasil outfit: 3 rekomendasi + alasan menyebut outfit', $$('.rec-card').length === 3 && $$('.rec-card').some((card) => /outfit/i.test(card.querySelector('.reason-list').textContent)), $$('.rec-card').length);
     check('AI13 tidak ada error JavaScript (bagian B)', (window.__errors || []).length === 0, window.__errors);
+
+    /* ===== C. Auto-deteksi pengguna pria dari foto nyata (buzz-cut.jpg) ===== */
+    await click('[data-action="try-another"]'); await sleep(300);
+    await click('[data-action="choose-mode"][data-mode="complete"]'); await sleep(300);
+    const respC = await fetch('assets/hairstyles/buzz-cut.jpg'); const blobC = await respC.blob();
+    const urlC = URL.createObjectURL(blobC); const imgC = new Image(); imgC.src = urlC; await imgC.decode();
+    const cc = document.createElement('canvas'); cc.width = 640; cc.height = 640; cc.getContext('2d').drawImage(imgC, 0, 0, 640, 640);
+    URL.revokeObjectURL(urlC);
+    const maleBlob = await new Promise((r) => cc.toBlob(r, 'image/jpeg', 0.92));
+    const tC = performance.now();
+    await uploadSlot('combined', new File([maleBlob], 'pria-640.jpg', { type: 'image/jpeg' }));
+    const resultsC = await waitFor(() => hash() === '#/results' && $$('.rec-card').length === 3, 90000);
+    check('AI14 foto pria nyata (buzz-cut.jpg) diunggah tanpa memilih gender -> rekomendasi tampil otomatis', !!resultsC, { hash: hash(), cards: $$('.rec-card').length, ms: Math.round(performance.now() - tC) });
+    const catC = window.CATALOG.hairstyles;
+    const cardsC = $$('.rec-card');
+    const metaC = cardsC.map((c) => catC.find((h) => h.id === c.dataset.rec) || {});
+    const chipsC = $$('.summary-chips .badge').map((b) => b.textContent.trim());
+    check('AI15 auto-deteksi gender PRIYA: badge "Profil: Pria" & 3 rekomendasi semuanya hairstyle pria (tidak ada hairstyle wanita)',
+      metaC.length === 3 && metaC.every((h) => h.gender === 'male') && chipsC.some((t) => /^Profil: Pria/.test(t)) && chipsC.some((t) => /Rambut (Short|Medium|Long)/.test(t)), { recs: metaC.map((h) => [h.id, h.gender, h.hairLengths]), chipsC });
+    check('AI15b aturan panjang rambut ketat: semua rekomendasi pria mendukung panjang rambut terdeteksi',
+      (() => { const l = (chipsC.find((t) => /Rambut (Short|Medium|Long)/.test(t)) || '').match(/Rambut (Short|Medium|Long)/); const key = l ? l[1].toLowerCase() : ''; return !!key && metaC.every((h) => (h.hairLengths || []).includes(key)); })(), { chipsC, recs: metaC.map((h) => [h.id, h.hairLengths]) });
+    await click('a.link-back[href="#/review"]'); await sleep(500);
+    const profileC = ($('#profileCard') || {}).textContent || '';
+    check('AI16 review pengguna pria: kartu profil menampilkan Pria (terdeteksi otomatis) & tidak ada kartu makeup pria',
+      /Profil Rambut Terdeteksi Otomatis/.test(profileC) && /sumber: (MobileNet \+ heuristik|heuristik piksel)/.test(profileC) && !!$('#profileCard [data-action="set-profile"][data-key="gender"][data-value="male"].active') && !$$('.attr-card').some((c) => /Analisis Makeup/.test(c.textContent)),
+      { cards: $$('.attr-card').length, profile: profileC.slice(0, 160) });
+    await click('[data-action="apply-review"]'); await sleep(500);
+    if ($('#tryonModal.open')) { await click('#tryonDialog [data-action="tryon-close"]'); await sleep(200); }
+    await click($$('.rec-card [data-action="tryon"]')[0]); await sleep(450);
+    const promptC = ($('#tryonPrompt') || {}).value || '';
+    const titleC = (($('#tryonTitle em') || {}).textContent || '').trim();
+    const hC = catC.find((h) => h.name === titleC) || {};
+    check('AI17 try-on pengguna pria: gaya pria + prompt memuat klausa pria (men\'s haircut only, bukan rambut wanita) & klausa panjang rambut',
+      !!$('#tryonModal.open') && hC.gender === 'male' && /The person is a man: use a men's haircut only and never a women's hairstyle\./.test(promptC) && /(Keep the hair (short|medium|long)[^.]*must remain (short|medium|long)|Preserve the person's current hair length — never turn long hair into short hair or short hair into long hair)/.test(promptC) && !/The person is a woman/.test(promptC),
+      { title: titleC, tail: promptC.slice(-260) });
+    await click('#tryonDialog [data-action="tryon-close"]'); await sleep(200);
+    check('AI18 tidak ada error JavaScript (bagian C)', (window.__errors || []).length === 0, window.__errors);
 
   } catch (e) {
     results.push('ERROR ' + (e && e.message ? e.message : String(e)));

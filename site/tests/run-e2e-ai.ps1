@@ -1,4 +1,4 @@
-# Tes end-to-end fitur AI (13 pemeriksaan) dengan model TensorFlow.js sungguhan (MobileNet + BlazeFace).
+# Tes end-to-end fitur AI (20 pemeriksaan) dengan model TensorFlow.js sungguhan (MobileNet + BlazeFace).
 # Prasyarat: server lokal berjalan di http://localhost:8080 (jalankan `serve.ps1` di terminal lain).
 # Pemakaian:  powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1
 $ErrorActionPreference = 'Stop'
