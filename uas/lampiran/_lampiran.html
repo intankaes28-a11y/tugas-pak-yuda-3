@@ -1009,6 +1009,24 @@ dan disesuaikan | Total tes aktif <strong>325 lulus</strong> (199 unit -
 84 e2e - 23 kamera - 19 AI); aplikasi berfokus pada rekomendasi gaya
 rambut, produk Dyson, tutorial, favorit, admin, dan validasi penutup
 rambut |</div>
+<div class="line-block">34 | “jika ada pengguna yang memakai hijab atau
+penutup kepala full buat agar hasil kamera tidak valid dan tidak muncul
+rekomendasi apapun” | <strong>Validasi penutup rambut/wajah tertutup
+diperketat</strong> (<code>app.js</code>): <code>judgeQuality</code>
+kini memblokir <code>ai.faces === 0</code> pada slot
+<code>makeup</code>/<code>combined</code> (BlazeFace aktif) dengan
+<code>NO_FACE_COVER_MSG</code> (niqab/penutup kepala penuh dianggap
+tidak valid); tombol &amp; aksi <code>override-cover</code> dihapus
+total; <code>handleFileObject</code> menghapus
+<code>state.recommendations/analysis/rawAnalysis/currentHairstyle</code>
+dan menandai <code>analyzingInvalid</code> bila ada issue blocking
+(termasuk hasil kamera via <code>captureFromCamera</code> →
+<code>processFile</code> → <code>judgeQuality(..., fromCamera)</code>);
+teks banner upload &amp; catatan privasi diperbarui | Override manual
+tidak ada lagi; foto berhijab/penutup kepala/wajah tertutup dari kamera
+atau unggahan tidak dapat dianalisis dan tidak menampilkan rekomendasi;
+total <strong>325 tes lulus</strong> (199 unit - 84 e2e - 23 kamera - 19
+AI) |</div>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
 Solusinya</h2>
 <table>

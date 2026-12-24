@@ -70,6 +70,8 @@ Dokumen ini mencatat penggunaan **AI coding agent** (OpenCode — agen terminal 
 
 | 33 | "oke saya nyerah hilangkan saja fitur try on - coba di foto saya" | **Fitur Try On — Coba di Foto Saya dihapus total** (`app.js`, `index.html`, `serve.ps1`, `server.js`, `js/tryon.js`): tombol Try On di kartu rekomendasi & halaman detail, modal `#tryonModal`, try-on otomatis `maybeAutoTryon`, state/aksi/listener try-on, privasi terkait try-on, proxy `/api/tryon/*`, serta file `js/tryon.js` dihapus; tes try-on (engine/e2e/e2e-ai) dihapus dan disesuaikan | Total tes aktif **325 lulus** (199 unit - 84 e2e - 23 kamera - 19 AI); aplikasi berfokus pada rekomendasi gaya rambut, produk Dyson, tutorial, favorit, admin, dan validasi penutup rambut |
 
+| 34 | "jika ada pengguna yang memakai hijab atau penutup kepala full buat agar hasil kamera tidak valid dan tidak muncul rekomendasi apapun" | **Validasi penutup rambut/wajah tertutup diperketat** (`app.js`): `judgeQuality` kini memblokir `ai.faces === 0` pada slot `makeup`/`combined` (BlazeFace aktif) dengan `NO_FACE_COVER_MSG` (niqab/penutup kepala penuh dianggap tidak valid); tombol & aksi `override-cover` dihapus total; `handleFileObject` menghapus `state.recommendations/analysis/rawAnalysis/currentHairstyle` dan menandai `analyzingInvalid` bila ada issue blocking (termasuk hasil kamera via `captureFromCamera` → `processFile` → `judgeQuality(..., fromCamera)`); teks banner upload & catatan privasi diperbarui | Override manual tidak ada lagi; foto berhijab/penutup kepala/wajah tertutup dari kamera atau unggahan tidak dapat dianalisis dan tidak menampilkan rekomendasi; total **325 tes lulus** (199 unit - 84 e2e - 23 kamera - 19 AI) |
+
 ## A.4 Kendala Teknis dan Solusinya
 
 | Kendala | Penyebab | Solusi |

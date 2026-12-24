@@ -4,7 +4,7 @@
 |---|---|
 | **Nama Produk** | Dyson AI StyleMatch |
 | **Deskripsi** | Website berbasis Artificial Intelligence untuk rekomendasi gaya rambut berdasarkan outfit, makeup, dan preferensi rambut pengguna |
-| **Versi Dokumen** | 2.8 |
+| **Versi Dokumen** | 2.9 |
 | **Tanggal** | 24 Desember 2026 |
 | **Perubahan v2.2** | Pemilih gender Wanita/Pria dihapus → gender & panjang rambut dideteksi otomatis dari foto (dengan koreksi manual); aturan gender & panjang rambut ketat di rekomendasi dan prompt Virtual Try-On; Virtual Try-On otomatis setelah foto dianalisis (tanpa klik tambahan) dan modal **Hasil Akhir** |
 | **Perubahan v2.3** | **Pratinjau lokal Virtual Try-On tanpa API key** (kompositor kanvas di browser memindahkan rambut referensi ke foto pengguna; hasil akhir langsung jadi tanpa menyalin prompt ke Gemini; jalur AI generatif dengan API key tetap ada untuk hasil fotorealistis); **validasi penutup rambut** (hijab/kerudung/topi terdeteksi otomatis → foto tidak valid, analisis diblokir, tersedia override manual); keterbatasan terdokumentasi |
@@ -13,6 +13,7 @@
 | **Perubahan v2.6** | **Pratinjau lokal 2D dinonaktifkan di UI** karena hasilnya tidak realistis: tanpa API key modal Try On menampilkan **gerbang API key** + pengaturan terbuka (tombol utama mengarahkan ke API key, 0 panggilan API, tidak ada hasil lokal); try-on otomatis hanya berjalan bila API key tersimpan; jalur AI generatif (foto pengguna + gambar referensi hairstyle + prompt) dan mode *Salin Prompt* manual tetap tersedia; modul `TryOn.localPreview` dipertahankan untuk pengujian unit; 325 tes lulus |
 | **Perubahan v2.7** | **Proxy AI server (opsional, tanpa API key pengguna)**: `serve.ps1` & `server.js` menyediakan `GET /api/tryon/status` dan `POST /api/tryon/generate`; API key disimpan di server (env `GEMINI_API_KEY`/`OPENROUTER_API_KEY` atau `site/.tryon-key.json` yang di-.gitignore) dan tidak pernah dikirim ke browser; `TryOn.probeServer` + `TryOn.generateProxy` terintegrasi di UI (label "Server AI aktif", tombol Edit Rambut Sekarang & try-on otomatis berjalan tanpa API key pengguna); dukungan Gemini (default) & OpenRouter; 199 unit + 84 e2e + 23 kamera + 19 AI = 325 tes lulus |
 | **Perubahan v2.8** | **Fitur Try On — Coba di Foto Saya dihapus** atas permintaan pengguna: tombol Try On di kartu rekomendasi & halaman detail, modal Hasil Akhir, try-on otomatis, `js/tryon.js`, serta endpoint proxy `/api/tryon/*` di `serve.ps1`/`server.js` dihapus; tes terkait dihapus (199 unit + 84 e2e + 23 kamera + 19 AI = 325 lulus). |
+| **Perubahan v2.9** | **Validasi penutup rambut/hijab & wajah tertutup diperketat (termasuk hasil kamera)**: tombol override manual dihapus sehingga foto berhijab/penutup kepala tidak dapat dilanjutkan; foto tanpa wajah terdeteksi (BlazeFace 0 wajah, mis. niqab/penutup kepala penuh) pada mode Makeup/Complete Look ditandai blocking *foto tidak valid*; foto tidak valid menghapus rekomendasi/analisis yang tersisa dan tidak pernah memunculkan rekomendasi; 325 tes lulus |
 | **Status** | Untuk direview |
 | **Pemilik Produk** | Product Manager |
 | **Platform** | Website responsif (mobile-first) |

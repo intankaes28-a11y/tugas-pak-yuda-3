@@ -142,7 +142,8 @@
     analysis: null, rawAnalysis: null, recommendations: null,
     currentHairstyle: null, feedback: {}, edited: false, analyzingError: null, analyzingInvalid: false, catalogFilter: '', catalogGender: ''
   });
-  const HEAD_COVER_MSG = 'Foto tidak valid: terdeteksi penutup rambut (hijab/kerudung/topi). Rambut asli tertutup kain sehingga gaya rambut tidak dapat dianalisis — gunakan foto tanpa penutup rambut.';
+  const HEAD_COVER_MSG = 'Foto tidak valid: terdeteksi penutup rambut (hijab/kerudung/topi). Rambut asli tertutup kain sehingga gaya rambut tidak dapat dianalisis dan tidak ada rekomendasi yang dibuat - gunakan foto tanpa penutup rambut.';
+  const NO_FACE_COVER_MSG = 'Foto tidak valid: wajah tidak terdeteksi (kemungkinan tertutup hijab/penutup kepala penuh atau wajah tidak terlihat). Tidak ada rekomendasi yang dibuat - gunakan foto tanpa penutup kepala dengan wajah terlihat jelas.';
   let state = freshState();
   (function restoreSession() {
     const s = readSession(KEYS.sess, null);
@@ -263,7 +264,7 @@
     return count ? skin / count : 0;
   }
 
-  function judgeQuality(img, slot, ai, headCover) {
+  function judgeQuality(img, slot, ai, headCover, fromCamera) {
     const issues = [];
     const f = Engine.imageFeatures(img);
     // Validasi penutup rambut (hijab/kerudung/topi): foto tidak valid untuk analisis gaya rambut (memblokir).
@@ -274,7 +275,7 @@
     if (slot === 'makeup' || slot === 'combined') {
       if (ai && ai.available) {
         // BR-04 dengan model AI: BlazeFace tidak menemukan wajah pada foto
-        if (ai.faces === 0) issues.push({ level: 'warn', text: 'Model AI (BlazeFace) tidak mendeteksi wajah pada foto. Gunakan foto wajah yang lebih dekat dan jelas, atau lanjutkan lalu koreksi hasil analisis.' });
+        if (ai.faces === 0) issues.push({ level: 'error', blocking: true, text: NO_FACE_COVER_MSG });
       } else if (skinRatio(img) < 0.035) {
         issues.push({ level: 'warn', text: 'Wajah atau area makeup tidak terdeteksi jelas. Gunakan foto wajah yang lebih dekat dan jelas, atau lanjutkan lalu koreksi hasil analisis.' });
       }
@@ -333,7 +334,7 @@
 
     return {
       slot, dataUrl, name: file.name, size: file.size, width: img.naturalWidth, height: img.naturalHeight,
-      imageData, issues: judgeQuality(imageData, slot, ai, headCover), ai, headCover
+      imageData, issues: judgeQuality(imageData, slot, ai, headCover, !!opts.fromCamera), ai, headCover
     };
   }
 
@@ -348,6 +349,13 @@
       state.analyzingInvalid = false;
       track('upload_completed', { slot, source: rec.source });
       if (rec.headCover && rec.headCover.covered) track('head_cover_detected', { slot, confidence: rec.headCover.confidence });
+      // Foto tidak valid (hijab/penutup kepala penuh): blokir total & hapus rekomendasi yang mungkin tersisa.
+      if (blockingIssuesOf(slot).length > 0) {
+        cancelAutoAnalysis();
+        state.recommendations = null; state.analysis = null; state.rawAnalysis = null; state.currentHairstyle = null;
+        state.analyzingError = null; state.analyzingInvalid = true;
+        persist();
+      }
       render({ scroll: false });
       // Semua foto yang dibutuhkan sudah ada -> analisis otomatis & rekomendasi langsung tampil
       if (parseRoute().name === 'upload' && hasRequiredPhotos()) {
@@ -929,7 +937,6 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${up.source === 'camera' ? badge('Diambil dari kamera', 'badge-blue', I.camera) : ''}${blockedSlot ? badge('Foto tidak valid', 'badge-red', I.error) : badge('Format & ukuran valid', 'badge-green', I.check)}</div>
           </div>
           ${issues.length ? `<ul class="issue-list">${issues.map((is) => `<li class="${is.level === 'error' ? 'err' : is.level}">${is.level === 'error' ? I.error : I.warn}<span>${esc(is.text)}</span></li>`).join('')}</ul>` : ''}
-          ${blockedSlot ? `<div style="margin-top:10px"><button type="button" class="btn btn-soft btn-sm" data-action="override-cover" data-slot="${s.key}">${I.refresh} Bukan penutup rambut — lanjutkan dengan foto ini</button></div>` : ''}
         </div>`;
       }
       return `<div>
@@ -976,11 +983,11 @@
             <li>Tanpa foto di galeri? Klik <strong>Ambil Foto dengan Kamera</strong> untuk memotret langsung dari webcam atau kamera perangkat Anda (izin kamera diperlukan).</li>
             <li>Analisis memakai model AI <strong>TensorFlow.js: MobileNet</strong> (label pakaian → 21 gaya outfit) + profil warna dan <strong>BlazeFace</strong> (deteksi wajah &amp; panjang rambut), berjalan di browser Anda.</li>
             <li><strong>Gender dan panjang rambut dideteksi otomatis</strong> dari foto: pengguna pria hanya mendapat hairstyle pria, rambut panjang tidak diubah menjadi pendek dan sebaliknya.</li>
-            <li><strong>Foto wajib tanpa penutup rambut</strong> (hijab, kerudung, topi, atau penutup kepala lain) agar gaya rambut dapat dianalisis. Foto dengan penutup rambut otomatis ditandai <strong>tidak valid</strong> dan tidak diproses.</li>
+            <li><strong>Foto wajib tanpa penutup rambut</strong> (hijab, kerudung, topi, atau penutup kepala lain) agar gaya rambut dapat dianalisis. Foto dengan penutup rambut/wajah tertutup (termasuk hasil kamera) otomatis ditandai <strong>tidak valid</strong>, diblokir, dan tidak menghasilkan rekomendasi apa pun.</li>
             <li>Foto diproses langsung di browser Anda dan tidak diunggah ke server.</li>
           </ul>
         </div>
-        ${blocked ? `<div class="note-banner" role="alert" style="margin-top:14px;background:#fff1f2;border-color:#ffd3d8;color:#8c1d2d">${I.error}<div><strong>Foto tidak valid — terdeteksi penutup rambut (hijab/kerudung/topi)</strong>Rambut yang tertutup kain tidak dapat dianalisis. Hapus foto tersebut lalu unggah foto tanpa penutup rambut. Bila deteksi keliru (mis. bukan penutup rambut), gunakan tombol <em>Bukan penutup rambut — lanjutkan dengan foto ini</em> pada kartu foto.</div></div>` : ''}
+        ${blocked ? `<div class="note-banner" role="alert" style="margin-top:14px;background:#fff1f2;border-color:#ffd3d8;color:#8c1d2d">${I.error}<div><strong>Foto tidak valid - penutup rambut/hijab atau wajah tidak terdeteksi</strong>Rambut yang tertutup kain/wajah yang tertutup tidak dapat dianalisis dan <b>tidak ada rekomendasi yang dibuat</b>. Hapus foto tersebut lalu unggah/ambil ulang foto tanpa penutup rambut dengan wajah terlihat jelas.</div></div>` : ''}
         <div class="action-bar">
           <a class="link-back" href="#/style">${I.arrowLeft} Ganti jenis analisis</a>
           <div class="right">
@@ -1807,20 +1814,6 @@
     'camera-switch': () => { switchCamera(); },
     'remove-photo': (el) => { cancelAutoAnalysis(); const slot = el.dataset.slot; delete uploads[slot]; delete lastErrors[slot]; state.analyzingInvalid = false; render({ scroll: false }); },
     'set-complete-mode': (el) => { cancelAutoAnalysis(); state.completeMode = el.dataset.mode === 'separate' ? 'separate' : 'single'; lastErrors = {}; state.analyzingInvalid = false; persist(); render({ scroll: false }); },
-    'override-cover': (el) => {
-      const slot = el.dataset.slot;
-      const up = uploads[slot];
-      if (!up) return;
-      up.issues = (up.issues || []).filter((is) => !(is && is.blocking));
-      up.coverOverride = true;
-      state.analyzingInvalid = false;
-      track('head_cover_override', { slot });
-      render({ scroll: false });
-      if (canAnalyzePhotos()) {
-        toast('Penutup rambut diabaikan — menganalisis gaya Anda…');
-        scheduleAutoAnalysis();
-      }
-    },
     'upload-continue': () => {
       if (!hasRequiredPhotos()) { toast('Unggah foto yang dibutuhkan terlebih dahulu.', 'warn'); return; }
       if (hasBlockingIssues()) { toast('Foto tidak valid: terdeteksi penutup rambut. Ganti foto tanpa penutup rambut terlebih dahulu.', 'warn'); return; }
