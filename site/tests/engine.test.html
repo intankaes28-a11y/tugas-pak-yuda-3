@@ -482,6 +482,22 @@
       ok('try-on: tanpa localStorage → default provider gemini, auto=true, semua key kosong',
         (function () { const s = T.getSettings(); return s.provider === 'gemini' && s.auto === true && s.keys.gemini === '' && s.keys.openai === '' && s.keys.openrouter === ''; })());
 
+      /* ---------- 10b2. Proxy AI server (API key di server, pengguna tanpa API key) ---------- */
+      let proxyReq = null;
+      const proxyFetch = async (url, opts) => {
+        const u = String(url);
+        if (/assets\/hairstyles\//.test(u)) return { ok: true, blob: async () => new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }) };
+        proxyReq = { url: u, method: (opts && opts.method) || 'GET', headers: (opts && opts.headers) || {}, body: opts && opts.body };
+        if (u === 'api/tryon/status') return { ok: true, status: 200, json: async () => ({ available: true, provider: 'gemini', model: 'gemini-2.5-flash-image' }) };
+        return { ok: true, status: 200, json: async () => ({ ok: true, imageDataUrl: 'data:image/png;base64,QUJD', provider: 'gemini', model: 'gemini-2.5-flash-image' }) };
+      };
+      const srv = await T.probeServer({ fetchImpl: proxyFetch });
+      const px = await T.generateProxy({ imageDataUrl: 'data:image/jpeg;base64,QUJD', referenceUrl: 'assets/hairstyles/bob-cut.jpg', prompt: 'Edit only the hairstyle ...', fetchImpl: proxyFetch });
+      let pxBody = null; try { pxBody = JSON.parse(proxyReq.body); } catch (e) { pxBody = null; }
+      ok('try-on: proxy server (tanpa API key pengguna) - probeServer mendeteksi server & generateProxy mengirim foto + referensi + prompt ke /api/tryon/generate lalu mengembalikan gambar',
+        srv.available === true && srv.provider === 'gemini' && px.ok !== false && px.imageDataUrl === 'data:image/png;base64,QUJD' && px.provider === 'gemini' && proxyReq && proxyReq.url === 'api/tryon/generate' && proxyReq.method === 'POST' && !!pxBody && pxBody.imageDataUrl === 'data:image/jpeg;base64,QUJD' && /^data:image\/png;base64,/.test(pxBody.referenceDataUrl || '') && pxBody.prompt === 'Edit only the hairstyle ...' && !('apiKey' in pxBody),
+        { srv: srv, px: px, url: proxyReq && proxyReq.url, body: pxBody && { hasImage: !!pxBody.imageDataUrl, hasRef: /^data:image\//.test(pxBody.referenceDataUrl || ''), keys: Object.keys(pxBody) } });
+
       /* ---------- 10c. Validasi penutup rambut (hijab/kerudung/topi) ---------- */
       const hcNoFace = E.detectHeadCover(synthImg(100, 100, '#222222'), { available: true, faces: 1, faceBox: null });
       ok('hijab: tanpa faceBox → tidak ditandai penutup rambut (covered=false, confidence 0)',

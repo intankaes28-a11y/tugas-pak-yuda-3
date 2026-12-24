@@ -10,3 +10,7 @@ uas/_tmp/
 *.log
 Thumbs.db
 .DS_Store
+
+# kunci API proxy try-on di server (jangan di-commit)
+site/.tryon-key.json
+.tryon-key.json

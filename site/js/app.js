@@ -175,6 +175,7 @@
   let busyAnalyzing = false;
   let autoTimer = null;
   let tryon = null; // state modal Virtual Try-On (foto tidak disimpan; hanya di memori)
+  let tryonServer = { available: false, provider: null, model: null }; // status proxy AI server (opsional)
   let lastAutoTryonSig = null; // mencegah try-on otomatis terbuka ulang untuk hasil yang sama
 
   /* Setelah foto (unggah / kamera) siap, analisis berjalan otomatis dan rekomendasi langsung tampil. */
@@ -1700,8 +1701,10 @@
     const res = tryon.result;
     const resUrl = res ? res.imageDataUrl : '';
     const busyLocal = busy && tryon.busyKind === 'local';
-    // Tanpa API key: pratinjau lokal 2D dinonaktifkan (hasilnya tidak realistis); arahkan ke jalur AI.
-    const gate = !!photo && !key && !resUrl && !busy && !tryon.error;
+    const serverReady = !!(tryonServer && tryonServer.available);
+    const canAI = !!key || serverReady;
+    // Tanpa API key & tanpa server AI: pratinjau lokal 2D dinonaktifkan; arahkan ke jalur API key.
+    const gate = !!photo && !canAI && !resUrl && !busy && !tryon.error;
     const openSettings = !!tryon.forceSettings || gate;
     // Saat hasil sudah jadi (tanpa error): modal hanya menampilkan gambar hasil (tanpa teks prompt).
     const resultOnly = !!resUrl && !busy && !tryon.error;
@@ -1749,11 +1752,11 @@
         ${tryon.error ? `<div class="tryon-error" id="tryonError" role="alert">${I.warn}<span>${esc(tryon.error)}</span></div>` : ''}
         ${tryon.info ? `<div class="tryon-info" role="status">${I.check}<span>${esc(tryon.info)}</span></div>` : ''}
         <div class="tryon-actions">
-          ${photo ? `<button class="btn btn-primary btn-lg" type="button" data-action="tryon-generate">${I.wand} ${key ? (res ? 'Edit Ulang' : 'Edit Rambut Sekarang') : 'Isi API Key untuk Edit Rambut'}</button>` : `<a class="btn btn-primary btn-lg" href="#/style" data-action="tryon-close">Get Started ${I.arrowRight}</a>`}
+          ${photo ? `<button class="btn btn-primary btn-lg" type="button" data-action="tryon-generate">${I.wand} ${canAI ? (res ? 'Edit Ulang' : 'Edit Rambut Sekarang') : 'Isi API Key untuk Edit Rambut'}</button>` : `<a class="btn btn-primary btn-lg" href="#/style" data-action="tryon-close">Get Started ${I.arrowRight}</a>`}
           ${resUrl ? `<button class="btn btn-dark btn-lg" type="button" data-action="tryon-download" data-kind="${res ? 'ai' : 'local'}">${I.download} Unduh Hasil</button>` : ''}
           ${photo ? `<button class="btn btn-outline btn-lg" type="button" data-action="tryon-manual" title="Salin prompt lalu buka editor AI favorit Anda untuk ditempeli bersama foto">${I.external} Salin Prompt &amp; Buka Gemini</button>` : ''}
         </div>
-        <p class="tryon-note">${I.shield}<span><b>Hasil AI realistis membutuhkan API key:</b> foto Anda + foto referensi hairstyle + prompt dikirim ke provider AI editor gambar yang Anda pilih (Gemini/OpenAI/OpenRouter) memakai API key Anda sendiri, tidak pernah ke server Dyson AI StyleMatch; wajah Anda tidak diubah. Tanpa API key, gunakan <b>Salin Prompt &amp; Buka Gemini</b> lalu tempel bersama foto Anda di Gemini/ChatGPT.</span></p>`}
+        <p class="tryon-note">${I.shield}<span>${serverReady && !key ? `<b>Server AI aktif:</b> foto Anda + foto referensi hairstyle + prompt dikirim melalui server aplikasi ke ${esc(tryonServer.provider || 'Gemini')} (API key tidak perlu diisi); wajah Anda tidak diubah. API key pribadi tetap opsional untuk memakai provider lain.` : `<b>Hasil AI realistis membutuhkan API key:</b> foto Anda + foto referensi hairstyle + prompt dikirim ke provider AI editor gambar yang Anda pilih (Gemini/OpenAI/OpenRouter) memakai API key Anda sendiri, tidak pernah ke server Dyson AI StyleMatch; wajah Anda tidak diubah. Tanpa API key, gunakan <b>Salin Prompt &amp; Buka Gemini</b> lalu tempel bersama foto Anda di Gemini/ChatGPT.`}</span></p>`}
         ${resultOnly ? `<div class="tryon-result-view" id="tryonResultView">
           <img class="tryon-result-img" src="${esc(resUrl)}" alt="Hasil try-on gaya ${esc(h.name)}">
           <button class="tryon-result-close" type="button" data-action="tryon-close" aria-label="Tutup hasil try-on">${I.x}</button>
@@ -1767,10 +1770,12 @@
     }
   }
 
-  function openTryOn(id, opts) {
+  async function openTryOn(id, opts) {
     opts = opts || {};
     let h = hsById[id];
     if (!h || !TryOn) return;
+    // Cek apakah server menyediakan proxy AI (API key disimpan di server, pengguna tidak perlu API key).
+    try { tryonServer = await TryOn.probeServer(); } catch (e) { tryonServer = { available: false }; }
     // ATURAN GENDER KETAT saat try-on: pria hanya boleh memakai hairstyle pria (dan wanita hanya hairstyle wanita).
     const g = effectiveGender();
     if ((h.gender || 'female') !== g) {
@@ -1799,8 +1804,8 @@
     if (dlg) { try { dlg.focus(); } catch (e) { /* ignore */ } }
     const ts = TryOn.getSettings();
     const tkey = (ts.keys[ts.provider] || '').trim();
-    if (!tkey) {
-      // Tanpa API key: pratinjau lokal 2D dinonaktifkan; modal menampilkan gerbang API key + pengaturan terbuka.
+    if (!tkey && !(tryonServer && tryonServer.available)) {
+      // Tanpa API key & tanpa server AI: pratinjau lokal 2D dinonaktifkan; modal menampilkan gerbang API key + pengaturan terbuka.
       renderTryOn();
     } else if (opts.auto && ts.auto !== false) {
       // Langsung ubah rambut di foto tanpa klik tambahan lewat AI generatif
@@ -1810,7 +1815,7 @@
 
   /* Try-on otomatis untuk rekomendasi teratas setelah hasil analisis tampil (hanya untuk foto unggahan nyata).
      Tanpa API key: pratinjau lokal di browser. Dengan API key & mode otomatis: AI generatif. */
-  function maybeAutoTryon() {
+  async function maybeAutoTryon() {
     if (tryon) return;
     const rec = state.recommendations;
     if (!rec || !rec.items || !rec.items.length || !TryOn) return;
@@ -1818,8 +1823,12 @@
     if (!photo || !photo.real) return; // mode demo / tanpa foto unggahan tidak memicu API
     const s = TryOn.getSettings();
     if (s.auto === false) return;
-    // Tanpa API key: jangan buka try-on otomatis (pratinjau lokal 2D dinonaktifkan).
-    if (!(s.keys[s.provider] || '').trim()) return;
+    // Tanpa API key: coba cek server AI; bila tidak tersedia, jangan buka try-on otomatis
+    // (pratinjau lokal 2D dinonaktifkan).
+    if (!(s.keys[s.provider] || '').trim()) {
+      try { tryonServer = await TryOn.probeServer(); } catch (e) { tryonServer = { available: false }; }
+      if (!(tryonServer && tryonServer.available)) return;
+    }
     const g = effectiveGender();
     const item = rec.items.filter((it) => { const h = hsById[it.hairstyleId]; return h && (h.gender || 'female') === g; })[0];
     if (!item) return;
@@ -2183,8 +2192,9 @@
       const apiKey = (s.keys[s.provider] || '').trim();
       const photo = tryonPhoto();
       if (!photo) { tryon.error = 'Belum ada foto. Unggah foto terlebih dahulu.'; tryon.forceError = true; renderTryOn(); return; }
-      if (!apiKey) {
-        // Tanpa API key: pratinjau lokal 2D dinonaktifkan; arahkan ke pengaturan API key untuk jalur AI.
+      const serverReady = !!(tryonServer && tryonServer.available);
+      if (!apiKey && !serverReady) {
+        // Tanpa API key & tanpa server AI: pratinjau lokal 2D dinonaktifkan; arahkan ke pengaturan API key.
         tryon.forceSettings = true; tryon.error = null; tryon.info = null;
         renderTryOn();
         const keyEl = $('#tryonKey');
@@ -2196,7 +2206,9 @@
       tryon.busy = true; tryon.busyKind = 'ai'; tryon.error = null; tryon.info = null; tryon.forceError = false;
       renderTryOn();
       try {
-        const out = await TryOn.generate({ provider: s.provider, apiKey: apiKey, imageDataUrl: photo.url, referenceUrl: 'assets/hairstyles/' + id + '.jpg', prompt: prompt });
+        const out = apiKey
+          ? await TryOn.generate({ provider: s.provider, apiKey: apiKey, imageDataUrl: photo.url, referenceUrl: 'assets/hairstyles/' + id + '.jpg', prompt: prompt })
+          : await TryOn.generateProxy({ imageDataUrl: photo.url, referenceUrl: 'assets/hairstyles/' + id + '.jpg', prompt: prompt });
         if (!tryon || tryon.id !== id) return;
         tryon.busy = false; tryon.busyKind = null; tryon.result = out; tryon.forceSettings = false;
         tryon.info = (tryon.auto ? 'Otomatis · ' : '') + 'Selesai dalam ' + (out.ms / 1000).toFixed(1) + ' dtk · ' + out.model;

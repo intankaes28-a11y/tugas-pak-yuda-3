@@ -639,11 +639,11 @@ outfit pria (8 gaya terdaftar, terpisah dari wanita, cakupan ≥ 5
 hairstyle pria/gaya, profil ideal 8/8, noise ±0,08, pemetaan label,
 analyzeOutfit pria vs wanita, fallback profil, alasan outfit pria) + 1
 e2e (mode nonaktif sebelum gender dipilih) + penyesuaian e2e kamera/AI
-memilih Wanita; total <strong>339 pemeriksaan lulus</strong> (229 unit ·
+memilih Wanita; total <strong>339 pemeriksaan lulus</strong> (230 unit ·
 75 e2e · 23 kamera · 13 AI). Evaluasi AI tidak berubah (70 foto, 67/70
 wajah, 95,7%). Laporan, slide, tabel uji (TC-44, TC-45), README
 diperbarui</td>
-<td>8 gaya outfit pria; 229 unit + 75 e2e + 23 kamera + 13 AI = 339
+<td>8 gaya outfit pria; 230 unit + 75 e2e + 23 kamera + 13 AI = 339
 lulus</td>
 </tr>
 <tr>
@@ -849,8 +849,8 @@ benar, 19b/38c menunggu <code>#tryonPrompt</code>),
 fotorealistis): ghosting/halo dapat muncul pada pemendekan rambut/pose
 3/4; masker leher diperbaiki dengan menyaring <code>neckPx</code>
 (rambut cokelat yang lolos <code>isSkinYC</code> tidak lagi jadi acuan
-kulit leher); debug export dihapus; total <strong>384 pemeriksaan
-lulus</strong> (229 unit · 111 e2e · 23 kamera · 21 AI)</td>
+kulit leher); debug export dihapus; total <strong>385 pemeriksaan
+lulus</strong> (230 unit · 111 e2e · 23 kamera · 21 AI)</td>
 </tr>
 <tr>
 <td>28</td>
@@ -882,7 +882,7 @@ ditandai)</td>
 polos netral bisa lolos, rambut putih/kerudung tipis bisa false
 positive, foto tanpa wajah tidak diperiksa → tersedia override manual;
 foto kalibrasi sementara <code>site/tests/_calib/</code> dihapus sebelum
-commit; total <strong>384 pemeriksaan lulus</strong> (229 unit · 111 e2e
+commit; total <strong>385 pemeriksaan lulus</strong> (230 unit · 111 e2e
 · 23 kamera · 21 AI)</td>
 </tr>
 </tbody>
@@ -912,7 +912,7 @@ oDataURL(‘image/png’), ormat:‘png’, acePreserved:true, modified),
 unduhan -lokal.png, teks catatan modal diperbarui. Tes: unit baru
 membandingkan piksel inti wajah hasil vs foto asli (0 selisih, PNG
 lossless) sementara rambut berubah; 19d/19d2/AI16b diperbarui ke PNG;
-total <strong>384 pemeriksaan lulus</strong> (229 unit - 111 e2e - 23
+total <strong>385 pemeriksaan lulus</strong> (230 unit - 111 e2e - 23
 kamera - 21 AI) | Kualitas tetap <strong>simulasi pemindahan
 rambut</strong> (bukan fotorealistis); pose sangat berbeda (profil vs
 frontal) &amp; rambut bervolume besar masih dapat kurang menyatu; wajah
@@ -950,7 +950,7 @@ menyembunyikan teks prompt, pengaturan API key, chip, info, dan catatan
 pratinjau lokal simulasi); payload multi-gambar diuji via stub
 <code>_fetch</code> (Gemini/OpenRouter/OpenAI), tampilan .result-only
 &amp; prompt tersembunyi diuji e2e (<code>19d</code>,
-<code>AI16b</code>); total <strong>384 pemeriksaan lulus</strong> (229
+<code>AI16b</code>); total <strong>385 pemeriksaan lulus</strong> (230
 unit - 111 e2e - 23 kamera - 21 AI) |</div>
 <div class="line-block">31 | “oke beri saya yang A” (pilihan:
 sembunyikan/nonaktifkan pratinjau lokal 2D agar tidak menyesatkan &amp;
@@ -971,8 +971,31 @@ tetap ada di modul untuk pengujian unit | Pratinjau lokal 2D
 dinonaktifkan dari UI; e2e 19d2/19d diubah memeriksa gerbang API key +
 pengaturan terbuka + 0 panggilan API + tidak ada hasil lokal; e2e-ai
 AI16b memeriksa try-on otomatis tidak berjalan tanpa API key &amp; AI17
-memeriksa gerbang + klausa referensi; total <strong>384 pemeriksaan
-lulus</strong> (229 unit - 111 e2e - 23 kamera - 21 AI) |</div>
+memeriksa gerbang + klausa referensi; total <strong>385 pemeriksaan
+lulus</strong> (230 unit - 111 e2e - 23 kamera - 21 AI) |</div>
+<div class="line-block">32 | “oke boleh silahkan coba” (backend proxy
+sederhana agar pengguna tidak perlu API key) | <strong>Proxy AI server
+opsional</strong> (<code>serve.ps1</code>, <code>server.js</code>,
+<code>tryon.js</code>, <code>app.js</code>): endpoint
+<code>GET /api/tryon/status</code>
+(<code>{available, provider, model}</code> tanpa key) &amp;
+<code>POST /api/tryon/generate</code> yang meneruskan foto pengguna +
+foto referensi hairstyle + prompt ke Gemini
+(<code>gemini-2.5-flash-image</code>, fallback <code>-preview</code>)
+atau OpenRouter memakai API key server dari env
+<code>GEMINI_API_KEY</code>/<code>OPENROUTER_API_KEY</code> atau
+<code>site/.tryon-key.json</code> (di-.gitignore; contoh
+<code>site/.tryon-key.example.json</code>); klien
+<code>TryOn.probeServer</code> + <code>TryOn.generateProxy</code>; UI
+menampilkan catatan “Server AI aktif” dan tombol <strong>Edit Rambut
+Sekarang</strong>/try-on otomatis berjalan tanpa API key pengguna; tanpa
+server &amp; tanpa key tetap gerbang API key + Salin Prompt | Proxy
+Gemini/OpenRouter diuji lokal via <code>serve.ps1</code> (status
+available=false/true, error 400 JSON); unit test
+<code>generateProxy</code> via stub <code>_fetch</code> memastikan body
+hanya <code>{imageDataUrl, referenceDataUrl, prompt}</code> tanpa
+<code>apiKey</code>; total <strong>385 pemeriksaan lulus</strong> (230
+unit - 111 e2e - 23 kamera - 21 AI) |</div>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
 Solusinya</h2>
 <table>
@@ -1289,8 +1312,8 @@ sintetis + verifikasi piksel wajah tidak berubah + jalur galat</strong>,
 prompt try-on 50 gaya + klausa gender/panjang, builder, pesan galat API,
 opsi auto)</td>
 <td><code>site/tests/engine.test.html</code></td>
-<td>229</td>
-<td>229 lulus</td>
+<td>230</td>
+<td>230 lulus</td>
 </tr>
 <tr>
 <td>Tes end-to-end alur web (klik nyata di DOM, <code>file://</code>,
@@ -1327,8 +1350,8 @@ try-on otomatis nyata</strong> (BlazeFace sungguhan)</td>
 <tr>
 <td><strong>Total pemeriksaan otomatis</strong></td>
 <td>—</td>
-<td><strong>384</strong></td>
-<td><strong>384 lulus, 0 gagal</strong></td>
+<td><strong>385</strong></td>
+<td><strong>385 lulus, 0 gagal</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1689,7 +1712,7 @@ gaya; hasil rekomendasi &amp; analisis tetap benar</td>
 <td>50 kartu, 50 foto termuat, 50 nama sesuai; unit test memeriksa
 <code>curly-hair</code>/<code>afro</code> tidak ada di katalog; evaluasi
 AI 47/50 wajah (94%), 0 deteksi palsu</td>
-<td>Lulus (unit 229, e2e 111, kamera 23, AI 21)</td>
+<td>Lulus (unit 230, e2e 111, kamera 23, AI 21)</td>
 </tr>
 <tr>
 <td>TC-37</td>
@@ -1703,7 +1726,7 @@ terpotong), label outfit/makeup, langkah &amp; tips; tidak ada duplikat;
 rekomendasi tetap 3 kartu valid untuk 540 kombinasi</td>
 <td>50 kartu &amp; 50 foto termuat; 50 nama unik; 540 kombinasi
 rekomendasi valid; evaluasi AI pada 50 foto (47/50 wajah, 92,5%)</td>
-<td>Lulus (unit 229 + e2e 111)</td>
+<td>Lulus (unit 230 + e2e 111)</td>
 </tr>
 <tr>
 <td>TC-38</td>
@@ -1737,7 +1760,7 @@ hairstyle</td>
 <td>50 kartu, 50 foto termuat, 50 nama unik; 10 id terhapus tidak ada di
 katalog/foto; 540 kombinasi rekomendasi valid; evaluasi AI 47/50 wajah
 (92,5%)</td>
-<td>Lulus (unit 229 + e2e 111)</td>
+<td>Lulus (unit 230 + e2e 111)</td>
 </tr>
 <tr>
 <td>TC-40</td>
@@ -1751,7 +1774,7 @@ outfit, 17 gaya makeup, 21 potongan, jenis &amp; panjang rambut, acara,
 preferensi, Dyson, langkah, tips)</td>
 <td>10 kartu pria, 10 foto pria termuat, nama unik, tiap gaya outfit
 pria punya ≥ 3 hairstyle; rekomendasi pria selalu 3 kartu</td>
-<td>Lulus (unit 229 + e2e 111)</td>
+<td>Lulus (unit 230 + e2e 111)</td>
 </tr>
 <tr>
 <td>TC-41</td>
@@ -1794,7 +1817,7 @@ tetap memakai kecocokan makeup</td>
 unit baru lulus; koreksi profil ke Pria saat mode makeup → diarahkan
 memilih mode lain; kartu makeup hilang saat profil Pria; AI #16 (foto
 pria nyata) tanpa kartu makeup</td>
-<td>Lulus (unit 229 + e2e #30d, #30h; AI #16)</td>
+<td>Lulus (unit 230 + e2e #30d, #30h; AI #16)</td>
 </tr>
 <tr>
 <td>TC-44</td>
@@ -1998,7 +2021,7 @@ long/short, tint, piksel wajah 0 selisih), 4 jalur galat,
 pratinjau lokal otomatis nyata dengan BlazeFace (PNG &gt; 5 KB, info
 &amp; tombol). Foto nyata: 6/6 kombinasi gaya menghasilkan PNG ~0,6-2
 dtk</td>
-<td>Lulus (unit 229; e2e 19d2-19d, 38e; AI 16b)</td>
+<td>Lulus (unit 230; e2e 19d2-19d, 38e; AI 16b)</td>
 </tr>
 <tr>
 <td>TC-54</td>
@@ -2039,7 +2062,25 @@ prompt/pengaturan/info tersembunyi | Unit:
 prompt lama; e2e 19g Gemini 3 parts, 19i OpenRouter 2
 <code>image_url</code>, 19j OpenAI 2 <code>image[]</code>, 19d &amp;
 AI16b memeriksa <code>.result-only</code> dan <code>#tryonPrompt</code>
-tidak terlihat | Lulus (unit 229; e2e 19d/19g/19i/19j; AI 16b) |</div>
+tidak terlihat | Lulus (unit 230; e2e 19d/19g/19i/19j; AI 16b) |<br />
+TC-56 | Proxy AI server: try-on tanpa API key pengguna | Isi
+<code>GEMINI_API_KEY</code> (env atau
+<code>site/.tryon-key.json</code>), jalankan
+<code>serve.ps1</code>/<code>server.js</code>; buka
+<code>GET /api/tryon/status</code>, lalu lakukan Try On tanpa mengisi
+API key di browser | <code>/api/tryon/status</code> mengembalikan
+<code>available:true, provider:"gemini"</code>; tombol <strong>Edit
+Rambut Sekarang</strong> &amp; try-on otomatis memanggil
+<code>POST /api/tryon/generate</code> tanpa <code>apiKey</code> di body;
+respons berisi <code>imageDataUrl</code>; API key tidak pernah muncul di
+browser; tanpa key server status <code>available:false</code> dan UI
+kembali ke gerbang API key + Salin Prompt | Unit:
+<code>probeServer</code> + <code>generateProxy</code> via stub (body
+tanpa <code>apiKey</code>); uji lokal server: status tanpa key
+<code>available:false</code>, dengan env key
+<code>available:true</code>, <code>prompt</code> kosong → HTTP 400 JSON
+<code>{"ok":false,...}</code> | Lulus (unit 230 + uji server lokal)
+|</div>
 <h2 id="b.2-catatan-pengujian">B.2 Catatan Pengujian</h2>
 <ul>
 <li><p>Pengujian <code>e2e.js</code> dan <code>e2e-camera.js</code>
@@ -2108,7 +2149,7 @@ tombol utama tanpa API key mengarahkan ke pengaturan API key
 <code>#tryonKey</code>), try-on otomatis tidak dijalankan tanpa API key,
 dan <code>tryon.local</code> tidak pernah ditampilkan;
 <code>TryOn.localPreview</code> dipertahankan hanya untuk pengujian unit
-(229 unit). Jalur yang disarankan: AI generatif dengan API key (foto
+(230 unit). Jalur yang disarankan: AI generatif dengan API key (foto
 pengguna + gambar referensi hairstyle) atau <em>Salin Prompt</em> manual
 ke Gemini/ChatGPT.</p></li>
 </ul>

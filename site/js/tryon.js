@@ -353,6 +353,47 @@
   }
   generate._fetch = null; // dapat diganti untuk pengujian
 
+  /* ---------- Proxy AI server (API key disimpan di server, pengguna tidak perlu API key) ---------- */
+  async function probeServer(opts) {
+    opts = opts || {};
+    // Sengaja TIDAK memakai api._fetch (stub pengujian) agar deteksi server memakai jaringan nyata.
+    const fetchImpl = opts.fetchImpl || (global.fetch ? global.fetch.bind(global) : null);
+    if (!fetchImpl) return { available: false };
+    if (global.location && global.location.protocol === 'file:' && !opts.fetchImpl) return { available: false };
+    try {
+      const res = await fetchImpl('api/tryon/status', { method: 'GET' });
+      if (!res || !res.ok) return { available: false };
+      const j = await res.json();
+      return { available: !!(j && j.available), provider: (j && j.provider) || null, model: (j && j.model) || null };
+    } catch (e) { return { available: false }; }
+  }
+  async function generateProxy(opts) {
+    opts = opts || {};
+    const now = () => (global.performance && global.performance.now ? global.performance.now() : Date.now());
+    const t0 = now();
+    const fetchImpl = opts.fetchImpl || api._fetch || generate._fetch || (global.fetch ? global.fetch.bind(global) : null);
+    if (!fetchImpl) throw new Error('Browser tidak mendukung fetch.');
+    if (!opts.imageDataUrl) throw new Error('Belum ada foto. Unggah foto terlebih dahulu.');
+    if (!opts.prompt) throw new Error('Prompt try-on kosong.');
+    const imageDataUrl = await toDataUrl(opts.imageDataUrl, fetchImpl);
+    let referenceDataUrl = null;
+    if (opts.referenceUrl) { try { referenceDataUrl = await toDataUrl(opts.referenceUrl, fetchImpl); } catch (e) { referenceDataUrl = null; } }
+    const body = { imageDataUrl: imageDataUrl, referenceDataUrl: referenceDataUrl, prompt: opts.prompt };
+    if (opts.provider) body.provider = opts.provider;
+    const res = await fetchImpl('api/tryon/generate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    let json = null;
+    try { json = await res.json(); } catch (e) { json = null; }
+    if (!res.ok || !json || !json.ok || !json.imageDataUrl) {
+      const msg = (json && json.error) ? json.error : 'Server AI gagal membuat gambar hasil (' + ((res && res.status) || 'jaringan') + ').';
+      const err = new Error(msg);
+      err.status = res && res.status; err.provider = 'server';
+      throw err;
+    }
+    return { imageDataUrl: json.imageDataUrl, provider: json.provider || 'server', model: json.model || 'server', ms: Math.round(now() - t0) };
+  }
+
   /* ================= Try-on lokal di browser (tanpa API key) =================
      "Transplant" rambut dari foto referensi hairstyle ke foto pengguna:
        1. Wajah pengguna & wajah referensi dideteksi BlazeFace (kotak + landmark mata).
@@ -944,6 +985,8 @@
     getSettings: getSettings,
     saveSettings: saveSettings,
     generate: generate,
+    probeServer: probeServer,
+    generateProxy: generateProxy,
     localPreview: localPreview,
     extractGeminiImage: extractGeminiImage,
     dataUrlParts: dataUrlParts,

@@ -64,11 +64,20 @@ powershell -ExecutionPolicy Bypass -File serve.ps1      # -> http://localhost:80
 - Halaman pratinjau tanpa mengunggah foto: `http://localhost:8080/?demo=results#/results` (lihat `site/README.md` untuk daftar `?demo=`).
 - Akun admin demo: menu **Panel Admin** di footer, sandi **`admin123`**.
 
+### Mode server AI (tanpa API key pengguna)
+
+Agar pengguna **tidak perlu mengisi API key** tetapi tetap mendapat hasil AI (Gemini), jalankan server dengan proxy AI:
+
+1. Siapkan API key Google Gemini (atau OpenRouter) milik pengelola/server.
+2. Set environment variable `GEMINI_API_KEY` (PowerShell: `$env:GEMINI_API_KEY="AIza..."`) **atau** salin `site/.tryon-key.example.json` menjadi `site/.tryon-key.json` lalu isi `geminiApiKey` (file ini di-.gitignore, tidak masuk repo).
+3. Jalankan/restart `site/serve.ps1` (atau `node site/server.js`). Saat server aktif, browser otomatis mendeteksi `GET /api/tryon/status` → tombol **Edit Rambut Sekarang** langsung memakai AI generatif dan try-on otomatis berjalan tanpa API key pengguna; API key tetap di server dan tidak pernah dikirim ke browser.
+4. Alurnya tetap: foto pengguna + foto referensi hairstyle + prompt (termasuk `REFERENCE_CLAUSE`) dikirim server ke Gemini; hasil tampil di modal **hanya gambar**. Tanpa key server & tanpa API key pengguna, modal menampilkan gerbang API key + opsi *Salin Prompt*. OpenAI tetap didukung lewat API key pengguna sendiri (BYO key).
+
 ### Pengujian otomatis (Chrome headless via CDP)
 
 ```powershell
 cd site
-powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 229 tes unit/UI/try-on -> 229 lulus
+powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1        # 230 tes unit/UI/try-on -> 230 lulus
 powershell -ExecutionPolicy Bypass -File tests\run-e2e.ps1          # 111 tes e2e (try-on lokal & AI, koreksi profil, hijab) -> 0 gagal
 powershell -ExecutionPolicy Bypass -File tests\run-e2e-camera.ps1   # 23 tes kamera -> 0 gagal
 # terminal lain: powershell -ExecutionPolicy Bypass -File serve.ps1
@@ -76,7 +85,7 @@ powershell -ExecutionPolicy Bypass -File tests\run-e2e-ai.ps1       # 21 tes AI 
 # evaluasi model: buka http://localhost:8080/tests/ai-eval.html
 ```
 
-Total **384 pemeriksaan otomatis lulus** (229 unit, 111 e2e, 23 kamera, 21 AI), tanpa error JavaScript. Tes Virtual Try-On jalur AI memakai stub `window.TryOn._fetch` (API key nyata belum diuji); jalur **pratinjau lokal** diuji nyata dengan model BlazeFace sungguhan (`e2e-ai.js`) dan sintetis (`engine.test.html`, termasuk verifikasi piksel wajah tidak berubah); validasi penutup rambut diuji dengan gambar sintetis (`engine.test.html`) dan kalibrasi 60 gambar (50 foto katalog + 4 hijab; foto kalibrasi tidak di-commit). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
+Total **385 pemeriksaan otomatis lulus** (230 unit, 111 e2e, 23 kamera, 21 AI), tanpa error JavaScript. Tes Virtual Try-On jalur AI memakai stub `window.TryOn._fetch` (API key nyata belum diuji); jalur **pratinjau lokal** diuji nyata dengan model BlazeFace sungguhan (`e2e-ai.js`) dan sintetis (`engine.test.html`, termasuk verifikasi piksel wajah tidak berubah); validasi penutup rambut diuji dengan gambar sintetis (`engine.test.html`) dan kalibrasi 60 gambar (50 foto katalog + 4 hijab; foto kalibrasi tidak di-commit). Detail hasil di `uas/lampiran/Tabel_Pengujian_Fungsional.md`.
 
 ## 4. Struktur Folder
 
