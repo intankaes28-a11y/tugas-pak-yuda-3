@@ -752,26 +752,93 @@
     const sideLKeep = keep(sideL), sideRKeep = keep(sideR), sideMax = Math.max(sideLKeep, sideRKeep);
     const chinKeep = keep(chin), faceKeep = keep(face);
 
+    // Debug/siapkan metrik tekstur kain gelap: gradien luminans pada area non-kulit gelap.
+    const gradAt = (x, y) => {
+      const i = (y * w + x) * 4, iL = (y * w + Math.max(0, x - 1)) * 4, iR = (y * w + Math.min(w - 1, x + 1)) * 4;
+      const iU = (Math.max(0, y - 1) * w + x) * 4, iD = (Math.min(h - 1, y + 1) * w + x) * 4;
+      const lum = (k) => 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+      const gx = lum(iR) - lum(iL), gy = lum(iD) - lum(iU);
+      return Math.sqrt(gx * gx + gy * gy) / 2;
+    };
+    // Metrik kain gelap: dominasi warna gelap seragam di mahkota, kedua sisi wajah, dan bawah dagu.
+    const isDark = (p) => (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]) < 115;
+    const dBins = {};
+    crownPx.forEach((p) => {
+      if (isSk(p) || !isDark(p)) return;
+      const k = Math.floor(p[0] / 24) + ',' + Math.floor(p[1] / 24) + ',' + Math.floor(p[2] / 24);
+      (dBins[k] || (dBins[k] = [])).push(p);
+    });
+    let dTop = null, dN = 0;
+    Object.keys(dBins).forEach((k) => { if (dBins[k].length > dN) { dN = dBins[k].length; dTop = dBins[k]; } });
+    const darkFab = dTop ? [0, 1, 2].map((k) => med(dTop.map((p) => p[k]))) : null;
+    const darkKeep = (px) => {
+      if (!px.length || !darkFab) return 0;
+      let k = 0;
+      for (let i = 0; i < px.length; i++) if (!isSk(px[i]) && dist(px[i], darkFab) < 80) k++;
+      return k / px.length;
+    };
+    const darkCrownShare = darkFab ? darkKeep(crownPx) : 0;
+    const darkSideL = darkKeep(sideL), darkSideR = darkKeep(sideR);
+    const darkChinShare = darkKeep(chin);
+    const faceSkinShare = face.length ? face.filter((p) => isSk(p)).length / face.length : 0;
+    const darkBox = (rx0, ry0, rx1, ry1) => {
+      const xa = Math.max(1, Math.round(rx0)), xb = Math.min(w - 1, Math.round(rx1));
+      const ya = Math.max(1, Math.round(ry0)), yb = Math.min(h - 1, Math.round(ry1));
+      let n = 0, sum = 0, strong = 0;
+      for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) {
+        const i = (y * w + x) * 4; const p = [d[i], d[i + 1], d[i + 2]];
+        if (isSk(p) || !(0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2] < 115)) continue;
+        const g = gradAt(x, y); n++; sum += g; if (g > 16) strong++;
+      }
+      return { avg: n ? sum / n : 0, strong: n ? strong / n : 0, n: n };
+    };
+    const texCrown = darkBox(x0 + fw * 0.16, y0 - fh * 0.55, x1 - fw * 0.16, y0 - fh * 0.05);
+    const texSideL = darkBox(x0 - fw * 0.22, y0 + fh * 0.25, x0 - fw * 0.03, y1 + fh * 0.05);
+    const texSideR = darkBox(x1 + fw * 0.03, y0 + fh * 0.25, x1 + fw * 0.22, y1 + fh * 0.05);
+    const texChin = darkBox(x0 + fw * 0.20, y1 + fh * 0.04, x1 - fw * 0.20, y1 + fh * 0.38);
+    const sideTex = (texSideL.avg + texSideR.avg) / 2;
+    const neckSkin = chin.length ? chin.filter((p) => isSk(p)).length / chin.length : 0;
+    // Kulit leher longgar (termasuk bayangan): area sempit tepat di bawah dagu, warna kulit YCbCr.
+    const neckBox = collect(x0 + fw * 0.34, y1 + fh * 0.02, x1 - fw * 0.34, y1 + fh * 0.26);
+    // Kain cokelat gelap bisa lolos isSkinYC; jangan hitung piksel yang mirip warna kain gelap sebagai kulit leher.
+    const neckSkinLoose = neckBox.length ? neckBox.filter((p) => (isSk(p) || (isSkinYC(p[0], p[1], p[2]) && (!darkFab || dist(p, darkFab) > 90)))).length / neckBox.length : 0;
+
     const crownOk = crownKeep >= 0.35;
     const sideOk = sideMax >= 0.25;
     const chinOk = chinKeep >= 0.20 || sideMax >= 0.35;
-    const covered = !!(crownOk && sideOk && chinOk);
+    // Kain gelap/hitam: harus menutup KEDUA sisi wajah, mahkota, dagu, wajah tetap terlihat,
+    // dan kulit leher di bawah dagu nyaris tidak terlihat (hijab menutup leher).
+    const darkOk = darkCrownShare >= 0.50 && darkSideL >= 0.40 && darkSideR >= 0.40 && darkChinShare >= 0.30 && faceSkinShare >= 0.20 && neckSkin <= 0.10 && neckSkinLoose <= 0.18;
+    const coloredCovered = !!(crownOk && sideOk && chinOk);
+    const covered = !!(coloredCovered || darkOk);
     const signals = [];
     if (covered) {
-      signals.push('kain penutup di mahkota (' + Math.round(crownKeep * 100) + '%)');
-      signals.push('kain di sisi wajah (' + Math.round(sideMax * 100) + '%)');
-      if (chinKeep >= 0.20) signals.push('kain di bawah dagu (' + Math.round(chinKeep * 100) + '%)');
+      if (coloredCovered) {
+        signals.push('kain penutup di mahkota (' + Math.round(crownKeep * 100) + '%)');
+        signals.push('kain di sisi wajah (' + Math.round(sideMax * 100) + '%)');
+        if (chinKeep >= 0.20) signals.push('kain di bawah dagu (' + Math.round(chinKeep * 100) + '%)');
+      } else {
+        signals.push('kain penutup gelap di mahkota (' + Math.round(darkCrownShare * 100) + '%)');
+        signals.push('kain gelap di kedua sisi wajah (' + Math.round(Math.min(darkSideL, darkSideR) * 100) + '%)');
+        signals.push('kain gelap di bawah dagu/leher (' + Math.round(darkChinShare * 100) + '%)');
+      }
     }
-    const strength = (clamp(crownKeep / 0.7, 0, 1) + clamp(sideMax / 0.6, 0, 1) + clamp(chinKeep / 0.5, 0, 1)) / 3;
+    const strength = coloredCovered
+      ? (clamp(crownKeep / 0.7, 0, 1) + clamp(sideMax / 0.6, 0, 1) + clamp(chinKeep / 0.5, 0, 1)) / 3
+      : (clamp(darkCrownShare / 0.8, 0, 1) + clamp(Math.min(darkSideL, darkSideR) / 0.7, 0, 1) + clamp(darkChinShare / 0.6, 0, 1)) / 3;
     const confidence = covered ? +clamp(0.55 + 0.42 * strength, 0, 0.97).toFixed(2) : 0;
     return {
       covered,
       confidence,
-      reason: covered ? 'terdeteksi kain penutup rambut (hijab/kerudung/topi) di sekitar wajah' : 'tidak terdeteksi penutup rambut',
+      reason: covered ? (coloredCovered ? 'terdeteksi kain penutup rambut (hijab/kerudung/topi) di sekitar wajah' : 'terdeteksi kain penutup rambut gelap (hijab/kerudung/topi) menutup kepala & leher') : 'tidak terdeteksi penutup rambut',
       signals,
       metrics: {
         fabric, crownKeep: +crownKeep.toFixed(2), sideLKeep: +sideLKeep.toFixed(2), sideRKeep: +sideRKeep.toFixed(2),
-        chinKeep: +chinKeep.toFixed(2), faceKeep: +faceKeep.toFixed(2), crownPx: crownPx.length
+        chinKeep: +chinKeep.toFixed(2), faceKeep: +faceKeep.toFixed(2), crownPx: crownPx.length,
+        edgeCrown: +texCrown.avg.toFixed(1), edgeSide: +sideTex.toFixed(1), edgeChin: +texChin.avg.toFixed(1),
+        strongCrown: +texCrown.strong.toFixed(2), strongSide: +(texSideL.strong + texSideR.strong) / 2, strongChin: +texChin.strong.toFixed(2),
+        neckSkin: +neckSkin.toFixed(2), neckSkinLoose: +neckSkinLoose.toFixed(2), faceSkinShare: +faceSkinShare.toFixed(2),
+        darkCrownShare: +darkCrownShare.toFixed(2), darkSideL: +darkSideL.toFixed(2), darkSideR: +darkSideR.toFixed(2), darkChinShare: +darkChinShare.toFixed(2)
       }
     };
   }

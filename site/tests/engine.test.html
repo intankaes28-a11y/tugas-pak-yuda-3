@@ -438,13 +438,11 @@
       ok('hijab: kain biru menutup mahkota, sisi wajah, & bawah dagu → covered=true + sinyal lengkap',
         hcHijab.covered === true && hcHijab.confidence >= 0.55 && hcHijab.signals.length === 3 && hcHijab.signals.some((s) => /mahkota/.test(s)) && hcHijab.signals.some((s) => /sisi wajah/.test(s)) && hcHijab.signals.some((s) => /bawah dagu/.test(s)) && hcHijab.metrics.crownKeep >= 0.35, hcHijab);
       const hcHairOnly = E.detectHeadCover(coverSynth('#3a2a1e'), { available: true, faces: 1, faceBox: hcBox });
-      ok('hijab: bentuk sama tetapi berwarna rambut (cokelat gelap) → bukan penutup rambut (covered=false)',
-        hcHairOnly.covered === false && hcHairOnly.confidence === 0 && hcHairOnly.metrics.crownKeep < 0.35, hcHairOnly.metrics);
+      ok('hijab: kain cokelat gelap (mirip warna rambut) menutup kedua sisi wajah, mahkota & leher -> tetap terdeteksi penutup rambut (covered=true, aturan kain gelap)',
+        hcHairOnly.covered === true && hcHairOnly.signals.some((s) => /gelap/.test(s)) && hcHairOnly.metrics.darkSideL >= 0.40 && hcHairOnly.metrics.darkSideR >= 0.40 && hcHairOnly.metrics.neckSkinLoose <= 0.18, hcHairOnly.metrics);
       const hcBlackCloth = E.detectHeadCover(coverSynth('#1b1b1f'), { available: true, faces: 1, faceBox: hcBox });
-      // Keterbatasan terdokumentasi: kain hitam polos berwarna netral sangat mirip rambut hitam sehingga bisa lolos.
-      ok('hijab: kain hitam pekat polos (netral) → lolos deteksi (keterbatasan terdokumentasi, covered=false)',
-        hcBlackCloth.covered === false && hcBlackCloth.metrics.crownKeep === 0, hcBlackCloth.metrics);
-
+      ok('hijab: kain hitam pekat polos menutup kepala & leher -> terdeteksi penutup rambut (covered=true)',
+        hcBlackCloth.covered === true && hcBlackCloth.confidence >= 0.55 && hcBlackCloth.signals.length === 3 && hcBlackCloth.signals.some((s) => /gelap/.test(s)), hcBlackCloth.metrics);
       /* ---------- 11. Determinisme ---------- */
       const p = { analysisType: 'complete', analysis, prefs: { hairType: 'wavy', hairLength: 'long', occasion: 'wedding', stylePreference: 'elegant' }, catalog: { hairstyles: C.hairstyles, labels }, config: C.defaultConfig };
       ok('deterministik', JSON.stringify(E.recommend(p)) === JSON.stringify(E.recommend(p)));

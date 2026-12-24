@@ -1027,6 +1027,26 @@ tidak ada lagi; foto berhijab/penutup kepala/wajah tertutup dari kamera
 atau unggahan tidak dapat dianalisis dan tidak menampilkan rekomendasi;
 total <strong>325 tes lulus</strong> (199 unit - 84 e2e - 23 kamera - 19
 AI) |</div>
+<div class="line-block">35 | “hijab atau penutup kepala seperti ini yang
+saya maksud” (contoh: hijab pashmina/shawl — pastel, cokelat, olive,
+navy, hitam polos) | <strong>Aturan kain gelap pada
+<code>Engine.detectHeadCover</code></strong> (<code>engine.js</code>):
+selain aturan kain berwarna lama
+(<code>crownKeep/sideMax/chinKeep</code>), ditambah <code>darkOk</code>:
+dominasi warna gelap seragam di mahkota
+(<code>darkCrownShare ≥ 0,50</code>), <strong>kedua</strong> sisi wajah
+(<code>darkSideL ≥ 0,40</code> &amp; <code>darkSideR ≥ 0,40</code>),
+bawah dagu/leher (<code>darkChinShare ≥ 0,30</code>), wajah tetap
+terlihat (<code>faceSkinShare ≥ 0,20</code>), kulit leher sangat sedikit
+(<code>neckSkin ≤ 0,10</code> &amp; <code>neckSkinLoose ≤ 0,18</code>,
+piksel sewarna kain gelap tidak dihitung kulit leher). Sinyal &amp;
+confidence memakai metrik kain gelap; tombol override sudah dihapus
+sebelumnya sehingga hijab langsung tidak valid | Kalibrasi ulang pada
+<strong>50 foto katalog → 0 false positive</strong>; uji sintetis kain
+biru, cokelat gelap (<code>#3a2a1e</code>), dan hitam pekat
+(<code>#1b1b1f</code>) semuanya <code>covered=true</code> dengan 3
+sinyal kain gelap; total <strong>325 tes lulus</strong> (199 unit - 84
+e2e - 23 kamera - 19 AI) |</div>
 <h2 id="a.4-kendala-teknis-dan-solusinya">A.4 Kendala Teknis dan
 Solusinya</h2>
 <table>
